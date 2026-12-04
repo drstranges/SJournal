@@ -222,12 +222,8 @@ public final class SQLiteBackupHelper {
     }
 
     private static boolean checkDbHasTable(SQLiteDatabase db, String tableName) {
-        Cursor cur = db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?;", new String[]{tableName});
-        if (DataCheck.checkCursor(cur)) {
-            int count = cur.getInt(0);
-            cur.close();
-            return count == 1;
+        try (Cursor cur = db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name=?;", new String[]{tableName})) {
+            return DataCheck.checkCursor(cur) && cur.getInt(0) == 1;
         }
-        return false;
     }
 }

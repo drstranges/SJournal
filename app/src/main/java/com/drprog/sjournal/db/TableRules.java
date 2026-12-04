@@ -69,14 +69,14 @@ public class TableRules extends SQLBaseTable<Rule> {
 
     public List<Rule> getRules(long entryId) {
         List<Rule> itemList = new ArrayList<Rule>();
-        Cursor cur = TableRuleManagement.getRules(sqlDatabase, entryId);
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                Rule item = loadDbItem(cur);
-                itemList.add(item);
+        try (Cursor cur = TableRuleManagement.getRules(sqlDatabase, entryId)) {
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    Rule item = loadDbItem(cur);
+                    itemList.add(item);
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
         }
         return itemList;
     }

@@ -70,14 +70,14 @@ public class TableGroups extends SQLBaseTable<StudyGroup> {
 
     public List<StudyGroup> getGroupsByStudentId(long studentId) {
         List<StudyGroup> itemList = new ArrayList<StudyGroup>();
-        Cursor cur = TableGroupManagement.getGroups(sqlDatabase, studentId);
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                StudyGroup item = loadDbItem(cur);
-                itemList.add(item);
+        try (Cursor cur = TableGroupManagement.getGroups(sqlDatabase, studentId)) {
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    StudyGroup item = loadDbItem(cur);
+                    itemList.add(item);
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
         }
         return itemList;
     }

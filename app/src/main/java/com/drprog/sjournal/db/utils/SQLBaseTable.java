@@ -38,18 +38,17 @@ public abstract class SQLBaseTable<T> {
     }
 
     protected T get(String selection, String[] args, String orderBy) {
-        Cursor cur = sqlDatabase.query(
+        try (Cursor cur = sqlDatabase.query(
                 getTableName(),                     // The table name
                 null,                               // A list of which columns to return
                 selection,                          // SQL WHERE clause
                 args,                               // selectionArgs to SQL WHERE clause
                 null,                               // GROUP BY clause
                 null,                               // SQL HAVING clause
-                orderBy);                              // SQL ORDER BY clause
-        if (!DataCheck.checkCursor(cur)) return null;
-        T item = loadDbItem(cur);
-        cur.close();
-        return item;
+                orderBy)) {                         // SQL ORDER BY clause
+            if (!DataCheck.checkCursor(cur)) return null;
+            return loadDbItem(cur);
+        }
     }
 
     public T get(long id) {
@@ -60,10 +59,8 @@ public abstract class SQLBaseTable<T> {
         int res = 0;
         String sqlQ = "select count(*) from " + getTableName()
                 + " where " + selection + ";";
-        Cursor cur = sqlDatabase.rawQuery(sqlQ, args);
-        if (DataCheck.checkCursor(cur)) {
-            res = cur.getInt(0);
-            cur.close();
+        try (Cursor cur = sqlDatabase.rawQuery(sqlQ, args)) {
+            if (DataCheck.checkCursor(cur)) res = cur.getInt(0);
         }
         return res;
     }
@@ -108,15 +105,19 @@ public abstract class SQLBaseTable<T> {
         return getList(cur);
     }
 
+    /** Reads all rows of {@code cur} and closes it. */
     protected List<T> getList(Cursor cur) {
         List<T> itemList = new ArrayList<T>();
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                T item = loadDbItem(cur);
-                itemList.add(item);
+        try {
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    T item = loadDbItem(cur);
+                    itemList.add(item);
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
+        } finally {
+            if (cur != null) cur.close();
         }
         return itemList;
     }
@@ -129,20 +130,20 @@ public abstract class SQLBaseTable<T> {
             String groupBy) {
         List<String> itemList = new ArrayList<String>();
         assert (column != null);
-        Cursor cur = sqlDatabase.query(
+        try (Cursor cur = sqlDatabase.query(
                 getTableName(),                   // The table name
                 new String[]{column},             // A list of which columns to return
                 selection,
                 selectionArgs,
                 groupBy,                          // SQL GROUP BY clause
                 null,
-                column);                          // SQL ORDER BY clause
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                itemList.add(cur.getString(cur.getColumnIndex(column)));
+                column)) {                        // SQL ORDER BY clause
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    itemList.add(cur.getString(cur.getColumnIndex(column)));
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
         }
         return itemList;
     }

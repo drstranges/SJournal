@@ -44,7 +44,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
       Pre-migration snapshot is skipped if the target file exists.
 - [x] 3.3 A class with a `NULL` abbreviation (possible in DBs migrated from v2) crashes the journal view
       (`blank/Blank.java` `drawClassViews`: `str.isEmpty()` on `null`).
-- [ ] 3.4 Cursors are not closed on exceptions (`db/utils/SQLBaseTable.java`, `utils/CalendarSyncUtils.java`).
+- [x] 3.4 Cursors are not closed on exceptions (`db/utils/SQLBaseTable.java`, `utils/CalendarSyncUtils.java`).
 
 ## 4. Project health
 

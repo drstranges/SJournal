@@ -78,14 +78,14 @@ public class TableStudents extends SQLBaseTable<Student> {
 
     public List<Student> getStudentsByGroupId(long groupId) {
         List<Student> itemList = new ArrayList<Student>();
-        Cursor cur = TableGroupManagement.getStudents(sqlDatabase, groupId);
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                Student item = loadDbItem(cur);
-                itemList.add(item);
+        try (Cursor cur = TableGroupManagement.getStudents(sqlDatabase, groupId)) {
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    Student item = loadDbItem(cur);
+                    itemList.add(item);
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
         }
         return itemList;
     }
@@ -110,15 +110,15 @@ public class TableStudents extends SQLBaseTable<Student> {
                 TableMarks.KEY_STUDENT_ID
                 + " where table2." + TableMarks.KEY_CLASS_ID + " = ? and table2."
                 + TableMarks.KEY_TYPE + " = ? ;";
-        Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(classId),
-                String.valueOf(StudyMark.TYPE_ABSENT)});
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                Student item = loadDbItem(cur);
-                itemList.add(item);
+        try (Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(classId),
+                String.valueOf(StudyMark.TYPE_ABSENT)})) {
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    Student item = loadDbItem(cur);
+                    itemList.add(item);
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
         }
         return itemList;
 

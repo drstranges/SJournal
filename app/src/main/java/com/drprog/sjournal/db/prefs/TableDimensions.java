@@ -222,17 +222,17 @@ public class TableDimensions extends SQLBaseTable<Dimensions> {
     public String getCurrentProfile() {
         byte[] blob = new byte[0];
         String currentProfile = null;
-        Cursor cur = sqlDatabase.query(
+        try (Cursor cur = sqlDatabase.query(
                 TABLE_NAME_UTILS,
                 null,
                 KEY_ENTRY_KEY + " = ?",
                 new String[]{ENTRY_CURRENT_PROFILE},
                 null,
                 null,
-                null);
-        if (DataCheck.checkCursor(cur)) {
-            blob = cur.getBlob(cur.getColumnIndex(KEY_VALUE));
-            cur.close();
+                null)) {
+            if (DataCheck.checkCursor(cur)) {
+                blob = cur.getBlob(cur.getColumnIndex(KEY_VALUE));
+            }
         }
 
         if ((blob != null) && (blob.length > 0)) {

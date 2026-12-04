@@ -10,6 +10,7 @@ import android.util.Log;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.db.utils.DataCheck;
 
 import java.util.Calendar;
 import java.util.List;
@@ -67,15 +68,13 @@ public class CalendarSyncUtils {
         ContentUris.appendId(builder, time - window);
         ContentUris.appendId(builder, time + window);
 
-        Cursor cur = context.getContentResolver()
+        try (Cursor cur = context.getContentResolver()
                 .query(builder.build(),//uri,
                        EVENT_PROJECTION,
                        null,//selection,
                        null,//selectionArgs,
-                       CalendarContract.Events.DTSTART + " asc");               //sortOrder
-
-        if (checkCursor(cur)){
-            try {
+                       CalendarContract.Events.DTSTART + " asc")) {             //sortOrder
+            if (DataCheck.checkCursor(cur)) {
                 do {
                     String title = cur.getString(PROJECTION_TITLE);
 
@@ -90,8 +89,6 @@ public class CalendarSyncUtils {
                     }
                 }
                 while (cur.moveToNext());
-            } finally {
-                cur.close();
             }
         }
 
@@ -149,14 +146,5 @@ public class CalendarSyncUtils {
             from = index + 1;
         }
         return false;
-    }
-
-    public static boolean checkCursor(Cursor cur) {
-        if (cur == null) return false;
-        if (!cur.moveToFirst()) {
-            cur.close();
-            return false;
-        }
-        return true;
     }
 }
