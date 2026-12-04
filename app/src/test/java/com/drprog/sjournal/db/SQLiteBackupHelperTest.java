@@ -8,6 +8,7 @@ import android.net.Uri;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.exception.NotValidBackupDbException;
 import com.drprog.sjournal.testutil.TestDb;
+import com.drprog.sjournal.utils.IOFiles;
 
 import org.junit.After;
 import org.junit.Before;
@@ -156,6 +157,57 @@ public class SQLiteBackupHelperTest {
     @Test
     public void restoreMissingFile_keepsCurrentJournal() throws Exception {
         assertRestoreRejected(new File(workDir, "does-not-exist.db"));
+    }
+
+    @Test
+    public void backup_includesChangesStillInWalFile() throws Exception {
+        assertBackupIncludesChangesStillInWalFile(true);
+    }
+
+    @Test
+    public void backupWithCheckpoint_includesChangesStillInWalFile() throws Exception {
+        // The path for devices before Android 11, without VACUUM INTO
+        assertBackupIncludesChangesStillInWalFile(false);
+    }
+
+    private void assertBackupIncludesChangesStillInWalFile(boolean useVacuumInto) throws Exception {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getInstance(context);
+        // Android 9+ opens app DBs in WAL mode
+        dbHelper.getWritableDatabase().enableWriteAheadLogging();
+        dbHelper.setFrozenOn("loader"); // a BlankLoader is running
+        dbHelper.groups.insert(new StudyGroup(null, "Added just now"));
+        File mainFile = context.getDatabasePath(SQLiteJournalHelper.DB_NAME);
+        File plainCopy = new File(workDir, "plain-copy.db");
+        IOFiles.copyFile(mainFile, plainCopy);
+        try (SQLiteDatabase db = SQLiteDatabase.openDatabase(plainCopy.getPath(), null,
+                                                             SQLiteDatabase.OPEN_READWRITE)) {
+            assertEquals("precondition: the change is only in the WAL file", 1, count(db, "Groups"));
+        }
+        File backup = new File(workDir, "backup.db");
+
+        SQLiteBackupHelper.backupDB(context, Uri.fromFile(backup), useVacuumInto);
+
+        try (SQLiteDatabase db = SQLiteDatabase.openDatabase(backup.getPath(), null,
+                                                             SQLiteDatabase.OPEN_READWRITE)) {
+            assertEquals(2, count(db, "Groups"));
+            assertEquals(SQLiteJournalHelper.DB_VERSION, db.getVersion());
+        }
+        assertTrue("the DB stays open for the loader", dbHelper.getWritableDatabase().isOpen());
+        assertFalse(context.getDatabasePath(SQLiteBackupHelper.EXPORT_DB_NAME).exists());
+        dbHelper.setFrozenOff("loader");
+    }
+
+    @Test
+    public void backupThenRestore_bringsBackTheSameJournal() throws Exception {
+        TestDb.resetHelpers();
+        TestDb.installSampleDb(context);
+        File backup = new File(workDir, "backup.db");
+        SQLiteBackupHelper.backupDB(context, Uri.fromFile(backup));
+        SQLiteJournalHelper.getInstance(context).getWritableDatabase().delete("Marks", null, null);
+
+        SQLiteBackupHelper.restoreDB(context, Uri.fromFile(backup));
+
+        assertEquals(17933, count(SQLiteJournalHelper.getInstance(context).getWritableDatabase(), "Marks"));
     }
 
     private void assertRestoreRejected(File backup) {

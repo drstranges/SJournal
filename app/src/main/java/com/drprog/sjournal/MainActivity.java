@@ -19,8 +19,9 @@ import com.drprog.sjournal.db.exception.NotValidBackupDbException;
 import com.drprog.sjournal.db.prefs.SQLiteProfileHelper;
 import com.drprog.sjournal.dialogs.AboutDialog;
 import com.drprog.sjournal.dialogs.HelpDialog;
-import com.drprog.sjournal.utils.IOFiles;
 import com.drprog.sjournal.utils.RunUtils;
+
+import java.io.IOException;
 
 
 
@@ -219,15 +220,11 @@ public class MainActivity extends Activity {
     }
 
     private void backupDb(Uri destinationUri) {
-        SQLiteJournalHelper.getInstance(this).close();
-        boolean saved = IOFiles.exportDB(
-                this.getApplicationContext(),
-                SQLiteJournalHelper.DB_NAME,
-                destinationUri
-        );
-        if (saved) {
+        try {
+            SQLiteBackupHelper.backupDB(this, destinationUri);
             RunUtils.showToast(this, R.string.db_save_ok);
-        } else {
+        } catch (IOException e) {
+            e.printStackTrace();
             RunUtils.showToast(this, R.string.error);
         }
     }

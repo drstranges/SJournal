@@ -113,17 +113,6 @@ public class IOFiles {
         return toFile;
     }
 
-    public static boolean exportDB(Context context, String dbName, Uri exportFileUri) {
-        File currentDB = context.getDatabasePath(dbName);
-        try {
-            copyFile(context, currentDB, exportFileUri);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return false;
-        }
-        return true;
-    }
-
     public static void restoreDB(Context context, String dbName, Uri sourceFileUri) throws IOException {
         File currentDB = context.getDatabasePath(dbName);
         currentDB.getParentFile().mkdirs();

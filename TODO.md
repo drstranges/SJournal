@@ -17,7 +17,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [x] 1.4 Calendar sync crashes on group/subject names with regex characters (`C++`, `IT-1(`) and on a
       null abbreviation (`utils/CalendarSyncUtils.java`).
 - [x] 1.5 `onRequestPermissionsResult` reads `grantResults[0]` without a length check (`blank/BlankFragment.java`).
-- [ ] 1.6 Export can miss recent edits still in the SQLite WAL file; `close()` is deferred while the DB is frozen.
+- [x] 1.6 Export can miss recent edits still in the SQLite WAL file; `close()` is deferred while the DB is frozen.
 
 ## 2. Stability and responsiveness
 

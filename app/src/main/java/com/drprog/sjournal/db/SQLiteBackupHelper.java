@@ -2,8 +2,10 @@ package com.drprog.sjournal.db;
 
 import android.content.Context;
 import android.database.Cursor;
+import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
+import android.os.Build;
 
 import com.drprog.sjournal.db.exception.NotValidBackupDbException;
 import com.drprog.sjournal.db.utils.DataCheck;
@@ -19,11 +21,49 @@ import java.io.IOException;
 public final class SQLiteBackupHelper {
 
     public static final String TEMP_DB_NAME = "SJournalDB-tmp.db";
+    public static final String EXPORT_DB_NAME = "SJournalDB-export.db";
     public static final String BACKUP_DB_NAME_PREFIX = "SJournalDB-backup";
     /** The oldest schema version that has all the tables checked in {@link #validateBackupDb}. */
     static final int MIN_RESTORABLE_DB_VERSION = 3;
 
     private SQLiteBackupHelper() {
+    }
+
+    /**
+     * Saves a consistent snapshot of the journal DB to {@code targetFileUri}, including changes
+     * still in the WAL file. The DB stays open: loaders may be reading it.
+     */
+    public static void backupDB(Context context, Uri targetFileUri) throws IOException {
+        backupDB(context, targetFileUri, Build.VERSION.SDK_INT >= Build.VERSION_CODES.R);
+    }
+
+    static void backupDB(Context context, Uri targetFileUri, boolean useVacuumInto) throws IOException {
+        SQLiteDatabase db = SQLiteJournalHelper.getWritableInstance(context).getWritableDatabase();
+        File snapshot = context.getDatabasePath(EXPORT_DB_NAME);
+        SQLiteDatabase.deleteDatabase(snapshot);
+        try {
+            if (useVacuumInto) {
+                // SQLite 3.27+ (Android 11+): a transactional copy that doesn't block readers
+                db.execSQL("VACUUM INTO ?", new Object[]{snapshot.getPath()});
+            } else {
+                checkpoint(db);
+                IOFiles.copyFile(context.getDatabasePath(SQLiteJournalHelper.DB_NAME), snapshot);
+            }
+            IOFiles.copyFile(context, snapshot, targetFileUri);
+        } catch (SQLException e) {
+            throw new IOException("Can't make a snapshot of the DB", e);
+        } finally {
+            SQLiteDatabase.deleteDatabase(snapshot);
+        }
+    }
+
+    /** Moves all the changes from the WAL file into the main DB file. No-op in rollback mode. */
+    private static void checkpoint(SQLiteDatabase db) throws IOException {
+        try (Cursor cur = db.rawQuery("PRAGMA wal_checkpoint(FULL);", null)) {
+            if (cur.moveToFirst() && cur.getInt(0) != 0) {
+                throw new IOException("DB is busy, can't checkpoint the WAL file");
+            }
+        }
     }
 
     /**
