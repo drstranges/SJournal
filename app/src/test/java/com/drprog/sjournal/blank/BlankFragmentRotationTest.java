@@ -9,11 +9,6 @@ import android.widget.LinearLayout;
 
 import com.drprog.sjournal.MainActivity;
 import com.drprog.sjournal.R;
-import com.drprog.sjournal.db.SQLiteJournalHelper;
-import com.drprog.sjournal.db.entity.StudyClassType;
-import com.drprog.sjournal.db.entity.StudyGroup;
-import com.drprog.sjournal.db.entity.StudySubject;
-import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.testutil.TestDb;
 
 import org.junit.After;
@@ -43,7 +38,7 @@ public class BlankFragmentRotationTest {
         context = RuntimeEnvironment.getApplication();
         TestDb.resetHelpers();
         TestDb.installSampleDb(context);
-        selectFirstBlank(context);
+        TestDb.selectFirstBlank(context);
     }
 
     @After
@@ -76,19 +71,6 @@ public class BlankFragmentRotationTest {
         // Views of the destroyed Activity would leak it and use its stale resources
         assertTrue(oldActivity != newActivity);
         assertAllViewsBelongTo(newActivity, blank);
-    }
-
-    static void selectFirstBlank(Context context) {
-        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
-        StudyGroup group = dbHelper.groups.getAll(null).get(0);
-        StudySubject subject = dbHelper.subjects.getAllByFilter(group.getId(), null).get(0);
-        StudyClassType classType =
-                dbHelper.classTypes.getAllByFilter(subject.getId(), group.getId()).get(0);
-        PrefsManager.getInstance(context).getPrefs().edit()
-                .putLong(PrefsManager.PREFS_LAST_SELECTED_GROUP_ID, group.getId())
-                .putLong(PrefsManager.PREFS_LAST_SELECTED_SUBJECT_ID, subject.getId())
-                .putLong(PrefsManager.PREFS_LAST_SELECTED_CLASS_TYPE_ID, classType.getId())
-                .commit();
     }
 
     /** Runs the main looper until the blank is shown. */

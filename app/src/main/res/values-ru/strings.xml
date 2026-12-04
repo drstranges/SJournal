@@ -279,4 +279,5 @@
 
     <string name="progress_db_backup">Сохранение базы данных…</string>
     <string name="progress_db_restore">Восстановление базы данных…</string>
+    <string name="toast_blank_export_too_big">Бланк слишком большой, чтобы сохранить его как изображение</string>
 </resources>

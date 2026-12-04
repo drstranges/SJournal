@@ -51,7 +51,7 @@ public class BlankFragmentLoadTest {
         context = RuntimeEnvironment.getApplication();
         TestDb.resetHelpers();
         TestDb.installSampleDb(context);
-        BlankFragmentRotationTest.selectFirstBlank(context);
+        TestDb.selectFirstBlank(context);
         BackgroundTasks.setExecutor(tasks::add);
         activity = Robolectric.buildActivity(MainActivity.class).setup().get();
         fragment = (BlankFragment) activity.getFragmentManager().findFragmentByTag(BlankFragment.TAG);

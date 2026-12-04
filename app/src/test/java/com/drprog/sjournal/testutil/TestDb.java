@@ -8,7 +8,11 @@ import com.drprog.sjournal.blank.Blank;
 import com.drprog.sjournal.blank.BlankData;
 
 import com.drprog.sjournal.db.SQLiteJournalHelper;
+import com.drprog.sjournal.db.entity.StudyClassType;
+import com.drprog.sjournal.db.entity.StudyGroup;
+import com.drprog.sjournal.db.entity.StudySubject;
 import com.drprog.sjournal.db.prefs.SQLiteProfileHelper;
+import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.utils.BackgroundTasks;
 
 import java.io.File;
@@ -32,13 +36,15 @@ public final class TestDb {
     }
 
     /**
-     * Closes the DB helper singletons and drops them, so the next test starts with a fresh
-     * instance bound to the current Robolectric application.
+     * Closes the DB helper singletons and drops them (and the cached preferences), so the next
+     * test starts with fresh instances bound to the current Robolectric application.
      */
     public static void resetHelpers() {
         waitForBackgroundTasks();
         resetSingleton(SQLiteJournalHelper.class);
         resetSingleton(SQLiteProfileHelper.class);
+        // Holds the preferences of the previous test's application otherwise
+        resetSingleton(PrefsManager.class);
     }
 
     /** Waits until the tasks already given to {@link BackgroundTasks} are done. */
@@ -81,6 +87,20 @@ public final class TestDb {
         Blank blank = new Blank(context, null, R.string.fio);
         blank.setBlankLayout(new LinearLayout(context));
         return data.draw(blank, null);
+    }
+
+    /** Makes the first blank of the sample DB the one shown when the app starts. */
+    public static void selectFirstBlank(Context context) {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
+        StudyGroup group = dbHelper.groups.getAll(null).get(0);
+        StudySubject subject = dbHelper.subjects.getAllByFilter(group.getId(), null).get(0);
+        StudyClassType classType =
+                dbHelper.classTypes.getAllByFilter(subject.getId(), group.getId()).get(0);
+        PrefsManager.getInstance(context).getPrefs().edit()
+                .putLong(PrefsManager.PREFS_LAST_SELECTED_GROUP_ID, group.getId())
+                .putLong(PrefsManager.PREFS_LAST_SELECTED_SUBJECT_ID, subject.getId())
+                .putLong(PrefsManager.PREFS_LAST_SELECTED_CLASS_TYPE_ID, classType.getId())
+                .commit();
     }
 
     /** Copies the sample DB over the app's journal DB. Helpers must be closed. */

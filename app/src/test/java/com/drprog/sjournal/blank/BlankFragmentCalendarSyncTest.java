@@ -47,7 +47,7 @@ public class BlankFragmentCalendarSyncTest {
         context = RuntimeEnvironment.getApplication();
         TestDb.resetHelpers();
         TestDb.installSampleDb(context);
-        BlankFragmentRotationTest.selectFirstBlank(context);
+        TestDb.selectFirstBlank(context);
         PrefsManager.getInstance(context).getPrefs().edit()
                 .putBoolean(PrefsManager.PREFS_CALENDAR_SYNC, true).commit();
         shadowOf((Application) context).grantPermissions(Manifest.permission.READ_CALENDAR);

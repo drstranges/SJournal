@@ -53,6 +53,7 @@ public class MainActivityDbOperationTest {
         context = RuntimeEnvironment.getApplication();
         TestDb.resetHelpers();
         TestDb.installSampleDb(context);
+        TestDb.selectFirstBlank(context);
         workDir = new File(context.getCacheDir(), "db-operation-test");
         workDir.mkdirs();
         BackgroundTasks.setExecutor(tasks::add);
