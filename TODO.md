@@ -51,7 +51,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [ ] 4.1 Tests: backup/restore/import, DB upgrade 2→3, `JournalImporter` parsing.
 - [ ] 4.2 Move secrets (keystores, `private_key.pepk`, `key.secret`, service-account JSON) out of the
       project folder; revoke the service-account key if unused.
-- [ ] 4.3 `app/build.gradle`: fails to configure without `secret/key.secret`; remove commented-out
+- [x] 4.3 `app/build.gradle`: fails to configure without `secret/key.secret`; remove commented-out
       flavors and dead dependency; consider Kotlin DSL + version catalog. `gradlew` is not executable.
 - [ ] 4.4 Cleanup: `PrefsActivity.isValidFragment` returns `true`; move `DebugUtils` to `src/debug/`;
       hard-coded `"NaN"`; tracked `SJournal.iml`.
