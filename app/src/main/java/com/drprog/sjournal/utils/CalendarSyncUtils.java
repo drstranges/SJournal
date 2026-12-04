@@ -75,22 +75,24 @@ public class CalendarSyncUtils {
                        CalendarContract.Events.DTSTART + " asc");               //sortOrder
 
         if (checkCursor(cur)){
-            do {
-                String title = cur.getString(PROJECTION_TITLE);
+            try {
+                do {
+                    String title = cur.getString(PROJECTION_TITLE);
 
-                if(title != null){
-                    group = checkGroupContent(groupList, title);
-                    subject = checkSubjectContent(subjectList, title);
-                    classType =  checkClassTypeContent(classTypeList, title);
-                    if(group != null && subject != null && classType != null){
-                        cur.close();
-                        return new GSTHandler(group.getId(),subject.getId(),classType.getId(), title);
+                    if(title != null){
+                        group = checkGroupContent(groupList, title);
+                        subject = checkSubjectContent(subjectList, title);
+                        classType =  checkClassTypeContent(classTypeList, title);
+                        if(group != null && subject != null && classType != null){
+                            return new GSTHandler(group.getId(),subject.getId(),classType.getId(), title);
+                        }
+
                     }
-
                 }
+                while (cur.moveToNext());
+            } finally {
+                cur.close();
             }
-            while (cur.moveToNext());
-            cur.close();
         }
 
         return gstHandler;
@@ -98,9 +100,8 @@ public class CalendarSyncUtils {
 
     private static StudyClassType checkClassTypeContent(List<StudyClassType> itemList, String title) {
         if(title == null) return null;
-        title = title.toLowerCase();
         for(StudyClassType item:itemList){
-            if(title.matches(".*\\b" + item.getAbbr().toLowerCase() + "\\b.*")) {
+            if(containsWord(title, item.getAbbr())) {
                 return item;
             }
         }
@@ -109,9 +110,8 @@ public class CalendarSyncUtils {
 
     private static StudySubject checkSubjectContent(List<StudySubject> itemList, String title) {
         if(title == null) return null;
-        title = title.toLowerCase();
         for(StudySubject item:itemList){
-            if(title.matches(".*\\b" + item.getAbbr().toLowerCase() + "\\b.*")) {
+            if(containsWord(title, item.getAbbr())) {
                 return item;
             }
         }
@@ -120,11 +120,10 @@ public class CalendarSyncUtils {
 
     private static StudyGroup checkGroupContent(List<StudyGroup> itemList, String title) {
         if(title == null) return null;
-        title = title.toLowerCase();
         //Log.d("SJournal_Debug",title);
         for(StudyGroup item:itemList){
             //Log.d("SJournal_Debug",item.getCode().toLowerCase().toString());
-            if(title.matches(".*\\b" + item.getCode().toLowerCase() + "\\b.*")) {
+            if(containsWord(title, item.getCode())) {
                 //Log.d("SJournal_Debug","Selected: " + item.toString());
                 return item;
             }
@@ -132,6 +131,25 @@ public class CalendarSyncUtils {
         return null;
     }
 
+    /**
+     * Whether {@code text} contains {@code word} as a whole word, ignoring case. The word is
+     * matched literally: group codes and abbreviations may contain regex characters (C++, ІТ-1(б)).
+     */
+    static boolean containsWord(String text, String word) {
+        if (text == null || word == null || word.isEmpty()) return false;
+        String lowerText = text.toLowerCase();
+        String lowerWord = word.toLowerCase();
+        int from = 0;
+        int index;
+        while ((index = lowerText.indexOf(lowerWord, from)) >= 0) {
+            int end = index + lowerWord.length();
+            boolean startsWord = index == 0 || !Character.isLetterOrDigit(lowerText.charAt(index - 1));
+            boolean endsWord = end == lowerText.length() || !Character.isLetterOrDigit(lowerText.charAt(end));
+            if (startsWord && endsWord) return true;
+            from = index + 1;
+        }
+        return false;
+    }
 
     public static boolean checkCursor(Cursor cur) {
         if (cur == null) return false;

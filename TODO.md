@@ -14,7 +14,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
       `Serializable` but holds a `TextView`, and is put into the dialog arguments (`dialogs/MarkAUDDialog.java`).
 - [x] 1.3 The DB is force-closed in `MainActivity.onCreate/onDestroy` while `BlankLoader` may still be
       querying on a background thread ("attempt to re-open an already-closed object" on rotation).
-- [ ] 1.4 Calendar sync crashes on group/subject names with regex characters (`C++`, `IT-1(`) and on a
+- [x] 1.4 Calendar sync crashes on group/subject names with regex characters (`C++`, `IT-1(`) and on a
       null abbreviation (`utils/CalendarSyncUtils.java`).
 - [ ] 1.5 `onRequestPermissionsResult` reads `grantResults[0]` without a length check (`blank/BlankFragment.java`).
 - [ ] 1.6 Export can miss recent edits still in the SQLite WAL file; `close()` is deferred while the DB is frozen.
