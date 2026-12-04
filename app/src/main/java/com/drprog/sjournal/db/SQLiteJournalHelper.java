@@ -13,6 +13,7 @@ import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.IOFiles;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -96,7 +97,19 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         TableGroupManagement.onUpgrade(db, oldVersion, newVersion);
         TableClasses.onUpgrade(db, oldVersion, newVersion);
         TableMarks.onUpgrade(db, oldVersion, newVersion);*/
-        migrateFromFirstBeta(db, oldVersion, newVersion);
+        // Runs in a transaction: if the migration fails, the old DB stays as it was
+        if (oldVersion < 3) {
+            File copy = saveCopyOfOldDb();
+            if (hasTable(db, "sGroups")) {
+                migrateFromFirstBeta(db);
+            } else {
+                // Not a format any released version had: start a new journal, the old file is kept
+                if (copy == null) throw new SQLiteException("Can't save a copy of the old DB");
+                dropAllTables(db);
+                onCreate(db);
+            }
+        }
+        // Upgrades from version 3 go here
         //Log.d(TAG_DEBUG, "-----SQLiteJournalHelper.onUpgrade-----");
     }
 
@@ -183,21 +196,53 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
 
     //=============================== Migrate from v.0.1b ==========================================
 
-    private boolean isDbFileExists(String dbName) {
-        File dbFile = mainContext.getDatabasePath(dbName);
-        //myDatabase = SQLiteDatabase.openDatabase(myPath, null, SQLiteDatabase.NO_LOCALIZED_COLLATORS | SQLiteDatabase.OPEN_READWRITE);
-        return dbFile.exists();
+    /**
+     * Copies the DB file (and its -wal file) to the internal files dir before the upgrade.
+     * Never overwrites an earlier copy.
+     *
+     * @return the copy, or null if it can't be saved
+     */
+    private File saveCopyOfOldDb() {
+        File dbFile = mainContext.getDatabasePath(DB_NAME);
+        File dir = mainContext.getFilesDir();
+        File copy = new File(dir, OLD_DB_SAVED_FILE_NAME);
+        if (copy.exists()) {
+            copy = new File(dir, OLD_DB_SAVED_FILE_NAME.replace(".db", "-" +
+                    System.currentTimeMillis() + ".db"));
+        }
+        try {
+            dir.mkdirs();
+            IOFiles.copyFile(dbFile, copy);
+            File wal = new File(dbFile.getPath() + "-wal");
+            if (wal.exists()) IOFiles.copyFile(wal, new File(copy.getPath() + "-wal"));
+            return copy;
+        } catch (IOException e) {
+            e.printStackTrace();
+            copy.delete();
+            return null;
+        }
     }
 
-    private void migrateFromFirstBeta(SQLiteDatabase db, int oldVersion, int newVersion) {
-        if (oldVersion == 2) {
-            migrateFromFirstBeta(db);
+    private static boolean hasTable(SQLiteDatabase db, String table) {
+        try (Cursor cur = db.rawQuery("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+                                      new String[]{table})) {
+            return cur.moveToFirst();
+        }
+    }
+
+    private static void dropAllTables(SQLiteDatabase db) {
+        List<String> tables = new ArrayList<String>();
+        try (Cursor cur = db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'" +
+                                              " AND name NOT LIKE 'sqlite_%'" +
+                                              " AND name <> 'android_metadata'", null)) {
+            while (cur.moveToNext()) tables.add(cur.getString(0));
+        }
+        for (String table : tables) {
+            db.execSQL("DROP TABLE IF EXISTS \"" + table + "\"");
         }
     }
 
     private void migrateFromFirstBeta(SQLiteDatabase db) {
-        //DebugUtils.log_d("Check " + DB_NAME + " for Exists: " + isDbFileExists(DB_NAME));
-        IOFiles.saveDbToInternalDir(mainContext, DB_NAME, OLD_DB_SAVED_FILE_NAME);
         //------------- Delete Triggers ------------------------------------------------------------
         db.setLocale(Locale.getDefault());
         db.execSQL("DROP TRIGGER IF EXISTS tr_Profiles");
@@ -266,22 +311,13 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         String lab_abr = mainContext.getResources().getString(R.string.lab_abr);
         String lab_title = mainContext.getResources().getString(R.string.lab_title);
 
-        db.execSQL("INSERT INTO " + TableClassTypes.TABLE_NAME + "( " +
-                           TableClassTypes.KEY_ID + ", " +
-                           TableClassTypes.KEY_ABBR + ", " +
-                           TableClassTypes.KEY_TITLE + " ) VALUES " +
-                           "( 0, " + lesson_abr + ", " + lesson_title + " );");
-        db.execSQL("INSERT INTO " + TableClassTypes.TABLE_NAME + "( " +
-                           TableClassTypes.KEY_ID + ", " +
-                           TableClassTypes.KEY_ABBR + ", " +
-                           TableClassTypes.KEY_TITLE + " ) VALUES " +
-                           "( 1, " + practice_abr + ", " + practice_title + " );");
-
-        db.execSQL("INSERT INTO " + TableClassTypes.TABLE_NAME + "( " +
-                           TableClassTypes.KEY_ID + ", " +
-                           TableClassTypes.KEY_ABBR + ", " +
-                           TableClassTypes.KEY_TITLE + " ) VALUES " +
-                           "( 2, " + lab_abr + ", " + lab_title + " );");
+        String insertClassType = "INSERT INTO " + TableClassTypes.TABLE_NAME + "( " +
+                TableClassTypes.KEY_ID + ", " +
+                TableClassTypes.KEY_ABBR + ", " +
+                TableClassTypes.KEY_TITLE + " ) VALUES ( ?, ?, ? )";
+        db.execSQL(insertClassType, new Object[]{0, lesson_abr, lesson_title});
+        db.execSQL(insertClassType, new Object[]{1, practice_abr, practice_title});
+        db.execSQL(insertClassType, new Object[]{2, lab_abr, lab_title});
 
 
         //Change date format from "dd.MM.yyyy" to "yyyy-MM-dd" (Defined in TableClasses.java)
@@ -300,7 +336,8 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
                            TableClasses.KEY_ABBR + ", " +
                            TableClasses.KEY_ROW_COLOR + ", " +
                            TableClasses.KEY_NOTE + ")" +
-                           "SELECT _id, SubjectID, GroupID, Type, DATE, Title, Abbr, RowColor," +
+                           // The app saves "" for no abbreviation
+                           "SELECT _id, SubjectID, GroupID, Type, DATE, Title, IFNULL(Abbr, ''), RowColor," +
                            " Note FROM " + oldClasses);
 
         db.execSQL("INSERT INTO " + TableMarks.TABLE_NAME + "(" +

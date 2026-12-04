@@ -38,7 +38,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [ ] 3.1 Auto Backup has no exclusions (student personal data goes to cloud backup);
       `SJournalDB-backup<ts>.dbk` files are never pruned (can exceed the 25 MB quota);
       `SJournalDB-tmp.db` is never deleted.
-- [ ] 3.2 `onUpgrade` handles only 2→3 (versions 0/1 silently marked as 3); migration SQL is built from
+- [x] 3.2 `onUpgrade` handles only 2→3 (versions 0/1 silently marked as 3); migration SQL is built from
       string resources (an apostrophe in a translation breaks it) — use `execSQL(sql, bindArgs)`.
       Pre-migration snapshot is skipped if the target file exists.
 - [x] 3.3 A class with a `NULL` abbreviation (possible in DBs migrated from v2) crashes the journal view
