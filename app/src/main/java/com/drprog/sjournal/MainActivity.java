@@ -51,9 +51,8 @@ public class MainActivity extends Activity {
                     .commit();
 
         }
-        SQLiteJournalHelper.getWritableInstance(this).forceClose();
-        SQLiteProfileHelper.getInstance(this, true).forceClose();
-
+        // The helpers are app-wide singletons and stay open for the process lifetime: closing them
+        // here would close the DB under a BlankLoader that survives the configuration change
         SQLiteJournalHelper.getWritableInstance(this);
         SQLiteProfileHelper.getInstance(this, true);
 
@@ -100,8 +99,6 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
        // Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onDestroy-----");
-        SQLiteJournalHelper.getInstance(this).forceClose();
-        SQLiteProfileHelper.getInstance(this).forceClose();
     }
 
 

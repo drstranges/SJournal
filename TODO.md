@@ -12,7 +12,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
       table names (no `quick_check`, no `user_version` check).
 - [x] 1.2 Crash when the app goes to the background with the mark dialog open: `BlankTagHandler` is
       `Serializable` but holds a `TextView`, and is put into the dialog arguments (`dialogs/MarkAUDDialog.java`).
-- [ ] 1.3 The DB is force-closed in `MainActivity.onCreate/onDestroy` while `BlankLoader` may still be
+- [x] 1.3 The DB is force-closed in `MainActivity.onCreate/onDestroy` while `BlankLoader` may still be
       querying on a background thread ("attempt to re-open an already-closed object" on rotation).
 - [ ] 1.4 Calendar sync crashes on group/subject names with regex characters (`C++`, `IT-1(`) and on a
       null abbreviation (`utils/CalendarSyncUtils.java`).
