@@ -234,8 +234,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                 // The request was interrupted (e.g. by a configuration change), not denied.
                 // It is requested again in onResume().
             } else if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                boolean isSynced = calendarSync();
-                if (isSynced) refreshBlank();
+                calendarSync();
             } else {
                 PrefsManager.getInstance(getActivity()).getPrefs()
                         .edit().putBoolean(PrefsManager.PREFS_CALENDAR_SYNC, false).apply();
@@ -244,42 +243,47 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
-    private boolean calendarSync() {
+    /**
+     * Looks for a calendar event happening now in the background, and switches to its blank.
+     */
+    private void calendarSync() {
         Boolean isSync = PrefsManager.getInstance(getActivity()).getPrefs()
                                                 .getBoolean(PrefsManager.PREFS_CALENDAR_SYNC, false);
-        if (! isSync) return false;
+        if (! isSync) return;
 
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (getContext().checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_DENIED) {
                 requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQUEST_CODE_CHECK_CALENDAR_PERMISSION);
-                return false;
+                return;
             }
         }
 
         Boolean isWindow = PrefsManager.getInstance(getActivity()).getPrefs()
                 .getBoolean(PrefsManager.PREFS_CALENDAR_SYNC_WINDOW,
                             true);
-        long window = 0;
-        if (isWindow){
-            window = 5*60*1000; //5 minutes in milliseconds
-        }
-        dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        List<StudyGroup> groupList = dbHelper.groups.getAll(null);
-        List<StudySubject> subjectList = dbHelper.subjects.getAll(null);
-        List<StudyClassType> classTypeList = dbHelper.classTypes.getAll(null);
-        CalendarSyncUtils.GSTHandler gstHandler = CalendarSyncUtils.syncCalendarEvents(getActivity(),window,groupList,subjectList,classTypeList);
+        final long window = isWindow ? 5 * 60 * 1000 : 0; //5 minutes in milliseconds
+        final Context context = getActivity().getApplicationContext();
+        BackgroundTasks.execute(() -> {
+            SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
+            List<StudyGroup> groupList = dbHelper.groups.getAll(null);
+            List<StudySubject> subjectList = dbHelper.subjects.getAll(null);
+            List<StudyClassType> classTypeList = dbHelper.classTypes.getAll(null);
+            return CalendarSyncUtils.syncCalendarEvents(context, window, groupList, subjectList,
+                                                        classTypeList);
+        }, gstHandler -> {
+            if (getView() == null) return;
+            if (selectCalendarEventBlank(gstHandler)) refreshBlank();
+        }, null);
+    }
+
+    /** @return true if the blank of the event is selected now, and was not before */
+    private boolean selectCalendarEventBlank(CalendarSyncUtils.GSTHandler gstHandler) {
         if (gstHandler != null && gstHandler.eventTitle != null && (lastGstHandlerTitle == null || !gstHandler.eventTitle.equals(lastGstHandlerTitle))){
             if (selectedGroupId == null || selectedSubjectId == null || selectedClassTypeId == null
                     || !selectedGroupId.equals(gstHandler.groupId)
                     || !selectedSubjectId.equals(gstHandler.subjectId)
                     || !selectedClassTypeId.equals(gstHandler.classTypeId)){
-
-
-//                RunUtils.getAlertDialog(getActivity(),android.R.drawable.ic_dialog_info,
-//                                        R.string.calendar_sync_query_title,
-//                                        R.string.calendar_sync_query_message,
-//                                        true,true,okClickListener, null,null,null);
                 lastGstHandlerTitle = gstHandler.eventTitle;
                 selectedGroupId = gstHandler.groupId;
                 selectedSubjectId = gstHandler.subjectId;
@@ -287,8 +291,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                 RunUtils.showToast(getActivity(), String.format(getString(R.string.calendar_sync_with_event_complete),gstHandler.eventTitle));
                 return true;
             }
-//            RunUtils.showToast(getActivity(), String.format(getString(R.string.calendar_sync_with_event_complete),gstHandler.eventTitle)
-//            + "\n Group: " + dbHelper.groups.get(selectedGroupId).getCode() );
         }
         return false;
     }
@@ -297,8 +299,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     public void onResume() {
         super.onResume();
         //progressBar.setVisibility(View.VISIBLE);
-        boolean isSynced = calendarSync();
-        if (isSynced || (blankData == null && !isLoading)) refreshBlank();
+        calendarSync();
+        if (blankData == null && !isLoading) refreshBlank();
 
     }
 

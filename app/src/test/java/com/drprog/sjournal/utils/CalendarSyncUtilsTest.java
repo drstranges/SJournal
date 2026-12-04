@@ -1,26 +1,19 @@
 package com.drprog.sjournal.utils;
 
-import android.content.ContentProvider;
-import android.content.ContentValues;
 import android.content.Context;
-import android.database.Cursor;
-import android.database.MatrixCursor;
-import android.net.Uri;
-import android.provider.CalendarContract;
 
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.testutil.FakeCalendarProvider;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -34,15 +27,14 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 36)
 public class CalendarSyncUtilsTest {
 
-    private static final List<String> eventTitles = new ArrayList<String>();
+    private static final List<String> eventTitles = FakeCalendarProvider.eventTitles;
 
     private Context context;
 
     @Before
     public void setUp() {
         context = RuntimeEnvironment.getApplication();
-        eventTitles.clear();
-        Robolectric.setupContentProvider(FakeCalendarProvider.class, CalendarContract.AUTHORITY);
+        FakeCalendarProvider.install();
     }
 
     @Test
@@ -101,43 +93,5 @@ public class CalendarSyncUtilsTest {
         List<StudyClassType> classTypes = Arrays.asList(new StudyClassType(20L, "Лекція", "+Лк", -1));
 
         assertNull(CalendarSyncUtils.syncCalendarEvents(context, 60_000L, groups, subjects, classTypes));
-    }
-
-    public static class FakeCalendarProvider extends ContentProvider {
-        @Override
-        public boolean onCreate() {
-            return true;
-        }
-
-        @Override
-        public Cursor query(Uri uri, String[] projection, String selection,
-                String[] selectionArgs, String sortOrder) {
-            MatrixCursor cursor = new MatrixCursor(projection);
-            for (String title : eventTitles) {
-                cursor.addRow(new Object[]{title});
-            }
-            return cursor;
-        }
-
-        @Override
-        public String getType(Uri uri) {
-            return null;
-        }
-
-        @Override
-        public Uri insert(Uri uri, ContentValues values) {
-            return null;
-        }
-
-        @Override
-        public int delete(Uri uri, String selection, String[] selectionArgs) {
-            return 0;
-        }
-
-        @Override
-        public int update(Uri uri, ContentValues values, String selection,
-                String[] selectionArgs) {
-            return 0;
-        }
     }
 }
