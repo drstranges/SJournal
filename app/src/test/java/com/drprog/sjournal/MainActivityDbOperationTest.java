@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.Looper;
 import android.widget.LinearLayout;
 
@@ -134,7 +135,8 @@ public class MainActivityDbOperationTest {
     public void backupFinishingInBackground_isShownWhenAppComesBack() throws Exception {
         File backup = new File(workDir, "backup.dbk");
         pickFile(MainActivity.REQUEST_CODE_PICK_DB_EXPORT_LOCATION, backup);
-        controller.pause().stop();
+        // Android 9+ saves the state after onStop
+        controller.pause().stop().saveInstanceState(new Bundle());
 
         runAllTasks();
         assertNull(ShadowToast.getTextOfLatestToast());

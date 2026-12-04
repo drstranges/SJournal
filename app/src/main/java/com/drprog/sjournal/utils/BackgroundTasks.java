@@ -46,6 +46,11 @@ public final class BackgroundTasks {
         });
     }
 
+    /** Runs {@code runnable} on the main thread, e.g. to show progress from a task. */
+    public static void postToMain(Runnable runnable) {
+        mainHandler.post(runnable);
+    }
+
     /** For tests: runs the tasks with {@code testExecutor}; null restores the default one. */
     public static void setExecutor(Executor testExecutor) {
         executor = testExecutor != null ? testExecutor : Executors.newSingleThreadExecutor();

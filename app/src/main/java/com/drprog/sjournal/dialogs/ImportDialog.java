@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -29,7 +28,7 @@ import com.drprog.sjournal.db.utils.JournalImporter;
 import com.drprog.sjournal.dialogs.utils.BaseDialogFragment;
 import com.drprog.sjournal.dialogs.utils.StudentImportListAdapter;
 import com.drprog.sjournal.R;
-import com.drprog.sjournal.utils.IOFiles;
+import com.drprog.sjournal.utils.BackgroundTasks;
 import com.drprog.sjournal.utils.RunUtils;
 
 import java.util.ArrayList;
@@ -52,8 +51,10 @@ public class ImportDialog extends BaseDialogFragment {
     private Spinner spinnerGroup;
     private ListView listView;
     private Button btnOk;
-    private AsyncParseTask asyncParseTask;
-    private AsyncImportTask asyncImportTask;
+    // The dialog is retained: an import goes on across rotation
+    private boolean isImporting;
+    private volatile boolean isImportCancelled;
+    private String pendingImportResult;
     private ProgressBar progressBar;
 
 
@@ -139,9 +140,8 @@ public class ImportDialog extends BaseDialogFragment {
 
         if (studentList != null && !studentList.isEmpty()) {
             btnOk.setEnabled(true);
-            if (asyncImportTask != null) {
+            if (isImporting) {
                 preImportExecute();
-
             }
         }
 
@@ -171,9 +171,15 @@ public class ImportDialog extends BaseDialogFragment {
         String charsetName = (String) spinnerEncoding.getSelectedItem();
         if (charsetName == null) charsetName = "UTF-8";
 
-        //Async
-        asyncParseTask = new AsyncParseTask();
-        asyncParseTask.execute(new ImportFile(fileUri, charsetName));
+        progressBar.setIndeterminate(true);
+        final String charset = charsetName;
+        BackgroundTasks.execute(
+                () -> JournalImporter.importStudentsFromFile(fileUri, charset),
+                students -> {
+                    if (getView() == null) return;
+                    progressBar.setIndeterminate(false);
+                    refreshListView(students);
+                }, null);
     }
 
     private void clearLists() {
@@ -223,16 +229,63 @@ public class ImportDialog extends BaseDialogFragment {
             RunUtils.showToast(getActivity(), R.string.dialog_import_group_not_selected);
             return;
         }
-        Long groupId = ((StudyGroup) o).getId();
+        final long groupId = ((StudyGroup) o).getId();
+        if (isImporting) return;
+        isImporting = true;
+        isImportCancelled = false;
+        preImportExecute();
 
-        if (!(asyncImportTask != null &&
-                asyncImportTask.getStatus() == AsyncTask.Status.RUNNING
-                && !asyncImportTask.isCancelled())) {
-            asyncImportTask = new AsyncImportTask();
-            asyncImportTask.execute(groupId);
+        final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        final List<Student> students = studentList;
+        final String resultFormat = getString(R.string.dialog_result_format);
+        final String errorText = getString(R.string.error);
+        BackgroundTasks.execute(() -> {
+            try {
+                ImportResult result = importStudents(dbHelper, students, groupId,
+                                                     new ImportProgress() {
+                    @Override
+                    public boolean isCancelled() {
+                        return isImportCancelled;
+                    }
+
+                    @Override
+                    public void onProgress(int processed) {
+                        BackgroundTasks.postToMain(() -> {
+                            if (getView() != null) progressBar.setProgress(processed);
+                        });
+                    }
+                });
+                return String.format(resultFormat, result.numImported, students.size(),
+                                     result.numGeneratedId);
+            } catch (SQLException e) {
+                e.printStackTrace();
+                return errorText;
+            }
+        }, this::onImportFinished, null);
+    }
+
+    private void onImportFinished(String result) {
+        isImporting = false;
+        if (isImportCancelled) return;
+        if (isResumed()) {
+            spinnerGroup.setEnabled(true);
+            spinnerEncoding.setEnabled(true);
+            openFileButton.setEnabled(true);
+            postImportExecute(result);
+        } else {
+            // Rotating or in background: show it when the dialog is back
+            pendingImportResult = result;
         }
+    }
 
-
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (pendingImportResult != null) {
+            String result = pendingImportResult;
+            pendingImportResult = null;
+            postImportExecute(result);
+        }
     }
 
     private void preImportExecute() {
@@ -270,44 +323,7 @@ public class ImportDialog extends BaseDialogFragment {
     @Override
     public void onCancel(DialogInterface dialog) {
         super.onCancel(dialog);
-        if (asyncImportTask != null && !asyncImportTask.isCancelled() &&
-                asyncImportTask.getStatus() ==
-                        AsyncTask.Status.RUNNING) {
-            asyncImportTask.cancel(false);
-        }
-    }
-
-    public static class ImportFile {
-        public Uri file;
-        public String charsetName = "UTF-8";
-
-        public ImportFile(Uri file, String charsetName) {
-            this.file = file;
-            this.charsetName = charsetName;
-        }
-    }
-
-    private class AsyncParseTask extends AsyncTask<ImportFile, Integer, List<Student>> {
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-            progressBar.setIndeterminate(true);
-        }
-
-        @Override
-        protected List<Student> doInBackground(ImportFile... params) {
-            ImportFile importFile = params[0];
-            return JournalImporter.importStudentsFromFile(importFile.file, importFile.charsetName);
-        }
-
-        @Override
-        protected void onPostExecute(List<Student> studentList) {
-            super.onPostExecute(studentList);
-            progressBar.setIndeterminate(false);
-            refreshListView(studentList);
-        }
-
+        if (isImporting) isImportCancelled = true;
     }
 
     interface ImportProgress {
@@ -362,61 +378,4 @@ public class ImportDialog extends BaseDialogFragment {
         }
         return result;
     }
-
-    private class AsyncImportTask extends AsyncTask<Long, Integer, String> {
-        SQLiteJournalHelper dbHelper;
-        String resultFormat;
-        String errorText;
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-
-            dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-            resultFormat = getString(R.string.dialog_result_format);
-            errorText = getString(R.string.error);
-            preImportExecute();
-        }
-
-        @Override
-        protected String doInBackground(Long... params) {
-            Long groupId = params[0];
-            int size = studentList.size();
-            try {
-                ImportResult result = importStudents(dbHelper, studentList, groupId,
-                                                     new ImportProgress() {
-                    @Override
-                    public boolean isCancelled() {
-                        return AsyncImportTask.this.isCancelled();
-                    }
-
-                    @Override
-                    public void onProgress(int imported) {
-                        publishProgress(imported);
-                    }
-                });
-                return String.format(resultFormat, result.numImported, size,
-                                     result.numGeneratedId);
-            } catch (SQLException e) {
-                e.printStackTrace();
-                return errorText;
-            }
-        }
-
-        @Override
-        protected void onProgressUpdate(Integer... values) {
-            super.onProgressUpdate(values);
-            progressBar.setProgress(values[0]);
-        }
-
-        @Override
-        protected void onPostExecute(String s) {
-            super.onPostExecute(s);
-            spinnerGroup.setEnabled(true);
-            spinnerEncoding.setEnabled(true);
-            openFileButton.setEnabled(true);
-            postImportExecute(s);
-        }
-    }
-
 }
