@@ -24,7 +24,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [ ] 2.1 Main-thread work: backup/restore file copies, calendar sync in every `onResume`, `refreshMark`
       count query, PNG export (full-table bitmap, OOM risk). Move to a single-thread `Executor`;
       replace deprecated `AsyncTask` / `Loader`.
-- [ ] 2.2 `BlankLoader` builds `TextView`s off the main thread with the Activity context and keeps them
+- [x] 2.2 `BlankLoader` builds `TextView`s off the main thread with the Activity context and keeps them
       across rotation (Activity leak). Load data only, build views in `onLoadFinished`.
 - [x] 2.3 `ImportDialog` import: freeze is not released on error (no try/finally); one transaction per
       student instead of one for the whole import.

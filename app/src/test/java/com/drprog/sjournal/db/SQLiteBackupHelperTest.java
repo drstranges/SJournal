@@ -217,7 +217,7 @@ public class SQLiteBackupHelperTest {
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getInstance(context);
         // Android 9+ opens app DBs in WAL mode
         dbHelper.getWritableDatabase().enableWriteAheadLogging();
-        dbHelper.setFrozenOn("loader"); // a BlankLoader is running
+        dbHelper.setFrozenOn("loader"); // a blank is being loaded
         dbHelper.groups.insert(new StudyGroup(null, "Added just now"));
         File mainFile = context.getDatabasePath(SQLiteJournalHelper.DB_NAME);
         File plainCopy = new File(workDir, "plain-copy.db");

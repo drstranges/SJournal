@@ -1,9 +1,15 @@
 package com.drprog.sjournal.testutil;
 
 import android.content.Context;
+import android.widget.LinearLayout;
+
+import com.drprog.sjournal.R;
+import com.drprog.sjournal.blank.Blank;
+import com.drprog.sjournal.blank.BlankData;
 
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.prefs.SQLiteProfileHelper;
+import com.drprog.sjournal.utils.BackgroundTasks;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -11,6 +17,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Field;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Helpers for tests that work with the journal database.
@@ -28,8 +36,25 @@ public final class TestDb {
      * instance bound to the current Robolectric application.
      */
     public static void resetHelpers() {
+        waitForBackgroundTasks();
         resetSingleton(SQLiteJournalHelper.class);
         resetSingleton(SQLiteProfileHelper.class);
+    }
+
+    /** Waits until the tasks already given to {@link BackgroundTasks} are done. */
+    public static void waitForBackgroundTasks() {
+        CountDownLatch done = new CountDownLatch(1);
+        BackgroundTasks.execute(() -> {
+            done.countDown();
+            return null;
+        }, result -> { }, null);
+        try {
+            if (!done.await(10, TimeUnit.SECONDS)) {
+                throw new AssertionError("Background tasks didn't finish");
+            }
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private static void resetSingleton(Class<?> helperClass) {
@@ -46,6 +71,16 @@ public final class TestDb {
         } catch (ReflectiveOperationException e) {
             throw new AssertionError("Cannot reset " + helperClass.getSimpleName(), e);
         }
+    }
+
+    /** Loads and draws a blank the way {@code BlankFragment} does, on the calling thread. */
+    public static LinearLayout renderBlank(Context context, Long groupId, Long subjectId,
+            Long classTypeId, boolean isSummary) {
+        BlankData data = BlankData.load(context, groupId, subjectId, classTypeId, isSummary);
+        if (data == null) return null;
+        Blank blank = new Blank(context, null, R.string.fio);
+        blank.setBlankLayout(new LinearLayout(context));
+        return data.draw(blank, null);
     }
 
     /** Copies the sample DB over the app's journal DB. Helpers must be closed. */

@@ -5,7 +5,6 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.widget.LinearLayout;
 
-import com.drprog.sjournal.blank.BlankLoader;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.entity.StudyClass;
 import com.drprog.sjournal.db.entity.StudyClassType;
@@ -81,17 +80,14 @@ public class SampleDbTest {
                         dbHelper.classTypes.getAllByFilter(subject.getId(), group.getId());
                 assertTrue(classTypes.size() >= 3);
                 for (StudyClassType classType : classTypes) {
-                    BlankLoader loader = new BlankLoader(context, group.getId(), subject.getId(),
-                                                         classType.getId(), false, null, false);
-                    LinearLayout blank = loader.loadInBackground();
+                    LinearLayout blank = TestDb.renderBlank(context, group.getId(), subject.getId(),
+                                                             classType.getId(), false);
                     assertNotNull(group.getCode() + "/" + subject + "/" + classType, blank);
                     assertTrue(blank.getChildCount() > 0);
                     rendered++;
                 }
-                BlankLoader summaryLoader = new BlankLoader(context, group.getId(),
-                                                            subject.getId(), null, false, null,
-                                                            true);
-                LinearLayout summary = summaryLoader.loadInBackground();
+                LinearLayout summary = TestDb.renderBlank(context, group.getId(), subject.getId(),
+                                                         null, true);
                 assertNotNull(group.getCode() + "/" + subject + "/summary", summary);
                 assertTrue(summary.getChildCount() > 0);
                 rendered++;
@@ -121,9 +117,7 @@ public class SampleDbTest {
             PrefsManager.getInstance(context).getPrefs().edit()
                     .putString(PrefsManager.PREFS_BLANK_CLASS_STYLE, String.valueOf(classStyle))
                     .commit();
-            BlankLoader loader = new BlankLoader(context, groupId, subjectId, classTypeId, false,
-                                                 null, false);
-            LinearLayout blank = loader.loadInBackground();
+            LinearLayout blank = TestDb.renderBlank(context, groupId, subjectId, classTypeId, false);
             assertNotNull("class style " + classStyle, blank);
         }
         List<StudyClass> classes = new ArrayList<StudyClass>();
