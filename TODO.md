@@ -10,7 +10,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
       rollback crash; only `IOException` is caught, so a bad DB stays installed and the app crashes on
       every launch; the validated temp copy is not the file that gets installed; validation only checks
       table names (no `quick_check`, no `user_version` check).
-- [ ] 1.2 Crash when the app goes to the background with the mark dialog open: `BlankTagHandler` is
+- [x] 1.2 Crash when the app goes to the background with the mark dialog open: `BlankTagHandler` is
       `Serializable` but holds a `TextView`, and is put into the dialog arguments (`dialogs/MarkAUDDialog.java`).
 - [ ] 1.3 The DB is force-closed in `MainActivity.onCreate/onDestroy` while `BlankLoader` may still be
       querying on a background thread ("attempt to re-open an already-closed object" on rotation).

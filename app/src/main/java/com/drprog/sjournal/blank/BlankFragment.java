@@ -525,9 +525,14 @@ public class BlankFragment extends Fragment implements DialogClickListener,
 
     private void refreshMark(BlankTagHandler tagHandler) {
         LinearLayout blankLayout = (LinearLayout) getActivity().findViewById(R.id.blankLayout);
-        //TextView targetView = (TextView) blankLayout.findViewWithTag(tagHandler);
-        TextView targetView = tagHandler.getTextView();
-        if (targetView == null) return;
+        if (blankLayout == null) return;
+        // Look the cell up in the current layout: the handler may come from a restored dialog
+        // state (no view) or hold a view of the Activity destroyed on rotation
+        TextView targetView = (TextView) blankLayout.findViewWithTag(tagHandler);
+        if (targetView == null) {
+            refreshBlank();
+            return;
+        }
 
 /*        TextView studentView = (TextView) blankLayout.findViewWithTag(new BlankTagHandler(
                 BlankTagHandler.CeilType.STUDENT, null, tagHandler.getStudentId(), null));
