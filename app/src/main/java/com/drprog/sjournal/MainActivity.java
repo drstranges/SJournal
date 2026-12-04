@@ -4,14 +4,18 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DialogFragment;
+import android.app.FragmentManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
 import com.drprog.sjournal.blank.BlankFragment;
@@ -33,7 +37,19 @@ public class MainActivity extends Activity {
 
     static final int REQUEST_CODE_PICK_DB_EXPORT_LOCATION = 305;
     static final int REQUEST_CODE_PICK_DB_SOURCE_TO_RESTORE_LOCATION = 306;
-    private int backPressCount = 0;
+    // As long as the "press twice to close" toast is shown
+    static final long EXIT_CONFIRM_TIMEOUT_MS = 3500;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable cancelExitConfirm = () -> {
+        isExitConfirmPending = false;
+        updateBackCallback();
+    };
+    // Back was pressed once on the blank: the next press closes the app
+    boolean isExitConfirmPending;
+    // API 33+: OnBackInvokedCallback, registered only while back has to be handled here, so the
+    // system can show the predictive back animation for the press that closes the app
+    private Object backCallback;
+    boolean isBackCallbackRegistered;
 
     // A backup or restore outlives the Activity (rotation): its result is shown by the Activity
     // resumed when it finishes, or by the next one. Main thread only.
@@ -46,11 +62,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Since targetSdk 36 onBackPressed() is not called by the system anymore
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::onBackPressed);
-        }
+        // With enableOnBackInvokedCallback (the default since targetSdk 36) the system doesn't call
+        // onBackPressed() on API 33+
+        getFragmentManager().addOnBackStackChangedListener(this::updateBackCallback);
+        updateBackCallback();
         setContentView(R.layout.activity_main);
         setTitle(null);
         BlankFragment blankFragment =
@@ -113,6 +128,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        handler.removeCallbacks(cancelExitConfirm);
        // Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onDestroy-----");
     }
 
@@ -304,15 +320,37 @@ public class MainActivity extends Activity {
     @SuppressLint("GestureBackNavigation") // dispatched via OnBackInvokedCallback on API 33+
     @Override
     public void onBackPressed() {
-        if (getFragmentManager().getBackStackEntryCount() == 0) {
-            backPressCount++;
-            if (backPressCount > 1) {
-                super.onBackPressed();
-            } else { RunUtils.showToast(getApplicationContext(), R.string.back_to_exit); }
-        } else {
-            backPressCount = 0;
+        FragmentManager fragmentManager = getFragmentManager();
+        if (fragmentManager.getBackStackEntryCount() > 0) {
+            // As Activity.onBackPressed() does
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !fragmentManager.isStateSaved()) {
+                fragmentManager.popBackStackImmediate();
+            }
+        } else if (isExitConfirmPending) {
             super.onBackPressed();
+        } else {
+            isExitConfirmPending = true;
+            RunUtils.showToast(getApplicationContext(), R.string.back_to_exit);
+            handler.postDelayed(cancelExitConfirm, EXIT_CONFIRM_TIMEOUT_MS);
+            updateBackCallback();
         }
+    }
+
+    /** API 33+: handles back here only to pop a fragment or to ask to press it again. */
+    private void updateBackCallback() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
+        boolean needed = getFragmentManager().getBackStackEntryCount() > 0
+                || !isExitConfirmPending;
+        if (needed == isBackCallbackRegistered) return;
+        OnBackInvokedDispatcher dispatcher = getOnBackInvokedDispatcher();
+        if (backCallback == null) backCallback = (OnBackInvokedCallback) this::onBackPressed;
+        if (needed) {
+            dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                                                     (OnBackInvokedCallback) backCallback);
+        } else {
+            dispatcher.unregisterOnBackInvokedCallback((OnBackInvokedCallback) backCallback);
+        }
+        isBackCallbackRegistered = needed;
     }
 //        defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler();
 //        Thread.setDefaultUncaughtExceptionHandler(uncaughtExceptionHandler);

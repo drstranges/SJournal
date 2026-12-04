@@ -31,7 +31,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
       student instead of one for the whole import.
 - [x] 2.4 `SQLiteJournalHelper.frozeList` is a plain `ArrayList` mutated from several threads.
 - [x] 2.5 State lost on rotation: `isBlankSummary`, `exportKey`, `exportFileUri` are not saved.
-- [ ] 2.6 Back handling: always-enabled `OnBackInvokedCallback` disables predictive back;
+- [x] 2.6 Back handling: always-enabled `OnBackInvokedCallback` disables predictive back;
       `backPressCount` never resets.
 
 ## 3. Data and privacy
