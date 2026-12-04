@@ -45,7 +45,7 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
     public final TableRules rules = new TableRules();
     private Context mainContext;
     private volatile boolean requestToClose = false;
-    private List<String> frozeList = new ArrayList<String>();
+    private final List<String> frozeList = new ArrayList<String>();
 
     private SQLiteJournalHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -166,15 +166,17 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         }
     }
 
-    public boolean isFrozen() {
+    // Loaders and imports freeze the DB from background threads; all access is under the
+    // helper lock, the same one close() and getWritableDatabase() use
+    public synchronized boolean isFrozen() {
         return !frozeList.isEmpty();
     }
 
-    public void setFrozenOn(String senderKey) {
+    public synchronized void setFrozenOn(String senderKey) {
         frozeList.add(senderKey);
     }
 
-    public void setFrozenOff(String senderKey) {
+    public synchronized void setFrozenOff(String senderKey) {
         frozeList.remove(senderKey);
         if (frozeList.isEmpty() && requestToClose) {
             requestToClose = false;
@@ -182,13 +184,13 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         }
     }
 
-    public int clearFrozeList() {
+    public synchronized int clearFrozeList() {
         int size = frozeList.size();
         frozeList.clear();
         return size;
     }
 
-    public void forceClose() {
+    public synchronized void forceClose() {
         clearFrozeList();
         super.close();
     }
