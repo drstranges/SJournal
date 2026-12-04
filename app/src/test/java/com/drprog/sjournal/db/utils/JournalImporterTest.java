@@ -110,6 +110,37 @@ public class JournalImporterTest {
     }
 
     @Test
+    public void blankLinesAreSkipped() {
+        List<Student> students = JournalImporter.parseStudents(Arrays.asList(
+                "", "1;Шевченко;Тарас", "   ", ";;;", ",,", "﻿", "2;Українка;Леся", ""));
+
+        assertEquals(2, students.size());
+        assertEquals("Шевченко", students.get(0).getLastName());
+        assertEquals("Українка", students.get(1).getLastName());
+    }
+
+    @Test
+    public void spacesAroundFieldsAreTrimmed() {
+        Student student = parseOne(" 12 ; Шевченко ; Тарас ;; taras@example.com ");
+
+        assertEquals(Long.valueOf(12), student.getId());
+        assertEquals("Шевченко", student.getLastName());
+        assertEquals("Тарас", student.getFirstName());
+        assertEquals("taras@example.com", student.getEmail());
+
+        Student commaSeparated = parseOne("Шевченко, Тарас");
+        assertEquals("Тарас", commaSeparated.getFirstName());
+    }
+
+    @Test
+    public void idTooBigForLong_isShownAsInvalidId() {
+        Student student = parseOne("123456789012345678901;Шевченко;Тарас");
+
+        assertEquals("the column is still the ID", "Шевченко", student.getLastName());
+        assertEquals(Student.CODE_ERROR_ID, student.isValid());
+    }
+
+    @Test
     public void importStudentsFromFile_readsCharset() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         File file = new File(context.getCacheDir(), "students-1251.csv");

@@ -48,7 +48,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
 
 ## 4. Project health
 
-- [ ] 4.1 Tests: backup/restore/import, DB upgrade 2→3, `JournalImporter` parsing.
+- [x] 4.1 Tests: backup/restore/import, DB upgrade 2→3, `JournalImporter` parsing.
 - [ ] 4.2 Move secrets (keystores, `private_key.pepk`, `key.secret`, service-account JSON) out of the
       project folder; revoke the service-account key if unused.
 - [x] 4.3 `app/build.gradle`: fails to configure without `secret/key.secret`; remove commented-out
