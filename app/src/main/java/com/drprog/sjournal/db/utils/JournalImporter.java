@@ -24,14 +24,21 @@ public class JournalImporter {
     public static final int FIELD_NOTE = 7;
 
     public static List<Student> importStudentsFromFile(Uri fileUri, String charsetName) {
-        List<Student> studentList = new ArrayList<Student>();
-        List<String> stringList = null;
+        List<String> stringList;
         try {
             stringList = IOFiles.readFileEx(App.sInstance, fileUri, charsetName);
         } catch (IOException e) {
-            return studentList;
+            return new ArrayList<Student>();
         }
-        if (stringList.isEmpty()) return studentList;
+        return parseStudents(stringList);
+    }
+
+    /**
+     * One student per line: [id;]last name;first name;middle name;email;mobile;phone;note,
+     * separated by ';' or ','. Leading empty columns are skipped.
+     */
+    public static List<Student> parseStudents(List<String> stringList) {
+        List<Student> studentList = new ArrayList<Student>();
         String[] splitStrings;
         boolean isWithId;
         String numStr;
