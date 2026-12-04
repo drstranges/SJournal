@@ -47,11 +47,11 @@ public class TableGroups extends SQLBaseTable<StudyGroup> {
     @Override
     protected StudyGroup loadDbItem(Cursor cur) {
         StudyGroup item = new StudyGroup();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        item.setCode(cur.getString(cur.getColumnIndex(KEY_CODE)));
-        item.setSemester(cur.getInt(cur.getColumnIndex(KEY_SEMESTER)));
-        //item.setSpecialtyCode(cur.getString(cur.getColumnIndex(KEY_SPECIALTY_CODE)));
-        //item.setSpecialty(cur.getString(cur.getColumnIndex(KEY_SPECIALTY)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        item.setCode(cur.getString(cur.getColumnIndexOrThrow(KEY_CODE)));
+        item.setSemester(cur.getInt(cur.getColumnIndexOrThrow(KEY_SEMESTER)));
+        //item.setSpecialtyCode(cur.getString(cur.getColumnIndexOrThrow(KEY_SPECIALTY_CODE)));
+        //item.setSpecialty(cur.getString(cur.getColumnIndexOrThrow(KEY_SPECIALTY)));
         return item;
     }
 

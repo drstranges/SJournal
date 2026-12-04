@@ -47,11 +47,11 @@ public class TableRules extends SQLBaseTable<Rule> {
     @Override
     protected Rule loadDbItem(Cursor cur) {
         Rule item = new Rule();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        //item.setSummaryEntryId(cur.getInt(cur.getColumnIndex(KEY_SUMMARY_ENTRY_ID)));
-        item.setOperatorId(cur.getInt(cur.getColumnIndex(KEY_OPERATOR_ID)));
-        item.setArgument(cur.getString(cur.getColumnIndex(KEY_ARGUMENT)));
-        item.setResult(cur.getInt(cur.getColumnIndex(KEY_RESULT)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        //item.setSummaryEntryId(cur.getInt(cur.getColumnIndexOrThrow(KEY_SUMMARY_ENTRY_ID)));
+        item.setOperatorId(cur.getInt(cur.getColumnIndexOrThrow(KEY_OPERATOR_ID)));
+        item.setArgument(cur.getString(cur.getColumnIndexOrThrow(KEY_ARGUMENT)));
+        item.setResult(cur.getInt(cur.getColumnIndexOrThrow(KEY_RESULT)));
         return item;
     }
 

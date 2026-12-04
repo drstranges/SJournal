@@ -42,10 +42,10 @@ public class TableClassTypes extends SQLBaseTable<StudyClassType> {
     @Override
     protected StudyClassType loadDbItem(Cursor cur) {
         StudyClassType item = new StudyClassType();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        item.setTitle(cur.getString(cur.getColumnIndex(KEY_TITLE)));
-        item.setAbbr(cur.getString(cur.getColumnIndex(KEY_ABBR)));
-        item.setIconIndex(cur.getInt(cur.getColumnIndex(KEY_ICON_INDEX)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        item.setTitle(cur.getString(cur.getColumnIndexOrThrow(KEY_TITLE)));
+        item.setAbbr(cur.getString(cur.getColumnIndexOrThrow(KEY_ABBR)));
+        item.setIconIndex(cur.getInt(cur.getColumnIndexOrThrow(KEY_ICON_INDEX)));
         return item;
     }
 

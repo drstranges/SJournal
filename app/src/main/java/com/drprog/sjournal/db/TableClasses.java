@@ -64,24 +64,24 @@ public class TableClasses extends SQLBaseTable<StudyClass> {
     @Override
     protected StudyClass loadDbItem(Cursor cur) {
         StudyClass item = new StudyClass();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        item.setSemester(cur.getInt(cur.getColumnIndex(KEY_SEMESTER)));
-        item.setGroupId(cur.getLong(cur.getColumnIndex(KEY_GROUP_ID)));
-        item.setSubjectId(cur.getLong(cur.getColumnIndex(KEY_SUBJECT_ID)));
-        item.setClassTypeId(cur.getLong(cur.getColumnIndex(KEY_CLASS_TYPE_ID)));
-        item.setDate(cur.getString(cur.getColumnIndex(KEY_DATE)));
-        item.setTheme(cur.getString(cur.getColumnIndex(KEY_TITLE)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        item.setSemester(cur.getInt(cur.getColumnIndexOrThrow(KEY_SEMESTER)));
+        item.setGroupId(cur.getLong(cur.getColumnIndexOrThrow(KEY_GROUP_ID)));
+        item.setSubjectId(cur.getLong(cur.getColumnIndexOrThrow(KEY_SUBJECT_ID)));
+        item.setClassTypeId(cur.getLong(cur.getColumnIndexOrThrow(KEY_CLASS_TYPE_ID)));
+        item.setDate(cur.getString(cur.getColumnIndexOrThrow(KEY_DATE)));
+        item.setTheme(cur.getString(cur.getColumnIndexOrThrow(KEY_TITLE)));
         // The app saves "" for no abbreviation, but DBs migrated from v2 can have NULL
-        String abbr = cur.getString(cur.getColumnIndex(KEY_ABBR));
+        String abbr = cur.getString(cur.getColumnIndexOrThrow(KEY_ABBR));
         item.setAbbr(abbr != null ? abbr : "");
-        if (!cur.isNull(cur.getColumnIndex(KEY_ROW_COLOR))) {
-            item.setRowColor(cur.getInt(cur.getColumnIndex(KEY_ROW_COLOR)));
+        if (!cur.isNull(cur.getColumnIndexOrThrow(KEY_ROW_COLOR))) {
+            item.setRowColor(cur.getInt(cur.getColumnIndexOrThrow(KEY_ROW_COLOR)));
         }
         //TODO: Add if (! cur.isNull) to All Nullable entries in any tables
-        if (!cur.isNull(cur.getColumnIndex(KEY_ROW_TEXT_COLOR))) {
-            item.setTextColor(cur.getInt(cur.getColumnIndex(KEY_ROW_TEXT_COLOR)));
+        if (!cur.isNull(cur.getColumnIndexOrThrow(KEY_ROW_TEXT_COLOR))) {
+            item.setTextColor(cur.getInt(cur.getColumnIndexOrThrow(KEY_ROW_TEXT_COLOR)));
         }
-        item.setNote(cur.getString(cur.getColumnIndex(KEY_NOTE)));
+        item.setNote(cur.getString(cur.getColumnIndexOrThrow(KEY_NOTE)));
         return item;
     }
 

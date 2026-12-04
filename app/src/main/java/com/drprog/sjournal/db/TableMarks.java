@@ -54,13 +54,13 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
     @Override
     protected StudyMark loadDbItem(Cursor cur) {
         StudyMark item = new StudyMark();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        item.setStudentId(cur.getLong(cur.getColumnIndex(KEY_STUDENT_ID)));
-        item.setClassId(cur.getLong(cur.getColumnIndex(KEY_CLASS_ID)));
-        item.setType(cur.getInt(cur.getColumnIndex(KEY_TYPE)));
-        item.setMark(cur.getInt(cur.getColumnIndex(KEY_MARK)));
-        item.setSymbol(cur.getString(cur.getColumnIndex(KEY_SYMBOL)));
-        item.setNote(cur.getString(cur.getColumnIndex(KEY_NOTE)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        item.setStudentId(cur.getLong(cur.getColumnIndexOrThrow(KEY_STUDENT_ID)));
+        item.setClassId(cur.getLong(cur.getColumnIndexOrThrow(KEY_CLASS_ID)));
+        item.setType(cur.getInt(cur.getColumnIndexOrThrow(KEY_TYPE)));
+        item.setMark(cur.getInt(cur.getColumnIndexOrThrow(KEY_MARK)));
+        item.setSymbol(cur.getString(cur.getColumnIndexOrThrow(KEY_SYMBOL)));
+        item.setNote(cur.getString(cur.getColumnIndexOrThrow(KEY_NOTE)));
         return item;
     }
 

@@ -51,14 +51,14 @@ public class TableStudents extends SQLBaseTable<Student> {
     @Override
     protected Student loadDbItem(Cursor cur) {
         Student item = new Student();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        item.setLastName(cur.getString(cur.getColumnIndex(KEY_NAME_LAST)));
-        item.setFirstName(cur.getString(cur.getColumnIndex(KEY_NAME_FIRST)));
-        item.setMiddleName(cur.getString(cur.getColumnIndex(KEY_NAME_MIDDLE)));
-        item.setEmail(cur.getString(cur.getColumnIndex(KEY_EMAIL)));
-        item.setMobilePhone(cur.getString(cur.getColumnIndex(KEY_PHONE_MOB)));
-        item.setPhone(cur.getString(cur.getColumnIndex(KEY_PHONE)));
-        item.setNote(cur.getString(cur.getColumnIndex(KEY_NOTE)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        item.setLastName(cur.getString(cur.getColumnIndexOrThrow(KEY_NAME_LAST)));
+        item.setFirstName(cur.getString(cur.getColumnIndexOrThrow(KEY_NAME_FIRST)));
+        item.setMiddleName(cur.getString(cur.getColumnIndexOrThrow(KEY_NAME_MIDDLE)));
+        item.setEmail(cur.getString(cur.getColumnIndexOrThrow(KEY_EMAIL)));
+        item.setMobilePhone(cur.getString(cur.getColumnIndexOrThrow(KEY_PHONE_MOB)));
+        item.setPhone(cur.getString(cur.getColumnIndexOrThrow(KEY_PHONE)));
+        item.setNote(cur.getString(cur.getColumnIndexOrThrow(KEY_NOTE)));
         return item;
     }
 

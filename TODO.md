@@ -57,7 +57,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
       hard-coded `"NaN"`; tracked `SJournal.iml`.
 - [ ] 4.5 Split `BlankFragment` (~1100 lines) and `Blank` (~970 lines); goes with 2.2.
 - [ ] 4.6 Accessibility: journal cells have no content descriptions; editing is long-press only.
-- [ ] 4.7 `lintFreeDebug` fails with 80 errors, all false positives: `NewApi` in `App.java` (the insets
+- [x] 4.7 `lintFreeDebug` fails with 80 errors, all false positives: `NewApi` in `App.java` (the insets
       callback is registered only on API 35+, add `@RequiresApi`) and `Range` on `getColumnIndex`
       (use `getColumnIndexOrThrow`). Fix them so lint can run in CI.
 

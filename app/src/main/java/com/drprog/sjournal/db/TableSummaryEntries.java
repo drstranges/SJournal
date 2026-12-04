@@ -62,22 +62,22 @@ public class TableSummaryEntries extends SQLBaseTable<SummaryEntry> {
     @Override
     protected SummaryEntry loadDbItem(Cursor cur) {
         SummaryEntry item = new SummaryEntry();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        item.setSemester(cur.getInt(cur.getColumnIndex(KEY_SEMESTER)));
-        item.setGroupId(cur.getLong(cur.getColumnIndex(KEY_GROUP_ID)));
-        item.setSubjectId(cur.getLong(cur.getColumnIndex(KEY_SUBJECT_ID)));
-        item.setCounted(cur.getInt(cur.getColumnIndex(KEY_IS_COUNTED))==1);
-        if (!cur.isNull(cur.getColumnIndex(KEY_CLASS_TYPE_ID))) {
-            item.setClassTypeId(cur.getLong(cur.getColumnIndex(KEY_CLASS_TYPE_ID)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        item.setSemester(cur.getInt(cur.getColumnIndexOrThrow(KEY_SEMESTER)));
+        item.setGroupId(cur.getLong(cur.getColumnIndexOrThrow(KEY_GROUP_ID)));
+        item.setSubjectId(cur.getLong(cur.getColumnIndexOrThrow(KEY_SUBJECT_ID)));
+        item.setCounted(cur.getInt(cur.getColumnIndexOrThrow(KEY_IS_COUNTED))==1);
+        if (!cur.isNull(cur.getColumnIndexOrThrow(KEY_CLASS_TYPE_ID))) {
+            item.setClassTypeId(cur.getLong(cur.getColumnIndexOrThrow(KEY_CLASS_TYPE_ID)));
         }
-        if (!cur.isNull(cur.getColumnIndex(KEY_CLASS_ID))) {
-            item.setClassId(cur.getLong(cur.getColumnIndex(KEY_CLASS_ID)));
+        if (!cur.isNull(cur.getColumnIndexOrThrow(KEY_CLASS_ID))) {
+            item.setClassId(cur.getLong(cur.getColumnIndexOrThrow(KEY_CLASS_ID)));
         }
-        if (!cur.isNull(cur.getColumnIndex(KEY_ROW_COLOR))) {
-            item.setRowColor(cur.getInt(cur.getColumnIndex(KEY_ROW_COLOR)));
+        if (!cur.isNull(cur.getColumnIndexOrThrow(KEY_ROW_COLOR))) {
+            item.setRowColor(cur.getInt(cur.getColumnIndexOrThrow(KEY_ROW_COLOR)));
         }
-        if (!cur.isNull(cur.getColumnIndex(KEY_ROW_TEXT_COLOR))) {
-            item.setTextColor(cur.getInt(cur.getColumnIndex(KEY_ROW_TEXT_COLOR)));
+        if (!cur.isNull(cur.getColumnIndexOrThrow(KEY_ROW_TEXT_COLOR))) {
+            item.setTextColor(cur.getInt(cur.getColumnIndexOrThrow(KEY_ROW_TEXT_COLOR)));
         }
 
         return item;

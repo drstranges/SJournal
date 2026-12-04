@@ -140,7 +140,7 @@ public abstract class SQLBaseTable<T> {
                 column)) {                        // SQL ORDER BY clause
             if (DataCheck.checkCursor(cur)) {
                 do {
-                    itemList.add(cur.getString(cur.getColumnIndex(column)));
+                    itemList.add(cur.getString(cur.getColumnIndexOrThrow(column)));
                 }
                 while (cur.moveToNext());
             }

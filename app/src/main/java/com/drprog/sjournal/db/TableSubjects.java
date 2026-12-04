@@ -52,10 +52,10 @@ public class TableSubjects extends SQLBaseTable<StudySubject> {
     @Override
     protected StudySubject loadDbItem(Cursor cur) {
         StudySubject item = new StudySubject();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        item.setTitle(cur.getString(cur.getColumnIndex(KEY_TITLE)));
-        item.setAbbr(cur.getString(cur.getColumnIndex(KEY_ABBR)));
-        item.setIconIndex(cur.getInt(cur.getColumnIndex(KEY_ICON_INDEX)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        item.setTitle(cur.getString(cur.getColumnIndexOrThrow(KEY_TITLE)));
+        item.setAbbr(cur.getString(cur.getColumnIndexOrThrow(KEY_ABBR)));
+        item.setIconIndex(cur.getInt(cur.getColumnIndexOrThrow(KEY_ICON_INDEX)));
         return item;
     }
 
