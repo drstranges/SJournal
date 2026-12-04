@@ -3,8 +3,6 @@ package com.drprog.sjournal.db;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteException;
-import android.database.sqlite.SQLiteOpenHelper;
 import android.net.Uri;
 
 import com.drprog.sjournal.db.exception.NotValidBackupDbException;
@@ -18,65 +16,110 @@ import java.io.IOException;
  * Created by Romka on 26.08.23.
  */
 
-public class SQLiteBackupHelper extends SQLiteOpenHelper {
+public final class SQLiteBackupHelper {
 
     public static final String TEMP_DB_NAME = "SJournalDB-tmp.db";
     public static final String BACKUP_DB_NAME_PREFIX = "SJournalDB-backup";
+    /** The oldest schema version that has all the tables checked in {@link #validateBackupDb}. */
+    static final int MIN_RESTORABLE_DB_VERSION = 3;
 
-    private SQLiteBackupHelper(Context context, String dbName, int dbVersion) {
-        super(context, dbName, null, dbVersion);
+    private SQLiteBackupHelper() {
     }
 
+    /**
+     * Replaces the journal DB with the backup at {@code sourceFileUri}.
+     * <p>
+     * The backup is copied once into a temp file, and that same file is validated and then moved
+     * into place. The current DB is saved to the internal dir first; if anything fails after the
+     * current DB was replaced, it is put back.
+     */
     public static void restoreDB(Context context, Uri sourceFileUri) throws NotValidBackupDbException {
-        //Validate temp DB
-        assertFileIsValidBackup(context, sourceFileUri);
-
-        //Force close current DB
-        SQLiteJournalHelper.getWritableInstance(context).forceClose();
-
-        //Make an internal backup of current DB
-        String currentBackupFileName = BACKUP_DB_NAME_PREFIX + System.currentTimeMillis() + ".dbk";
-        File currentBackupFile = IOFiles.saveDbToInternalDir(
-                context,
-                SQLiteJournalHelper.DB_NAME,
-                currentBackupFileName
-        );
-        //Restore backup
+        File tempDb = context.getDatabasePath(TEMP_DB_NAME);
         try {
-            IOFiles.restoreDB(
-                    context,
-                    SQLiteJournalHelper.DB_NAME,
-                    sourceFileUri
-            );
-            SQLiteJournalHelper.getWritableInstance(context);
-        } catch (IOException e) {
+            //Copy the backup to a temp DB and validate it
+            SQLiteDatabase.deleteDatabase(tempDb);
             try {
-                IOFiles.restoreDB(context, SQLiteJournalHelper.DB_NAME, currentBackupFile);
-                SQLiteJournalHelper.getWritableInstance(context);
-            } catch (IOException ex) {
-                throw new NotValidBackupDbException("Error while restoring DB to main file: " + e.getMessage() + ". Rollback failed: " + ex.getMessage());
+                IOFiles.restoreDB(context, TEMP_DB_NAME, sourceFileUri);
+            } catch (IOException e) {
+                throw new NotValidBackupDbException("Error while restoring db to temp: " + e.getMessage());
             }
-            throw new NotValidBackupDbException("Error while restoring DB to main file: " + e.getMessage());
+            assertFileIsValidBackup(tempDb);
+
+            //Force close current DB
+            SQLiteJournalHelper.getInstance(context).forceClose();
+
+            //Make an internal backup of current DB
+            File currentDb = context.getDatabasePath(SQLiteJournalHelper.DB_NAME);
+            File currentBackupFile = null;
+            if (currentDb.exists()) {
+                String currentBackupFileName = BACKUP_DB_NAME_PREFIX + System.currentTimeMillis() + ".dbk";
+                currentBackupFile = IOFiles.saveDbToInternalDir(
+                        context,
+                        SQLiteJournalHelper.DB_NAME,
+                        currentBackupFileName
+                );
+                if (currentBackupFile == null) {
+                    reopenQuietly(context);
+                    throw new NotValidBackupDbException("Can't save a copy of the current DB");
+                }
+            }
+
+            //Restore backup
+            try {
+                SQLiteDatabase.deleteDatabase(currentDb);
+                if (!tempDb.renameTo(currentDb)) {
+                    throw new IOException("Can't move " + tempDb + " to " + currentDb);
+                }
+                SQLiteJournalHelper.getWritableInstance(context);
+            } catch (Exception e) {
+                rollback(context, currentDb, currentBackupFile, e);
+            }
+        } finally {
+            SQLiteDatabase.deleteDatabase(tempDb);
         }
     }
 
-    private static void assertFileIsValidBackup(Context context, Uri sourceFileUri) throws NotValidBackupDbException {
-        // Save DB from source as temp db
+    private static void rollback(Context context, File currentDb, File currentBackupFile,
+            Exception cause) throws NotValidBackupDbException {
         try {
-            IOFiles.restoreDB(context, TEMP_DB_NAME, sourceFileUri);
-        } catch (IOException e) {
-            throw new NotValidBackupDbException("Error while restoring db to temp: " + e.getMessage());
+            SQLiteJournalHelper.getInstance(context).forceClose();
+            SQLiteDatabase.deleteDatabase(currentDb);
+            if (currentBackupFile != null) {
+                IOFiles.copyFile(currentBackupFile, currentDb);
+            }
+            SQLiteJournalHelper.getWritableInstance(context);
+        } catch (Exception ex) {
+            throw new NotValidBackupDbException("Error while restoring DB to main file: " + cause.getMessage() + ". Rollback failed: " + ex.getMessage());
         }
-        try (SQLiteBackupHelper dbHelper = new SQLiteBackupHelper(context, TEMP_DB_NAME, SQLiteJournalHelper.DB_VERSION)) {
-            dbHelper.validateBackupDb();
+        throw new NotValidBackupDbException("Error while restoring DB to main file: " + cause.getMessage());
+    }
+
+    private static void reopenQuietly(Context context) {
+        try {
+            SQLiteJournalHelper.getWritableInstance(context);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void assertFileIsValidBackup(File dbFile) throws NotValidBackupDbException {
+        // Opened directly: SQLiteOpenHelper would run onCreate/onUpgrade and rewrite user_version
+        try (SQLiteDatabase db = SQLiteDatabase.openDatabase(dbFile.getPath(), null,
+                                                             SQLiteDatabase.OPEN_READWRITE)) {
+            validateBackupDb(db);
+        } catch (NotValidBackupDbException e) {
+            throw e;
         } catch (Exception e) {
             throw new NotValidBackupDbException(e.getMessage());
         }
     }
 
-    private void validateBackupDb() throws SQLiteException, NotValidBackupDbException {
+    private static void validateBackupDb(SQLiteDatabase db) throws NotValidBackupDbException {
+        int version = db.getVersion();
+        if (version < MIN_RESTORABLE_DB_VERSION || version > SQLiteJournalHelper.DB_VERSION) {
+            throw new NotValidBackupDbException("Unsupported DB version: " + version);
+        }
+        assertDbIsNotCorrupted(db);
         //Check that all tables exists
-        SQLiteDatabase db = this.getReadableDatabase();
         assertBackupDbHasTable(db, TableGroups.TABLE_NAME);
         assertBackupDbHasTable(db, TableSubjects.TABLE_NAME);
         assertBackupDbHasTable(db, TableClassTypes.TABLE_NAME);
@@ -87,6 +130,15 @@ public class SQLiteBackupHelper extends SQLiteOpenHelper {
         assertBackupDbHasTable(db, TableSummaryEntries.TABLE_NAME);
         assertBackupDbHasTable(db, TableRules.TABLE_NAME);
         assertBackupDbHasTable(db, TableRuleManagement.TABLE_NAME);
+    }
+
+    private static void assertDbIsNotCorrupted(SQLiteDatabase db) throws NotValidBackupDbException {
+        try (Cursor cur = db.rawQuery("PRAGMA quick_check;", null)) {
+            if (!cur.moveToFirst() || !"ok".equalsIgnoreCase(cur.getString(0))) {
+                throw new NotValidBackupDbException(
+                        "DB is corrupted: " + (cur.getCount() > 0 ? cur.getString(0) : "no result"));
+            }
+        }
     }
 
     private static void assertBackupDbHasTable(SQLiteDatabase db, String tableName) throws NotValidBackupDbException {
@@ -104,24 +156,4 @@ public class SQLiteBackupHelper extends SQLiteOpenHelper {
         }
         return false;
     }
-
-    @Override
-    public void onCreate(SQLiteDatabase db) {
-    }
-
-
-    @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-    }
-
-    //@TargetApi(Build.VERSION_CODES.JELLY_BEAN)
-    @Override
-    public void onConfigure(SQLiteDatabase db) {
-    }
-
-    @Override
-    public void onOpen(SQLiteDatabase db) {
-    }
-
-
 }

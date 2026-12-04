@@ -5,7 +5,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
 
 ## 1. Data loss and crashes
 
-- [ ] 1.1 Restoring a backup can destroy the journal (`db/SQLiteBackupHelper.java`, `utils/IOFiles.java`).
+- [x] 1.1 Restoring a backup can destroy the journal (`db/SQLiteBackupHelper.java`, `utils/IOFiles.java`).
       The live DB is deleted before the new copy is written; a failed safety copy (`null`) makes the
       rollback crash; only `IOException` is caught, so a bad DB stays installed and the app crashes on
       every launch; the validated temp copy is not the file that gets installed; validation only checks

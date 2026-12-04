@@ -126,6 +126,7 @@ public class IOFiles {
 
     public static void restoreDB(Context context, String dbName, Uri sourceFileUri) throws IOException {
         File currentDB = context.getDatabasePath(dbName);
+        currentDB.getParentFile().mkdirs();
         if (currentDB.exists()) currentDB.delete();
         currentDB.createNewFile();
         copyFile(context, sourceFileUri, currentDB);
