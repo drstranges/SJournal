@@ -5,6 +5,8 @@ import android.app.AlertDialog;
 import android.app.Fragment;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.database.SQLException;
+import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
@@ -308,9 +310,63 @@ public class ImportDialog extends BaseDialogFragment {
 
     }
 
+    interface ImportProgress {
+        boolean isCancelled();
+
+        void onProgress(int processed);
+    }
+
+    static class ImportResult {
+        int numImported;
+        int numGeneratedId;
+    }
+
+    /**
+     * Adds the valid students that are not in the DB yet to the group, in one transaction.
+     * If cancelled, keeps the students added so far.
+     *
+     * @throws SQLException if the DB fails; nothing is imported then
+     */
+    static ImportResult importStudents(SQLiteJournalHelper dbHelper, List<Student> students,
+            long groupId, ImportProgress progress) {
+        ImportResult result = new ImportResult();
+        dbHelper.setFrozenOn(TAG);
+        try {
+            SQLiteDatabase db = dbHelper.getWritableDatabase();
+            db.beginTransaction();
+            try {
+                for (int pos = 0; pos < students.size(); pos++) {
+                    if (progress.isCancelled()) break;
+                    Student student = students.get(pos);
+                    if (student.isValid() == Student.CODE_VALID
+                            && !dbHelper.students.exists(student.getId())) {
+                        long studentId = dbHelper.students.insert(student);
+                        if (studentId != -1) {
+                            if (dbHelper.students.insertStudentInGroup(studentId, groupId) != -1) {
+                                result.numImported++;
+                                if (student.getId() == null) result.numGeneratedId++;
+                            } else {
+                                // Don't leave a student without a group
+                                dbHelper.students.delete(studentId);
+                            }
+                        }
+                    }
+                    progress.onProgress(pos + 1);
+                }
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+        } finally {
+            dbHelper.setFrozenOff(TAG);
+        }
+        return result;
+    }
+
     private class AsyncImportTask extends AsyncTask<Long, Integer, String> {
         SQLiteJournalHelper dbHelper;
         String resultFormat;
+        String errorText;
 
         @Override
         protected void onPreExecute() {
@@ -318,48 +374,33 @@ public class ImportDialog extends BaseDialogFragment {
 
             dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
             resultFormat = getString(R.string.dialog_result_format);
+            errorText = getString(R.string.error);
             preImportExecute();
         }
 
         @Override
         protected String doInBackground(Long... params) {
-            dbHelper.setFrozenOn(TAG);
             Long groupId = params[0];
-            int numImported = 0;
-            int numGeneratedId = 0;
             int size = studentList.size();
-            Long id;
-            for (int pos = 0; pos < studentList.size(); pos++) {
-                if (isCancelled()) {
-                    break;
-                }
-                Student student = studentList.get(pos);
-                if (student.isValid() != Student.CODE_VALID) continue;
-                id = student.getId();
-                if (dbHelper.students.exists(id)) continue;
-                if (id == null) {
-                    student.setId(null);
-                    numGeneratedId++;
-                }
-                dbHelper.getWritableDatabase().beginTransaction();
-                try {
-                    long res1 = dbHelper.students.insert(student);
-                    long res2 = dbHelper.students.insertStudentInGroup(res1, groupId);
-                    if (res1 != -1 && res2 != -1) {
-                        numImported++;
-                        dbHelper.getWritableDatabase().setTransactionSuccessful();
+            try {
+                ImportResult result = importStudents(dbHelper, studentList, groupId,
+                                                     new ImportProgress() {
+                    @Override
+                    public boolean isCancelled() {
+                        return AsyncImportTask.this.isCancelled();
                     }
-                } finally {
-                    dbHelper.getWritableDatabase().endTransaction();
-                }
-                publishProgress(pos + 1);
+
+                    @Override
+                    public void onProgress(int imported) {
+                        publishProgress(imported);
+                    }
+                });
+                return String.format(resultFormat, result.numImported, size,
+                                     result.numGeneratedId);
+            } catch (SQLException e) {
+                e.printStackTrace();
+                return errorText;
             }
-            dbHelper.setFrozenOff(TAG);
-
-            String result = String.format(resultFormat, numImported,
-                                          size, numGeneratedId);
-
-            return result;
         }
 
         @Override
@@ -375,12 +416,6 @@ public class ImportDialog extends BaseDialogFragment {
             spinnerEncoding.setEnabled(true);
             openFileButton.setEnabled(true);
             postImportExecute(s);
-        }
-
-        @Override
-        protected void onCancelled() {
-            super.onCancelled();
-            dbHelper.setFrozenOff(TAG);
         }
     }
 

@@ -26,7 +26,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
       replace deprecated `AsyncTask` / `Loader`.
 - [ ] 2.2 `BlankLoader` builds `TextView`s off the main thread with the Activity context and keeps them
       across rotation (Activity leak). Load data only, build views in `onLoadFinished`.
-- [ ] 2.3 `ImportDialog` import: freeze is not released on error (no try/finally); one transaction per
+- [x] 2.3 `ImportDialog` import: freeze is not released on error (no try/finally); one transaction per
       student instead of one for the whole import.
 - [x] 2.4 `SQLiteJournalHelper.frozeList` is a plain `ArrayList` mutated from several threads.
 - [ ] 2.5 State lost on rotation: `isBlankSummary`, `exportKey`, `exportFileUri` are not saved.
