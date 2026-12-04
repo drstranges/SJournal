@@ -98,6 +98,49 @@ public class SQLiteBackupHelperTest {
     }
 
     @Test
+    public void manyRestores_keepOnlyNewestCopiesOfJournal() throws Exception {
+        File backup = TestDb.copySampleDbTo(new File(workDir, "sample.db"));
+        File oldestCopy = writeBytes(new File(context.getFilesDir(),
+                                              SQLiteBackupHelper.BACKUP_DB_NAME_PREFIX + "1000.dbk"),
+                                     new byte[16]);
+
+        for (int i = 0; i < SQLiteBackupHelper.MAX_SAFETY_COPIES + 2; i++) {
+            SQLiteBackupHelper.restoreDB(context, Uri.fromFile(backup));
+        }
+
+        File[] copies = context.getFilesDir().listFiles(
+                (dir, name) -> name.startsWith(SQLiteBackupHelper.BACKUP_DB_NAME_PREFIX));
+        assertNotNull(copies);
+        assertEquals(SQLiteBackupHelper.MAX_SAFETY_COPIES, copies.length);
+        assertFalse(oldestCopy.exists());
+        // The newest copy is the journal as it was before the last restore
+        Arrays.sort(copies);
+        try (SQLiteDatabase db = SQLiteDatabase.openDatabase(copies[copies.length - 1].getPath(),
+                                                             null, SQLiteDatabase.OPEN_READONLY)) {
+            assertEquals(4, count(db, "Groups"));
+        }
+    }
+
+    @Test
+    public void pruneSafetyCopies_keepsOtherFiles() throws Exception {
+        File oldDb = writeBytes(new File(context.getFilesDir(), "old_SJournalDB.db"), new byte[16]);
+        for (int i = 0; i < SQLiteBackupHelper.MAX_SAFETY_COPIES + 3; i++) {
+            writeBytes(new File(context.getFilesDir(),
+                                SQLiteBackupHelper.BACKUP_DB_NAME_PREFIX + (1000 + i) + ".dbk"),
+                       new byte[16]);
+        }
+
+        SQLiteBackupHelper.pruneSafetyCopies(context);
+
+        assertTrue(oldDb.exists());
+        for (int i = 0; i < SQLiteBackupHelper.MAX_SAFETY_COPIES + 3; i++) {
+            File copy = new File(context.getFilesDir(),
+                                 SQLiteBackupHelper.BACKUP_DB_NAME_PREFIX + (1000 + i) + ".dbk");
+            assertEquals(copy.getName(), i >= 3, copy.exists());
+        }
+    }
+
+    @Test
     public void restoreGarbageFile_keepsCurrentJournal() throws Exception {
         byte[] garbage = new byte[64 * 1024];
         Arrays.fill(garbage, (byte) 0x5A);

@@ -1,19 +1,27 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup rules for Android 12+. The journal (student personal data) is moved only in a
+   device-to-device transfer, never to the cloud. Settings and blank styles go everywhere.
+   Android 6-8: backup_rules.xml, Android 9-11: xml-v28/backup_rules.xml. Keep the three
+   files in sync.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <!-- Journal DB -->
+        <exclude domain="database" path="SJournalDB.db" />
+        <exclude domain="database" path="SJournalDB.db-wal" />
+        <exclude domain="database" path="SJournalDB.db-shm" />
+        <exclude domain="database" path="SJournalDB.db-journal" />
+        <!-- Temp copies made during restore and export -->
+        <exclude domain="database" path="SJournalDB-tmp.db" />
+        <exclude domain="database" path="SJournalDB-export.db" />
+        <!-- Copies of the journal saved before a restore or an upgrade -->
+        <exclude domain="file" path="." />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="database" path="SJournalDB.db-shm" />
+        <exclude domain="database" path="SJournalDB-tmp.db" />
+        <exclude domain="database" path="SJournalDB-export.db" />
+        <exclude domain="file" path="." />
     </device-transfer>
-    -->
 </data-extraction-rules>

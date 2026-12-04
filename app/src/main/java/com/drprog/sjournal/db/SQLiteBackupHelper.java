@@ -13,6 +13,7 @@ import com.drprog.sjournal.utils.IOFiles;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 
 /**
  * Created by Romka on 26.08.23.
@@ -23,6 +24,8 @@ public final class SQLiteBackupHelper {
     public static final String TEMP_DB_NAME = "SJournalDB-tmp.db";
     public static final String EXPORT_DB_NAME = "SJournalDB-export.db";
     public static final String BACKUP_DB_NAME_PREFIX = "SJournalDB-backup";
+    /** How many copies of the journal saved before a restore are kept in the files dir. */
+    static final int MAX_SAFETY_COPIES = 3;
     /** The oldest schema version that has all the tables checked in {@link #validateBackupDb}. */
     static final int MIN_RESTORABLE_DB_VERSION = 3;
 
@@ -92,11 +95,10 @@ public final class SQLiteBackupHelper {
             File currentDb = context.getDatabasePath(SQLiteJournalHelper.DB_NAME);
             File currentBackupFile = null;
             if (currentDb.exists()) {
-                String currentBackupFileName = BACKUP_DB_NAME_PREFIX + System.currentTimeMillis() + ".dbk";
                 currentBackupFile = IOFiles.saveDbToInternalDir(
                         context,
                         SQLiteJournalHelper.DB_NAME,
-                        currentBackupFileName
+                        newSafetyCopyName(context)
                 );
                 if (currentBackupFile == null) {
                     reopenQuietly(context);
@@ -114,8 +116,40 @@ public final class SQLiteBackupHelper {
             } catch (Exception e) {
                 rollback(context, currentDb, currentBackupFile, e);
             }
+            pruneSafetyCopies(context);
         } finally {
             SQLiteDatabase.deleteDatabase(tempDb);
+        }
+    }
+
+    private static String newSafetyCopyName(Context context) {
+        long stamp = System.currentTimeMillis();
+        while (new File(context.getFilesDir(), safetyCopyName(stamp)).exists()) stamp++;
+        return safetyCopyName(stamp);
+    }
+
+    private static String safetyCopyName(long stamp) {
+        return BACKUP_DB_NAME_PREFIX + stamp + ".dbk";
+    }
+
+    /** Deletes all but the newest {@link #MAX_SAFETY_COPIES} copies saved before a restore. */
+    static void pruneSafetyCopies(Context context) {
+        File[] copies = context.getFilesDir().listFiles(
+                (dir, name) -> name.startsWith(BACKUP_DB_NAME_PREFIX) && name.endsWith(".dbk"));
+        if (copies == null || copies.length <= MAX_SAFETY_COPIES) return;
+        Arrays.sort(copies, (a, b) -> Long.compare(safetyCopyStamp(b), safetyCopyStamp(a)));
+        for (int i = MAX_SAFETY_COPIES; i < copies.length; i++) {
+            copies[i].delete();
+        }
+    }
+
+    private static long safetyCopyStamp(File copy) {
+        String name = copy.getName();
+        try {
+            return Long.parseLong(name.substring(BACKUP_DB_NAME_PREFIX.length(),
+                                                 name.length() - ".dbk".length()));
+        } catch (NumberFormatException e) {
+            return copy.lastModified();
         }
     }
 
