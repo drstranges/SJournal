@@ -229,7 +229,10 @@ public class BlankFragment extends Fragment implements DialogClickListener,
     @Override
     public void onRequestPermissionsResult(final int requestCode, final String[] permissions, final int[] grantResults) {
         if (requestCode == REQUEST_CODE_CHECK_CALENDAR_PERMISSION) {
-            if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            if (grantResults.length == 0) {
+                // The request was interrupted (e.g. by a configuration change), not denied.
+                // It is requested again in onResume().
+            } else if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 boolean isSynced = calendarSync();
                 if (isSynced) refreshBlank();
             } else {
