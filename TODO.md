@@ -41,7 +41,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [ ] 3.2 `onUpgrade` handles only 2→3 (versions 0/1 silently marked as 3); migration SQL is built from
       string resources (an apostrophe in a translation breaks it) — use `execSQL(sql, bindArgs)`.
       Pre-migration snapshot is skipped if the target file exists.
-- [ ] 3.3 A class with a `NULL` abbreviation (possible in DBs migrated from v2) crashes the journal view
+- [x] 3.3 A class with a `NULL` abbreviation (possible in DBs migrated from v2) crashes the journal view
       (`blank/Blank.java` `drawClassViews`: `str.isEmpty()` on `null`).
 - [ ] 3.4 Cursors are not closed on exceptions (`db/utils/SQLBaseTable.java`, `utils/CalendarSyncUtils.java`).
 

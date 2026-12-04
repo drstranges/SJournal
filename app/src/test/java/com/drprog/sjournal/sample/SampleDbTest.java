@@ -7,9 +7,11 @@ import android.widget.LinearLayout;
 
 import com.drprog.sjournal.blank.BlankLoader;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
+import com.drprog.sjournal.db.entity.StudyClass;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.testutil.TestDb;
 
 import org.junit.After;
@@ -20,9 +22,11 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -95,6 +99,40 @@ public class SampleDbTest {
         }
         // 20 group/subject pairs x 3 class types + 9 pairs with labs + 20 summaries
         assertEquals(89, rendered);
+    }
+
+    @Test
+    public void blankWithClassesWithoutAbbreviation_renders() {
+        // DBs migrated from v2 can have NULL abbreviations
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        long groupId, subjectId, classTypeId;
+        try (Cursor cur = db.rawQuery("select GroupId, SubjectId, ClassTypeId from Classes limit 1",
+                                      null)) {
+            cur.moveToFirst();
+            groupId = cur.getLong(0);
+            subjectId = cur.getLong(1);
+            classTypeId = cur.getLong(2);
+        }
+        db.execSQL("update Classes set Abbr = null where GroupId = ? and SubjectId = ?",
+                   new Object[]{groupId, subjectId});
+
+        for (int classStyle = 0; classStyle <= 2; classStyle++) {
+            PrefsManager.getInstance(context).getPrefs().edit()
+                    .putString(PrefsManager.PREFS_BLANK_CLASS_STYLE, String.valueOf(classStyle))
+                    .commit();
+            BlankLoader loader = new BlankLoader(context, groupId, subjectId, classTypeId, false,
+                                                 null, false);
+            LinearLayout blank = loader.loadInBackground();
+            assertNotNull("class style " + classStyle, blank);
+        }
+        List<StudyClass> classes = new ArrayList<StudyClass>();
+        classes.addAll(dbHelper.classes.getClasses(groupId, subjectId, classTypeId, 1));
+        classes.addAll(dbHelper.classes.getClasses(groupId, subjectId, classTypeId, 2));
+        assertFalse(classes.isEmpty());
+        for (StudyClass studyClass : classes) {
+            assertEquals("", studyClass.getAbbr());
+        }
     }
 
     private static int count(SQLiteDatabase db, String table) {
