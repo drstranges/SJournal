@@ -101,7 +101,7 @@ public class BlankData {
                 if (studyClass != null) {
                     entry.setText(studyClass.getAbbr());
                 } else {
-                    entry.setText("NaN");
+                    entry.setText(context.getString(R.string.summary_entry_deleted));
                 }
 
                 List<StudyMark> studyMarkList =
@@ -119,11 +119,9 @@ public class BlankData {
                 String text = "";
                 if (entry.getClassTypeId() != null) {
                     StudyClassType classType = dbHelper.classTypes.get(entry.getClassTypeId());
-                    if (classType != null) {
-                        text = classType.getAbbr() + "\n";
-                    } else {
-                        entry.setText("NaN");
-                    }
+                    String abbr = classType != null ? classType.getAbbr()
+                            : context.getString(R.string.summary_entry_deleted);
+                    text = abbr + "\n";
                 }
                 text = text + context.getResources().getString(R.string.absent_num);
                 entry.setText(text);

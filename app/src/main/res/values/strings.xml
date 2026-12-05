@@ -195,6 +195,7 @@
     <string name="dialog_sum_entry_update_title">Editing position</string>
     <string name="dialog_sum_entry_delete_title">Deleting position</string>
     <string name="absent_num">Absences</string>
+    <string name="summary_entry_deleted">(deleted)</string>
     <string name="rules">Rules</string>
     <string name="they_all">all</string>
     <string name="dialog_choice_rule_title">Select a rule</string>

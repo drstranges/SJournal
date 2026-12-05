@@ -201,6 +201,7 @@
     <string name="dialog_sum_entry_update_title">Зміна позиції</string>
     <string name="dialog_sum_entry_delete_title">Видалення позиції</string>
     <string name="absent_num">Пропуски</string>
+    <string name="summary_entry_deleted">(видалено)</string>
     <string name="rules">Правила</string>
     <string name="they_all">всі</string>
     <string name="dialog_choice_rule_title">Вибрати правило</string>
