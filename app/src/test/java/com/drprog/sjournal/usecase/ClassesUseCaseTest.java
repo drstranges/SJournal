@@ -233,9 +233,14 @@ public class ClassesUseCaseTest {
         app.tap(form.view(R.id.button_color));
         assertEquals(app.string(R.string.dialog_color_choice), app.alertTitle());
         app.menuItem(3); // red
+        int red = app.context.getResources().getIntArray(R.array.colors_value)[3];
+        android.graphics.drawable.RippleDrawable swatch = (android.graphics.drawable.RippleDrawable)
+                form.view(R.id.button_color).getBackground();
+        assertEquals("the colour button shows it", red,
+                     ((android.graphics.drawable.GradientDrawable) swatch.getDrawable(0))
+                             .getColor().getDefaultColor());
         form.ok();
 
-        int red = app.context.getResources().getIntArray(R.array.colors_value)[3];
         assertEquals(Integer.valueOf(red), app.db().classes.get(lab).getRowColor());
         // A pressed / normal state list: the normal state is the class's colour
         assertEquals(red, ((android.graphics.drawable.GradientDrawable)

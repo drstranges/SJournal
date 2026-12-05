@@ -14,6 +14,7 @@ import android.widget.LinearLayout;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.dialogs.ProgressDialogFragment;
+import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.testutil.TestDb;
 import com.drprog.sjournal.utils.BackgroundTasks;
 
@@ -32,6 +33,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -99,6 +101,43 @@ public class MainActivityDbOperationTest {
                      ShadowToast.getTextOfLatestToast());
         LinearLayout blankLayout = (LinearLayout) controller.get().findViewById(R.id.blankLayout);
         assertTrue("the blank is loaded again", blankLayout.getChildCount() > 0);
+    }
+
+    @Test
+    public void restore_keepsTheJournalOpen_ifTheBackupHasIt() throws Exception {
+        long[] open = selectedJournal();
+        File backup = TestDb.copySampleDbTo(new File(workDir, "sample.db"));
+
+        pickFile(MainActivity.REQUEST_CODE_PICK_DB_SOURCE_TO_RESTORE_LOCATION, backup);
+        runAllTasks();
+        LinearLayout blankLayout = (LinearLayout) controller.get().findViewById(R.id.blankLayout);
+        assertTrue("its blank is shown", blankLayout.getChildCount() > 0);
+        controller.pause().stop().destroy(); // saves the journal open
+
+        assertArrayEquals(open, selectedJournal());
+    }
+
+    @Test
+    public void restoreOnANewPhone_opensTheJournalOfTheLatestClass() throws Exception {
+        File backup = TestDb.copySampleDbTo(new File(workDir, "sample.db"));
+        long[] latest = latestClassJournal(backup);
+        // A new phone: no journal, nothing chosen
+        controller.pause().stop().destroy();
+        BackgroundTasks.setExecutor(null);
+        TestDb.resetHelpers();
+        context.deleteDatabase(SQLiteJournalHelper.DB_NAME);
+        PrefsManager.getInstance(context).getPrefs().edit().clear().commit();
+        BackgroundTasks.setExecutor(tasks::add);
+        controller = Robolectric.buildActivity(MainActivity.class).setup();
+        runAllTasks();
+
+        pickFile(MainActivity.REQUEST_CODE_PICK_DB_SOURCE_TO_RESTORE_LOCATION, backup);
+        runAllTasks();
+        LinearLayout blankLayout = (LinearLayout) controller.get().findViewById(R.id.blankLayout);
+        assertTrue("its blank is shown", blankLayout.getChildCount() > 0);
+        controller.pause().stop().destroy(); // saves the journal open
+
+        assertArrayEquals(latest, selectedJournal());
     }
 
     @Test
@@ -170,6 +209,23 @@ public class MainActivityDbOperationTest {
 
         assertNull(progressDialog(controller.get()));
         assertEquals(context.getString(R.string.db_save_ok), ShadowToast.getTextOfLatestToast());
+    }
+
+    private long[] selectedJournal() {
+        android.content.SharedPreferences prefs = PrefsManager.getInstance(context).getPrefs();
+        return new long[]{prefs.getLong(PrefsManager.PREFS_LAST_SELECTED_GROUP_ID, -1L),
+                prefs.getLong(PrefsManager.PREFS_LAST_SELECTED_SUBJECT_ID, -1L),
+                prefs.getLong(PrefsManager.PREFS_LAST_SELECTED_CLASS_TYPE_ID, -1L)};
+    }
+
+    private static long[] latestClassJournal(File dbFile) {
+        try (SQLiteDatabase db = SQLiteDatabase.openDatabase(dbFile.getPath(), null,
+                                                             SQLiteDatabase.OPEN_READONLY);
+             Cursor cur = db.rawQuery("select GroupId, SubjectId, ClassTypeId from Classes"
+                                              + " order by Date desc limit 1", null)) {
+            assertTrue("the backup has classes", cur.moveToFirst());
+            return new long[]{cur.getLong(0), cur.getLong(1), cur.getLong(2)};
+        }
     }
 
     private void pickFile(int requestCode, File file) {

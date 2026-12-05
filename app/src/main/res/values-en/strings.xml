@@ -36,19 +36,19 @@
     <string name="empty">Empty</string>
     <string name="error_entry_exists">Record already exists!</string>
     <string name="dialog_group_update_hint">Enter the new name</string>
-    <string name="dialog_group_add_title">Create a new group</string>
-    <string name="dialog_group_update_title">Change group name</string>
-    <string name="dialog_group_delete_title">Deleting a group</string>
+    <string name="dialog_group_add_title">New group</string>
+    <string name="dialog_group_update_title">Rename group</string>
+    <string name="dialog_group_delete_title">Delete group</string>
     <string name="dialog_group_delete_with_students">Remove all students</string>
     <string name="error_group_contains_students">Removal is not possible! Group contains records of students.</string>
     <string name="dialog_group_delete_alert_delete_students">Caution!\nAll data about students, members only in this group will be deleted.</string>
     <string name="list_empty"> List is empty!</string>
-    <string name="dialog_subject_add_title">Creating a new subject…</string>
+    <string name="dialog_subject_add_title">New subject</string>
 
 
-    <string name="dialog_subject_update_title">Subject edit…</string>
+    <string name="dialog_subject_update_title">Edit subject</string>
     <string name="error_entry_not_specify">Fill in all required fields!</string>
-    <string name="dialog_subject_delete_title">Deleting subject…</string>
+    <string name="dialog_subject_delete_title">Delete subject</string>
 
     <string name="dialog_student_delete_are_you_sure">This will erase all records associated with the student in all groups!\nAll power to delete?</string>
     <string name="student_id">Student ID</string>
@@ -67,16 +67,16 @@
     <string name="phone_home">Notes 3</string>
     <string name="note">Note</string>
     <string name="note_hint">Any text</string>
-    <string name="dialog_student_add_title">Adding a student…</string>
+    <string name="dialog_student_add_title">New student</string>
     <string name="preference_general_auto_student_id_summary">Enter Student ID manually</string>
     <string name="preference_general_auto_student_id_title">Student ID</string>
     <string name="preferences_header_general_title">General</string>
     <string name="preferences_header_general_summary">General Settings</string>
     <string name="error_student_id_exist">ID is already in use! Please, enter new value!</string>
     <string name="dialog_student_add_group_not_selected">Select groups!</string>
-    <string name="dialog_student_select_groups_title">Select groups…</string>
-    <string name="dialog_student_update_title">Editing student\'s info…</string>
-    <string name="dialog_student_delete_title">Deleting a record of the student…</string>
+    <string name="dialog_student_select_groups_title">Student\'s groups</string>
+    <string name="dialog_student_update_title">Edit student</string>
+    <string name="dialog_student_delete_title">Delete student</string>
     <string name="change">Edit</string>
     <string name="delete">Delete</string>
     <string name="group">Group</string>
@@ -93,23 +93,23 @@
     <string name="menu_delete">Delete</string>
     <string name="menu_subject">Subjects</string>
     <string name="dialog_subject_delete_are_you_sure">Caution!\nWill be deleting all classes and marks for this Subject</string>
-    <string name="dialog_class_type_add_title">Adding a new class type…</string>
-    <string name="dialog_class_type_update_title">Editing a class type…</string>
-    <string name="dialog_class_type_delete_title">Deleting a class type…</string>
+    <string name="dialog_class_type_add_title">New class type</string>
+    <string name="dialog_class_type_update_title">Edit class type</string>
+    <string name="dialog_class_type_delete_title">Delete class type</string>
     <string name="dialog_class_type_delete_are_you_sure">Caution!\nWill be deleting all marks for this class type!</string>
     <string name="menu_class_type">Class types</string>
 
     <string name="menu_student">Students</string>
-    <string name="dialog_student_select_title">Choice a Student…</string>
+    <string name="dialog_student_select_title">Choose a student</string>
     <string name="theme_abbr">Title</string>
     <string name="theme_abbr_hint">Enter the short title of class</string>
     <string name="theme">Theme</string>
     <string name="theme_hint">Enter the topic name</string>
     <string name="color">Color</string>
     <string name="dialog_color_choice">Select the color</string>
-    <string name="dialog_class_add_title">New Class…</string>
-    <string name="dialog_class_update_title">Edit Class…</string>
-    <string name="dialog_class_delete_title">Delete Class…</string>
+    <string name="dialog_class_add_title">New class</string>
+    <string name="dialog_class_update_title">Edit class</string>
+    <string name="dialog_class_delete_title">Delete class</string>
     <string name="create">Create</string>
     <string name="update">Edit</string>
     <string name="back_to_exit">Press twice to close…</string>
@@ -146,7 +146,7 @@
     <string name="menu_import">Import from File</string>
     <string name="do_import">Import</string>
     <string name="error_iofile">Error file system access!\nProbably is no external drive (External SD)</string>
-    <string name="dialog_import_students_title">Importing a list of students…</string>
+    <string name="dialog_import_students_title">Import students</string>
     <string name="error_file_not_exists">File does not exist!</string>
     <string name="error_file_size_limit">Error! The File is too large!\nThe maximum file size is 50 KB (!)</string>
 
@@ -199,9 +199,9 @@
     <string name="dialog_semester_choice_title">Select the current semester</string>
     <string name="menu_blank_type_summary">Rating</string>
     <string name="menu_blank_type_classes">Statement</string>
-    <string name="dialog_sum_entry_add_title">New position in blank of results</string>
-    <string name="dialog_sum_entry_update_title">Editing position</string>
-    <string name="dialog_sum_entry_delete_title">Deleting position</string>
+    <string name="dialog_sum_entry_add_title">New summary column</string>
+    <string name="dialog_sum_entry_update_title">Edit column</string>
+    <string name="dialog_sum_entry_delete_title">Delete column</string>
     <string name="absent_num">Absences</string>
     <string name="summary_entry_deleted">(deleted)</string>
     <string name="rules">Rules</string>
@@ -261,12 +261,16 @@
 
     <string name="dialog_version_restriction_message">Not available in free version!</string>
     <string name="dialog_mark_mark_enter_title">Enter mark</string>
-    <string name="preference_general_calendar_sync_summary">Autoselect blank on start, if title of current event in Calendar contains group/subject/type names.</string>
+    <string name="preference_general_calendar_sync_summary">Open the journal of the class that is in your calendar now.</string>
     <string name="preference_general_calendar_sync_title">Sync with Calendar</string>
     <string name="preference_general_calendar_sync_window_summary">Look for 5 minutes after and before the current time.</string>
     <string name="preference_general_calendar_sync_window_title">Events in 5 minutes window</string>
     <string name="calendar_sync_query_title">Calendar Sync Complete</string>
     <string name="calendar_sync_with_event_complete">Blank have been synced with calendar\'s event:\n%1$s.</string>
+    <string name="preference_general_calendar_sync_summary_on">Name the calendar event with the group, subject and class type, e.g. «%1$s».</string>
+    <string name="calendar_sync_help_title">How calendar sync works</string>
+    <string name="calendar_sync_help_message">When SJournal opens, it looks in your calendars for an event going on now (5 minutes either side, if \"Events in 5 minutes window\" is on).\n\nIf the event\'s title has a group code, a subject abbreviation and a class type abbreviation, that journal opens. Each must be a separate word; order and case don\'t matter, and other words are fine.\n\nFor the journal open now:\n«%1$s»\n\nTip: make it a repeating event that follows your timetable.</string>
+    <string name="calendar_sync_permission_denied">Calendar sync is off: no access to the calendar.</string>
     <string name="preferences_header_blank_summary_summary">Result\'s table format</string>
     <string name="preferences_header_blank_summary_title">Result\'s Table</string>
     <string name="preference_blank_summary_show_cols_title">Average values</string>

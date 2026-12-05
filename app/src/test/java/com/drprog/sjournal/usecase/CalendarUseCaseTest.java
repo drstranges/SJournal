@@ -122,6 +122,8 @@ public class CalendarUseCaseTest {
 
         assertFalse(PrefsManager.getInstance(app.context).getPrefs()
                             .getBoolean(PrefsManager.PREFS_CALENDAR_SYNC, true));
+        assertEquals("not silently", app.string(R.string.calendar_sync_permission_denied),
+                     app.toast());
         assertTrue(app.topic().endsWith("Lab"));
     }
 

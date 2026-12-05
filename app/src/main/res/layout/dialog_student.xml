@@ -134,7 +134,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:focusable="true"
-                        android:focusableInTouchMode="true"
                         android:nextFocusForward="@id/editEMail"
                         android:nextFocusDown="@id/editEMail"
                         android:nextFocusRight="@id/editEMail"
@@ -298,7 +297,6 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:focusable="true"
-                android:focusableInTouchMode="true"
                 android:nextFocusRight="@id/button_ok"
                 android:text="@android:string/cancel"/>
 
@@ -309,7 +307,6 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:focusable="true"
-                android:focusableInTouchMode="true"
                 android:nextFocusForward="@id/button_cancel"
                 android:nextFocusLeft="@id/button_cancel"
                 android:nextFocusUp="@id/editLastName"

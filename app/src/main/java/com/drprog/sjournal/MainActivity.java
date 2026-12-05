@@ -293,12 +293,18 @@ public class MainActivity extends Activity {
         if (progress != null) progress.dismiss();
         if (dbOperationResultMessage == null) return;
         RunUtils.showToast(this, dbOperationResultMessage);
+        boolean restored = dbOperationResultMessage == R.string.toast_db_restored_successfully;
         dbOperationResultMessage = null;
         if (refreshBlankAfterDbOperation) {
             refreshBlankAfterDbOperation = false;
             BlankFragment blankFragment = (BlankFragment)
                     getFragmentManager().findFragmentByTag(BlankFragment.TAG);
-            if (blankFragment != null) blankFragment.refreshBlank();
+            if (blankFragment == null) return;
+            if (restored) {
+                blankFragment.onDatabaseRestored();
+            } else {
+                blankFragment.refreshBlank();
+            }
         }
     }
 

@@ -11,7 +11,7 @@
     <dimen name="layoutDate_minWidth">150dp</dimen>
     <dimen name="textViewDay_textSize">40sp</dimen>
     <dimen name="textViewYear_textSize">38sp</dimen>
-    <dimen name="button_color_minWidth">100dp</dimen>
+    <dimen name="button_color_size">44dp</dimen>
     <dimen name="padding_top_8dp">8dp</dimen>
     <dimen name="label_to_view_margin">10dp</dimen>
     <dimen name="touched_view_min_height">48dp</dimen>

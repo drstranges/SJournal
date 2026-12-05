@@ -1,10 +1,16 @@
 package com.drprog.sjournal.db.prefs;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.text.TextPaint;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
 
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.blank.Blank;
+import com.drprog.sjournal.dialogs.DimensionSetDialog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -142,7 +148,44 @@ public class SQLiteProfileHelper extends SQLiteOpenHelper {
     @Override
     public void onOpen(SQLiteDatabase db) {
         super.onOpen(db);
+        if (!db.isReadOnly()) fitDefaultColumnWidths(db);
         dimensions.onOpenDb(db);
+    }
+
+    /** The text size of the class headers in the Default style, in sp. */
+    private static final int DEFAULT_HEADER_TEXT_SIZE = 16;
+
+    /**
+     * Makes the class columns of the Default style as wide as the summary's headers ("Result",
+     * "Average") need, in the language and on the screen of this phone: their width is in
+     * pixels. Default can't be changed by the user, so this reaches the phones it was made on
+     * before; the widths of the user's own profiles stay as chosen.
+     */
+    void fitDefaultColumnWidths(SQLiteDatabase db) {
+        int width = defaultColumnWidth();
+        ContentValues values = new ContentValues();
+        values.put(TableDimensions.KEY_WIDTH, width);
+        db.update(TableDimensions.TABLE_NAME, values,
+                  TableDimensions.KEY_PROFILE_NAME + " = ? AND " + TableDimensions.KEY_ENTRY_KEY
+                          + " IN (" + Blank.KEY_CLASS_TOP + ", " + Blank.KEY_CLASS_BODY + ", "
+                          + Blank.KEY_ABSENT_CEIL + ") AND " + TableDimensions.KEY_WIDTH + " < ?",
+                  new String[]{TableDimensions.STR_DEFAULT, String.valueOf(width)});
+    }
+
+    private int defaultColumnWidth() {
+        DisplayMetrics metrics = mainContext.getResources().getDisplayMetrics();
+        TextPaint paint = new TextPaint();
+        paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,
+                                                    DEFAULT_HEADER_TEXT_SIZE, metrics));
+        float text = Math.max(paint.measureText(mainContext.getString(R.string.result)),
+                              paint.measureText(mainContext.getString(R.string.result_avg)));
+        float padding = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 8, metrics);
+        int needed = (int) Math.ceil(text + padding);
+        // One the style editor offers, so it shows this width rather than another one
+        for (int width : DimensionSetDialog.viewWidths) {
+            if (width >= needed) return width;
+        }
+        return DimensionSetDialog.viewWidths[DimensionSetDialog.viewWidths.length - 1];
     }
 
     @Override

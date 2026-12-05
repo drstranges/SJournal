@@ -135,6 +135,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             } else {
                 PrefsManager.getInstance(getActivity()).getPrefs()
                         .edit().putBoolean(PrefsManager.PREFS_CALENDAR_SYNC, false).apply();
+                // Not silently: the user turned it on, and should know why it is off now
+                RunUtils.showToast(getActivity(), getString(R.string.calendar_sync_permission_denied));
             }
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -461,6 +463,29 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         return null;
     }
 
+    /**
+     * Shows the restored data: the same journal if it is there, else the one of the latest
+     * class.
+     */
+    public void onDatabaseRestored() {
+        if (getView() == null) return;
+        final Context context = getActivity().getApplicationContext();
+        final BlankSelection shown = new BlankSelection();
+        shown.set(selection.groupId, selection.subjectId, selection.classTypeId);
+        BackgroundTasks.execute(
+                () -> BlankSelection.afterRestore(SQLiteJournalHelper.getWritableInstance(context),
+                                                  shown),
+                chosen -> {
+                    if (getView() == null) return;
+                    if (chosen != null) {
+                        selection.set(chosen.groupId, chosen.subjectId, chosen.classTypeId);
+                        setup.clearPending();
+                    }
+                    refreshBlank();
+                },
+                e -> refreshBlank());
+    }
+
     /** Reloads the blank from the DB in the background, then draws it. */
     public void refreshBlank() {
         if (getView() == null) return;
@@ -564,8 +589,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         MenuItem menuItem = menu.findItem(R.id.menu_blank_type_select);
         if (isBlankSummary) {
             menuItem.setTitle(R.string.menu_blank_type_classes);
+            menuItem.setIcon(R.drawable.ic_menu_sheet);
         } else {
             menuItem.setTitle(R.string.menu_blank_type_summary);
+            menuItem.setIcon(R.drawable.ic_menu_summary);
         }
     }
 
@@ -627,6 +654,13 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         }
         if (bundle.containsKey(Constants.KEY_CLASS_TYPE_ID)) {
             classTypeId = bundle.getLong(Constants.KEY_CLASS_TYPE_ID);
+        }
+        // A class type tile comes with the group and subject its panel is for, one just added
+        // comes alone. Outside the setup that panel is for the journal shown: add them as its
+        // tile would, so the new class type opens at once instead of starting over at the group
+        if (classTypeId != null && setup.pending.isEmpty() && selection.isComplete()) {
+            if (groupId == null) groupId = selection.groupId;
+            if (subjectId == null) subjectId = selection.subjectId;
         }
         // Steps done one at a time add up, e.g. a subject chosen after the group
         setup.addPending(groupId, subjectId, classTypeId);

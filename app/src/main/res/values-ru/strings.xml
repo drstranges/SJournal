@@ -34,20 +34,20 @@
     <string name="empty">Данные отсутствуют</string>
     <string name="error_entry_exists">Данная запись уже существует!</string>
     <string name="dialog_group_update_hint">Введите новое название</string>
-    <string name="dialog_group_add_title">Создание новой группы</string>
-    <string name="dialog_group_update_title">Изменение названия группы</string>
-    <string name="dialog_group_delete_title">Удаление группы</string>
+    <string name="dialog_group_add_title">Новая группа</string>
+    <string name="dialog_group_update_title">Переименовать группу</string>
+    <string name="dialog_group_delete_title">Удалить группу</string>
     <string name="dialog_group_delete_with_students">Удалить вместе с записями о студентах</string>
     <string name="error_group_contains_students">Удаление невозможно! Группа содержит записи о студентах.</string>
     <string name="dialog_group_delete_alert_delete_students">Внимание!\nВсе данные о студентах, входящих только в эту группу, будут удалены.</string>
     <string name="list_empty">Список пуст!</string>
-    <string name="dialog_subject_add_title">Создание новой дисциплины…</string>
+    <string name="dialog_subject_add_title">Новая дисциплина</string>
 
 
 
-    <string name="dialog_subject_update_title">Изменение дисциплины…</string>
+    <string name="dialog_subject_update_title">Изменить дисциплину</string>
     <string name="error_entry_not_specify">Заполните все обязательные поля!</string>
-    <string name="dialog_subject_delete_title">Удаление дисциплины…</string>
+    <string name="dialog_subject_delete_title">Удалить дисциплину</string>
 
     <string name="dialog_student_delete_are_you_sure">Будут удалены все записи, связанные со студентом во всех группах!\nВсе равно удалять?</string>
     <string name="student_id">Номер зачетной книжки</string>
@@ -66,16 +66,16 @@
     <string name="phone_home">Примечание 3</string>
     <string name="note">Примечание</string>
     <string name="note_hint">Любой текст</string>
-    <string name="dialog_student_add_title">Добавление студента…</string>
+    <string name="dialog_student_add_title">Новый студент</string>
     <string name="preference_general_auto_student_id_summary">Определять id студента вручную</string>
     <string name="preference_general_auto_student_id_title">ID студентов</string>
     <string name="preferences_header_general_title">Общие</string>
     <string name="preferences_header_general_summary">Общие настройки</string>
     <string name="error_student_id_exist">ID уже использован! Введите другое значение!</string>
     <string name="dialog_student_add_group_not_selected">Укажите группу студента!</string>
-    <string name="dialog_student_select_groups_title">Выбор групп…</string>
-    <string name="dialog_student_update_title">Редактирование информации о студенте…</string>
-    <string name="dialog_student_delete_title">Удаление записи о студенте…</string>
+    <string name="dialog_student_select_groups_title">Группы студента</string>
+    <string name="dialog_student_update_title">Изменить студента</string>
+    <string name="dialog_student_delete_title">Удалить студента</string>
     <string name="change">Изменить</string>
     <string name="delete">Удалить</string>
     <string name="group">Группа</string>
@@ -92,23 +92,23 @@
     <string name="menu_delete">Удалить</string>
     <string name="menu_subject">Дисциплины</string>
     <string name="dialog_subject_delete_are_you_sure">Внимание!\nБудут удалены все занятия и оценки по выбранной дисциплине</string>
-    <string name="dialog_class_type_add_title">Добавление нового вида занятия…</string>
-    <string name="dialog_class_type_update_title">Изменение вида занятий…</string>
-    <string name="dialog_class_type_delete_title">Удаление вида заняния…</string>
+    <string name="dialog_class_type_add_title">Новый вид занятия</string>
+    <string name="dialog_class_type_update_title">Изменить вид занятия</string>
+    <string name="dialog_class_type_delete_title">Удалить вид занятия</string>
     <string name="dialog_class_type_delete_are_you_sure">Внимание!\nБудут удалены все оценки по выбранному виду занятий для всех дисциплин!</string>
     <string name="menu_class_type">Виды занятий</string>
 
     <string name="menu_student">Студенты</string>
-    <string name="dialog_student_select_title">Выбор студента…</string>
+    <string name="dialog_student_select_title">Выберите студента</string>
     <string name="theme_abbr">Название</string>
     <string name="theme_abbr_hint">Введите сокращение темы занятия</string>
     <string name="theme">Тема</string>
     <string name="theme_hint">Введите название темы</string>
     <string name="color">Цвет</string>
     <string name="dialog_color_choice">Выбор цвета</string>
-    <string name="dialog_class_add_title">Новое занятие…</string>
-    <string name="dialog_class_update_title">Изменение занятия…</string>
-    <string name="dialog_class_delete_title">Удаление занятия…</string>
+    <string name="dialog_class_add_title">Новое занятие</string>
+    <string name="dialog_class_update_title">Изменить занятие</string>
+    <string name="dialog_class_delete_title">Удалить занятие</string>
     <string name="create">Создать</string>
     <string name="update">Изменить</string>
     <string name="back_to_exit">Нажмите повторно для выхода…</string>
@@ -147,7 +147,7 @@
     <string name="menu_import">Импорт из файла</string>
     <string name="do_import">Импортировать</string>
     <string name="error_iofile">Ошибка доступа к файловой системе!\nВозможно отсутствует внешний накопитель (External SD)</string>
-    <string name="dialog_import_students_title">Импортирование списка студентов…</string>
+    <string name="dialog_import_students_title">Импорт студентов</string>
     <string name="error_file_not_exists">Файл отсутствует!</string>
     <string name="error_file_size_limit">Ошибка! Файл имеет слишком большой размер!\nМаксимальный размер файла 50 кБ (!)</string>
 
@@ -200,9 +200,9 @@
     <string name="dialog_semester_choice_title">Выберете текущий семестр</string>
     <string name="menu_blank_type_summary">Рейтинг</string>
     <string name="menu_blank_type_classes">Ведомость</string>
-    <string name="dialog_sum_entry_add_title">Новая позиция сводной ведомости</string>
-    <string name="dialog_sum_entry_update_title">Изменение позиции</string>
-    <string name="dialog_sum_entry_delete_title">Удаление позиции</string>
+    <string name="dialog_sum_entry_add_title">Новая колонка рейтинга</string>
+    <string name="dialog_sum_entry_update_title">Изменить колонку</string>
+    <string name="dialog_sum_entry_delete_title">Удалить колонку</string>
     <string name="absent_num">Пропуски</string>
     <string name="summary_entry_deleted">(удалено)</string>
     <string name="rules">Правила</string>
@@ -258,16 +258,20 @@
         Написание данного приложения у автора заняло весь его отпуск, в связи с чем он выражает свою глубокую благодарность жене за поддержку и понимание.</string>
     <string name="dialog_about_message_title">
         <![CDATA[<b>SJournal v%1$s (<i>by d_romka</i>)</b> - %2$s<br/>
-        <b>Журал преподавателя</b>
+        <b>Журнал преподавателя</b>
         ]]>
         </string>
     <string name="dialog_mark_mark_enter_title">Введите оценку</string>
     <string name="preference_general_calendar_sync_title">Синхронизация с календарем</string>
-    <string name="preference_general_calendar_sync_summary">Автовыбор ведомости при нахождении названий группы/дисциплины/занятия в заглавии текущего события в календаре.</string>
+    <string name="preference_general_calendar_sync_summary">Открывать журнал занятия, которое сейчас в календаре.</string>
     <string name="preference_general_calendar_sync_window_title">Окно времени</string>
     <string name="preference_general_calendar_sync_window_summary">Искать события за 5 минут до и после текущего времени</string>
     <string name="calendar_sync_query_title">Синхронизация с календарем</string>
     <string name="calendar_sync_with_event_complete">Синхронизировано с календарем:\n%1$s.</string>
+    <string name="preference_general_calendar_sync_summary_on">Название события в календаре должно содержать группу, дисциплину и вид занятия, напр. «%1$s».</string>
+    <string name="calendar_sync_help_title">Как работает синхронизация</string>
+    <string name="calendar_sync_help_message">Когда SJournal открывается, он ищет в календарях событие, которое идет сейчас (±5 минут, если включено «Окно времени»).\n\nЕсли название события содержит код группы, сокращение дисциплины и сокращение вида занятия, открывается этот журнал. Каждое должно быть отдельным словом; порядок и регистр не важны, другие слова не мешают.\n\nДля открытого сейчас журнала:\n«%1$s»\n\nСовет: сделайте событие повторяющимся по расписанию.</string>
+    <string name="calendar_sync_permission_denied">Синхронизация с календарем выключена: нет доступа к календарю.</string>
     <string name="preference_blank_summary_show_cols_summary">Показывать колонку "Среднее значение" (результат деленный на количество рассчитываемых ячеек)</string>
     <string name="preference_blank_summary_show_cols_title">Средние значения</string>
     <string name="preferences_header_blank_summary_title">Бланк результатов</string>
