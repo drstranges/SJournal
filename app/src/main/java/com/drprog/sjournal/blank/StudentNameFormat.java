@@ -16,7 +16,12 @@ final class StudentNameFormat {
     static String format(Student student, int format) {
         String middleName = student.getMiddleName();
         if (middleName == null || middleName.equals("")) {
-            format = format == LAST_F_M ? LAST_F : LAST_FIRST;
+            // The same format without the middle name
+            if (format == LAST_F_M) {
+                format = LAST_F;
+            } else if (format != LAST_F) {
+                format = LAST_FIRST;
+            }
         }
         switch (format) {
             case LAST_F_M:
