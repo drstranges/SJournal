@@ -271,7 +271,10 @@
     <string name="preference_general_calendar_sync_summary_on">Название события в календаре должно содержать группу, дисциплину и вид занятия, напр. «%1$s».</string>
     <string name="calendar_sync_help_title">Как работает синхронизация</string>
     <string name="calendar_sync_help_message">Когда SJournal открывается, он ищет в календарях событие, которое идет сейчас (±5 минут, если включено «Окно времени»).\n\nЕсли название события содержит код группы, сокращение дисциплины и сокращение вида занятия, открывается этот журнал. Каждое должно быть отдельным словом; порядок и регистр не важны, другие слова не мешают.\n\nДля открытого сейчас журнала:\n«%1$s»\n\nСовет: сделайте событие повторяющимся по расписанию.</string>
-    <string name="calendar_sync_permission_denied">Синхронизация с календарем выключена: нет доступа к календарю.</string>
+    <string name="calendar_sync_permission_denied">Синхронизация выключена: нет доступа к календарю.</string>
+    <string name="calendar_sync_no_access_title">Нет доступа к календарю</string>
+    <string name="calendar_sync_no_access_message">Синхронизация выключена. Android больше не спросит: разрешите календарь в настройках SJournal, в разделе «Разрешения».</string>
+    <string name="calendar_sync_open_settings">Настройки</string>
     <string name="preference_blank_summary_show_cols_summary">Показывать колонку "Среднее значение" (результат деленный на количество рассчитываемых ячеек)</string>
     <string name="preference_blank_summary_show_cols_title">Средние значения</string>
     <string name="preferences_header_blank_summary_title">Бланк результатов</string>

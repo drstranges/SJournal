@@ -118,6 +118,7 @@ public class CalendarUseCaseTest {
         app.launch();
         assertCalendarAskedFor();
 
+        androidWouldAskAgain();
         answer(PackageManager.PERMISSION_DENIED);
 
         assertFalse(PrefsManager.getInstance(app.context).getPrefs()
@@ -125,6 +126,51 @@ public class CalendarUseCaseTest {
         assertEquals("not silently", app.string(R.string.calendar_sync_permission_denied),
                      app.toast());
         assertTrue(app.topic().endsWith("Lab"));
+    }
+
+    @Test
+    public void permissionDeniedForGood_offersTheSettings_andSyncIsBackWhenAllowedThere() {
+        app.launch();
+        assertCalendarAskedFor();
+
+        answer(PackageManager.PERMISSION_DENIED); // Android won't ask again
+
+        assertFalse(syncOn());
+        assertEquals(app.string(R.string.calendar_sync_no_access_title), app.alertTitle());
+        app.confirm();
+        android.content.Intent settings = nextStartedSettings();
+        assertEquals("package:" + app.context.getPackageName(), settings.getDataString());
+
+        grantCalendar();
+        app.backgroundAndBack();
+
+        assertTrue("on again", syncOn());
+        assertTrue(app.topic(), app.topic().endsWith("Lec"));
+    }
+
+    @Test
+    public void backFromTheSettings_withoutAllowing_syncStaysOff() {
+        app.launch();
+        assertCalendarAskedFor();
+        answer(PackageManager.PERMISSION_DENIED);
+        app.confirm();
+        nextStartedSettings();
+
+        app.backgroundAndBack();
+
+        assertFalse(syncOn());
+        for (org.robolectric.shadows.ShadowActivity.IntentForResult started =
+                     shadowOf(app.activity).getNextStartedActivityForResult();
+             started != null; started = shadowOf(app.activity).getNextStartedActivityForResult()) {
+            assertFalse("not asked again", "android.content.pm.action.REQUEST_PERMISSIONS"
+                    .equals(started.intent.getAction()));
+        }
+        assertEquals(0, FakeCalendarProvider.queries);
+
+        // Allowed some other day, for something else: sync stays as the user left it
+        grantCalendar();
+        app.backgroundAndBack();
+        assertFalse(syncOn());
     }
 
     @Test
@@ -159,6 +205,27 @@ public class CalendarUseCaseTest {
                 BlankFragment.REQUEST_CODE_CHECK_CALENDAR_PERMISSION,
                 new String[]{Manifest.permission.READ_CALENDAR}, new int[]{result});
         app.settle();
+    }
+
+    /** The first "Don't allow": Android would still ask the next time. */
+    private void androidWouldAskAgain() {
+        shadowOf(app.context.getPackageManager())
+                .setShouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR, true);
+    }
+
+    private boolean syncOn() {
+        return PrefsManager.getInstance(app.context).getPrefs()
+                .getBoolean(PrefsManager.PREFS_CALENDAR_SYNC, false);
+    }
+
+    /** The app's page in the system settings was opened. */
+    private android.content.Intent nextStartedSettings() {
+        for (android.content.Intent intent = app.startedActivity(); intent != null;
+             intent = app.startedActivity()) {
+            if (android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                    .equals(intent.getAction())) return intent;
+        }
+        throw new AssertionError("the app's settings are not opened");
     }
 
     private void grantCalendar() {

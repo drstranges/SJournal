@@ -273,7 +273,10 @@
     <string name="preference_general_calendar_sync_summary_on">Назва події в календарі має містити групу, дисципліну і вид заняття, напр. «%1$s».</string>
     <string name="calendar_sync_help_title">Як працює синхронізація</string>
     <string name="calendar_sync_help_message">Коли SJournal відкривається, він шукає в календарях подію, що відбувається зараз (±5 хвилин, якщо ввімкнено «Вікно часу»).\n\nЯкщо назва події містить код групи, скорочення дисципліни і скорочення виду заняття, відкривається цей журнал. Кожне має бути окремим словом; порядок і регістр не важливі, інші слова не заважають.\n\nДля відкритого зараз журналу:\n«%1$s»\n\nПорада: зробіть подію повторюваною за розкладом.</string>
-    <string name="calendar_sync_permission_denied">Синхронізацію з календарем вимкнено: немає доступу до календаря.</string>
+    <string name="calendar_sync_permission_denied">Синхронізацію вимкнено: немає доступу до календаря.</string>
+    <string name="calendar_sync_no_access_title">Немає доступу до календаря</string>
+    <string name="calendar_sync_no_access_message">Синхронізацію вимкнено. Android більше не питатиме: дозвольте календар у налаштуваннях SJournal, у розділі «Дозволи».</string>
+    <string name="calendar_sync_open_settings">Налаштування</string>
     <string name="preference_blank_summary_show_cols_summary">Показувати колонку "Середні значення" (результат поділений на кількість значущих колонок)</string>
     <string name="preference_blank_summary_show_cols_title">Середні значення</string>
     <string name="preferences_header_blank_summary_title">Бланк результатів</string>

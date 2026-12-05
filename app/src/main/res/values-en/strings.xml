@@ -271,6 +271,9 @@
     <string name="calendar_sync_help_title">How calendar sync works</string>
     <string name="calendar_sync_help_message">When SJournal opens, it looks in your calendars for an event going on now (5 minutes either side, if \"Events in 5 minutes window\" is on).\n\nIf the event\'s title has a group code, a subject abbreviation and a class type abbreviation, that journal opens. Each must be a separate word; order and case don\'t matter, and other words are fine.\n\nFor the journal open now:\n«%1$s»\n\nTip: make it a repeating event that follows your timetable.</string>
     <string name="calendar_sync_permission_denied">Calendar sync is off: no access to the calendar.</string>
+    <string name="calendar_sync_no_access_title">No access to the calendar</string>
+    <string name="calendar_sync_no_access_message">Calendar sync is off. Android won\'t ask again: allow the calendar in SJournal\'s settings, under Permissions.</string>
+    <string name="calendar_sync_open_settings">Settings</string>
     <string name="preferences_header_blank_summary_summary">Result\'s table format</string>
     <string name="preferences_header_blank_summary_title">Result\'s Table</string>
     <string name="preference_blank_summary_show_cols_title">Average values</string>

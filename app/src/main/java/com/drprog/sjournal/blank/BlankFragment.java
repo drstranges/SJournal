@@ -8,8 +8,10 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -76,8 +78,11 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
     private static final String KEY_LAST_GST_HANDLER_TITLE = "KEY_LAST_GST_HANDLER_TITLE";
     private static final String KEY_BLANK_SUMMARY = "KEY_BLANK_SUMMARY";
+    private static final String KEY_AWAITING_CALENDAR_GRANT = "KEY_AWAITING_CALENDAR_GRANT";
     public static final int REQUEST_CODE_CHECK_CALENDAR_PERMISSION = 3001;
 
+    /** The app's system settings were opened to allow the calendar there. */
+    private boolean awaitingCalendarGrant;
     private ProgressBar progressBar;
     private LinearLayout topChoiceBar;
     private int topChoiceBarVisibility = View.VISIBLE;
@@ -136,10 +141,41 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                 PrefsManager.getInstance(getActivity()).getPrefs()
                         .edit().putBoolean(PrefsManager.PREFS_CALENDAR_SYNC, false).apply();
                 // Not silently: the user turned it on, and should know why it is off now
-                RunUtils.showToast(getActivity(), getString(R.string.calendar_sync_permission_denied));
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+                        || shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) {
+                    RunUtils.showToast(getActivity(), getString(R.string.calendar_sync_permission_denied));
+                } else {
+                    // Android asks no more (denied twice, or "Don't ask again"): only the
+                    // app's page in the system settings can grant it now
+                    showCalendarSettingsOffer();
+                }
             }
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    private void showCalendarSettingsOffer() {
+        new android.app.AlertDialog.Builder(getActivity())
+                .setTitle(R.string.calendar_sync_no_access_title)
+                .setMessage(R.string.calendar_sync_no_access_message)
+                .setPositiveButton(R.string.calendar_sync_open_settings, (dialog, which) -> {
+                    awaitingCalendarGrant = true;
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                             Uri.fromParts("package", getActivity().getPackageName(), null)));
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Back from the system settings: sync is on again if the calendar was allowed there. */
+    private void resumeCalendarSyncIfGranted() {
+        if (!awaitingCalendarGrant) return;
+        awaitingCalendarGrant = false;
+        if (getActivity().checkCallingOrSelfPermission(Manifest.permission.READ_CALENDAR)
+                == PackageManager.PERMISSION_GRANTED) {
+            PrefsManager.getInstance(getActivity()).getPrefs()
+                    .edit().putBoolean(PrefsManager.PREFS_CALENDAR_SYNC, true).apply();
+        }
     }
 
     /**
@@ -192,6 +228,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     @Override
     public void onResume() {
         super.onResume();
+        resumeCalendarSyncIfGranted();
         calendarSync();
         if (blankData == null && !isLoading) refreshBlank();
 
@@ -267,6 +304,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             outState.putString(KEY_LAST_GST_HANDLER_TITLE, lastGstHandlerTitle);
         }
         outState.putBoolean(KEY_BLANK_SUMMARY, isBlankSummary);
+        outState.putBoolean(KEY_AWAITING_CALENDAR_GRANT, awaitingCalendarGrant);
         export.saveTo(outState);
         setup.saveTo(outState);
         saveStateInPrefs();
@@ -275,6 +313,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     private void restoreInstanceState(Bundle savedInstanceState) {
         if (savedInstanceState == null) return;
         isBlankSummary = savedInstanceState.getBoolean(KEY_BLANK_SUMMARY, isBlankSummary);
+        awaitingCalendarGrant = savedInstanceState.getBoolean(KEY_AWAITING_CALENDAR_GRANT);
         export.restoreFrom(savedInstanceState);
         setup.restoreFrom(savedInstanceState);
         if (selection.isEmpty()) {
