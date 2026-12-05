@@ -67,7 +67,11 @@ Findings from the code review of 2026-12-04. Paths are relative to
 
 - [ ] 5.1 Quick bulk entry of a group's students, "add next student" button (#1, #6, #10).
 - [ ] 5.2 Automatic backups with date-stamped file names (#11).
-- [ ] 5.3 Letters in student ID numbers (#7).
+- [ ] 5.3 Letters in student ID numbers (#7). The ID typed in the student dialog is the
+      `students` primary key that marks and group membership refer to, so it can't become text.
+      Add an optional text "Student number" column instead (e.g. `A-1024`): DB upgrade, student
+      dialog, CSV import, and where names are shown. Keep the integer key internal and consider
+      hiding the ID switch. Since `d595795` the ID field takes whole numbers only.
 - [ ] 5.4 Absence reasons besides "absent" (#14).
 
 ## 6. Features
