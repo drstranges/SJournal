@@ -1,5 +1,6 @@
 apply plugin: 'com.android.application'
 apply plugin: 'jacoco'
+apply plugin: 'com.github.triplet.play'
 
 def secretProps = new Properties()
 def secretPropsFile = rootProject.file('secret/key.secret')
@@ -91,6 +92,16 @@ android {
     }
 }
 
+// Gradle Play Publisher: ./gradlew publishFreeReleaseBundle publishProReleaseBundle
+// uploads signed bundles to the internal track. Without the service account key
+// (CI, a fresh clone) the publishing tasks are switched off.
+def playCredentials = rootProject.file('secret/play-service-account.json')
+play {
+    enabled.set(playCredentials.exists())
+    serviceAccountCredentials.set(playCredentials)
+    track.set('internal')
+    defaultToAppBundles.set(true)
+}
 
 // Robolectric loads the app's classes in its own class loader: count those too
 tasks.withType(Test).configureEach { Test test ->

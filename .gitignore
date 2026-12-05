@@ -31,3 +31,5 @@ secret/
 Documents/
 *.apk
 *.json
+# Local scripts (Google Play API tools): not published
+local-tools/
