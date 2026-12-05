@@ -1,0 +1,325 @@
+package com.drprog.sjournal.blank;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Fragment;
+import android.app.FragmentManager;
+import android.app.FragmentTransaction;
+import android.content.DialogInterface;
+
+import com.drprog.sjournal.R;
+import com.drprog.sjournal.db.SQLiteJournalHelper;
+import com.drprog.sjournal.db.entity.StudyGroup;
+import com.drprog.sjournal.dialogs.AddClassWithAbsentDialog;
+import com.drprog.sjournal.dialogs.ClassAUDDialog;
+import com.drprog.sjournal.dialogs.ClassTypeAUDDialog;
+import com.drprog.sjournal.dialogs.ClassTypeChoiceFragment;
+import com.drprog.sjournal.dialogs.GroupAUDDialog;
+import com.drprog.sjournal.dialogs.GroupChoiceFragment;
+import com.drprog.sjournal.dialogs.ImportDialog;
+import com.drprog.sjournal.dialogs.MarkAUDDialog;
+import com.drprog.sjournal.dialogs.StudentAUDDialog;
+import com.drprog.sjournal.dialogs.SubjectAUDDialog;
+import com.drprog.sjournal.dialogs.SubjectChoiceFragment;
+import com.drprog.sjournal.dialogs.SumEntryAUDDialog;
+import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
+import com.drprog.sjournal.preferences.PrefsManager;
+import com.drprog.sjournal.utils.RunUtils;
+
+import java.util.List;
+
+import static com.drprog.sjournal.blank.BlankFragment.CODE_ADD_CLASS_WITH_ABSENT;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_CHOICE_CLASS_TYPE;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_CHOICE_GROUP;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_CHOICE_SUBJECT;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_CLASS_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_CLASS_TYPE_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_GROUP_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_IMPORT;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_MARK_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_STUDENT_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_SUBJECT_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.CODE_DIALOG_SUM_ENTRY_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_CHOICE;
+import static com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE;
+import static com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_CHOICE_GROUP;
+import static com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_CHOICE_SUBJECT;
+import static com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_CLASS_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_IMPORT;
+import static com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_MARK_AUD;
+import static com.drprog.sjournal.blank.BlankFragment.KEY_FRAGMENT_BLANK_STYLE;
+
+/**
+ * The dialogs, choice panels and context menus of the blank. Their results go to
+ * {@link BlankFragment#onDialogResult}.
+ */
+class BlankDialogs {
+    private final BlankFragment fragment;
+
+    BlankDialogs(BlankFragment fragment) {
+        this.fragment = fragment;
+    }
+
+    private FragmentManager fm() {
+        return fragment.getFragmentManager();
+    }
+
+    private Activity activity() {
+        return fragment.getActivity();
+    }
+
+    private BlankSelection selection() {
+        return fragment.selection;
+    }
+
+    //============================= Menu ===========================================================
+
+    void showGroupAUDDialog(int dialogType) {
+        if (dialogType == BaseAUDDialog.DIALOG_ADD) {
+            GroupAUDDialog.newInstance(null, null, dialogType, null).show(fm(), KEY_DIALOG_AUD);
+        } else {
+            GroupAUDDialog.newInstance(fragment, CODE_DIALOG_GROUP_AUD, dialogType,
+                                       selection().groupId)
+                    .show(fm(), KEY_DIALOG_AUD);
+        }
+    }
+
+    void showSubjectAUDDialog(int dialogType) {
+        if (dialogType == BaseAUDDialog.DIALOG_ADD) {
+            SubjectAUDDialog.newInstance(null, null, dialogType, null).show(fm(), KEY_DIALOG_AUD);
+        } else {
+            SubjectAUDDialog.newInstance(fragment, CODE_DIALOG_SUBJECT_AUD, dialogType,
+                                         selection().subjectId)
+                    .show(fm(), KEY_DIALOG_AUD);
+        }
+    }
+
+    void showClassTypeAUDDialog(int dialogType) {
+        if (dialogType == BaseAUDDialog.DIALOG_ADD) {
+            ClassTypeAUDDialog.newInstance(null, null, dialogType, null)
+                    .show(fm(), KEY_DIALOG_AUD);
+        } else {
+            ClassTypeAUDDialog.newInstance(fragment, CODE_DIALOG_CLASS_TYPE_AUD, dialogType,
+                                           selection().classTypeId)
+                    .show(fm(), KEY_DIALOG_AUD);
+        }
+    }
+
+    void showImportDialog() {
+        ImportDialog.newInstance(fragment, CODE_DIALOG_IMPORT, selection().groupId)
+                .show(fm(), KEY_DIALOG_IMPORT);
+    }
+
+    void showAbsentsSelectDialog() {
+        fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        BlankSelection selection = selection();
+        if (!selection.isComplete()) {
+            RunUtils.showToast(activity(), R.string.toast_blank_not_selected);
+            return;
+        }
+        AddClassWithAbsentDialog
+                .newInstance(fragment, CODE_ADD_CLASS_WITH_ABSENT, selection.groupId,
+                             selection.subjectId, selection.classTypeId)
+                .show(fm(), AddClassWithAbsentDialog.TAG);
+    }
+
+    void showBlankStyleFragment() {
+        fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+
+        FragmentTransaction transaction = activity().getFragmentManager().beginTransaction();
+        transaction.setCustomAnimations(R.animator.slide_in_left, R.animator.slide_off_right,
+                                        R.animator.slide_in_left, R.animator.slide_off_right);
+        transaction.replace(R.id.rightContainer, new BlankStyleFragment(), BlankStyleFragment.TAG);
+        transaction.addToBackStack(KEY_FRAGMENT_BLANK_STYLE);
+        transaction.commit();
+    }
+
+    //============================= Choice panels ==================================================
+
+    /** Asks for the first of the group, subject and class type that is not chosen yet. */
+    void showChoiceDialog(Long subjectId, Long groupId, Long classTypeId) {
+        if (groupId == null) {
+            showGroupChoiceDialog(subjectId, classTypeId);
+        } else if (subjectId == null) {
+            showSubjectChoiceDialog(groupId, classTypeId);
+        } else if (classTypeId == null) {
+            showClassTypeChoiceDialog(subjectId, groupId);
+        }
+    }
+
+    void showGroupChoiceDialog(Long subjectId, Long classType) {
+        showChoicePanel(KEY_DIALOG_CHOICE_GROUP, () -> GroupChoiceFragment
+                .newInstance(fragment, CODE_DIALOG_CHOICE_GROUP, subjectId, classType));
+    }
+
+    void showSubjectChoiceDialog(Long groupId, Long classType) {
+        showChoicePanel(KEY_DIALOG_CHOICE_SUBJECT, () -> SubjectChoiceFragment
+                .newInstance(fragment, CODE_DIALOG_CHOICE_SUBJECT, groupId, classType));
+    }
+
+    void showClassTypeChoiceDialog(Long subjectId, Long groupId) {
+        showChoicePanel(KEY_DIALOG_CHOICE_CLASS_TYPE, () -> ClassTypeChoiceFragment
+                .newInstance(fragment, CODE_DIALOG_CHOICE_CLASS_TYPE, subjectId, groupId));
+    }
+
+    private interface PanelFactory {
+        Fragment create();
+    }
+
+    /** Shows the choice panel, or closes it if it's shown. */
+    private void showChoicePanel(String tag, PanelFactory panel) {
+        FragmentManager fm = fm();
+        fm.popBackStackImmediate(KEY_DIALOG_AUD, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fm.popBackStackImmediate(KEY_FRAGMENT_BLANK_STYLE,
+                                 FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        if (fm.findFragmentByTag(tag) != null) {
+            fm.popBackStackImmediate(KEY_DIALOG_CHOICE, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        } else {
+            fm.beginTransaction()
+                    .replace(R.id.dialogContainer, panel.create(), tag)
+                    .addToBackStack(KEY_DIALOG_CHOICE)
+                    .commit();
+        }
+    }
+
+    //============================= Cells ==========================================================
+
+    void showClassUpdateDialogIfPrefs(Long classId) {
+        boolean iPref = PrefsManager.getInstance(activity()).getPrefs()
+                .getBoolean(PrefsManager.PREFS_BLANK_EDIT_CLASS_ON_CLICK,
+                            false);
+        if (iPref){
+            showClassAUDDialog(BaseAUDDialog.DIALOG_UPDATE, classId, null,null,null);
+        }
+    }
+
+    /** A class of the selected blank. */
+    void showClassAUDDialog(int dialogType, Long classId) {
+        BlankSelection selection = selection();
+        showClassAUDDialog(dialogType, classId, selection.subjectId, selection.groupId,
+                           selection.classTypeId);
+    }
+
+    private void showClassAUDDialog(int dialogType, Long classId, Long subjectId, Long groupId,
+            Long classTypeId) {
+        //TODO: popBackStack (null)
+        FragmentManager fm = fm();
+        fm.popBackStackImmediate(KEY_DIALOG_CHOICE, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fm.popBackStackImmediate(KEY_FRAGMENT_BLANK_STYLE,
+                                 FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fm.popBackStackImmediate(KEY_DIALOG_AUD, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+
+        Fragment frag = ClassAUDDialog
+                .newInstance(fragment, CODE_DIALOG_CLASS_AUD, dialogType, classId, groupId,
+                             subjectId, classTypeId);
+        fm.beginTransaction()
+                .replace(R.id.dialogContainer, frag, KEY_DIALOG_CLASS_AUD)
+                .addToBackStack(KEY_DIALOG_AUD)
+                .commit();
+    }
+
+    void showSumEntryAUDDialog(int dialogType, Long entryId) {
+        fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        SumEntryAUDDialog
+                .newInstance(fragment, CODE_DIALOG_SUM_ENTRY_AUD, dialogType, entryId,
+                             selection().groupId, selection().subjectId)
+                .show(fm(), SumEntryAUDDialog.TAG);
+    }
+
+    void showMarkAUDDialog(int dialogType, BlankTagHandler tagHandler) {
+        fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        MarkAUDDialog
+                .newInstance(fragment, CODE_DIALOG_MARK_AUD, dialogType, tagHandler)
+                .show(fm(), KEY_DIALOG_MARK_AUD);
+    }
+
+    void showStudentAUDDialog(int dialogType, Long studentId, Long groupId) {
+        fm().popBackStackImmediate(KEY_FRAGMENT_BLANK_STYLE,
+                                   FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        StudentAUDDialog.newInstance(fragment, CODE_DIALOG_STUDENT_AUD, dialogType, studentId,
+                                     groupId)
+                .show(fm(), KEY_DIALOG_AUD);
+    }
+
+    //============================= Context menus ==================================================
+
+    void showStudentContextMenu(final long studentId) {
+        final int MENU_ADD = 0;
+        final int MENU_UPDATE = 1;
+        final int MENU_DELETE_IN_GROUP = 2;
+        final int MENU_DELETE = 3;
+        final String[] itemList = new String[4];
+        itemList[MENU_ADD] = activity().getResources().getString(R.string.menu_add);
+        itemList[MENU_UPDATE] = activity().getResources().getString(R.string.menu_update);
+        itemList[MENU_DELETE_IN_GROUP] =
+                activity().getResources().getString(R.string.menu_delete_in_group);
+        itemList[MENU_DELETE] = activity().getResources().getString(R.string.menu_delete_full);
+        AlertDialog.Builder adb = new AlertDialog.Builder(activity());
+        adb.setItems(itemList, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                switch (which) {
+                    case MENU_ADD:
+                        showStudentAUDDialog(BaseAUDDialog.DIALOG_ADD, null, selection().groupId);
+                        break;
+                    case MENU_UPDATE:
+                        showStudentAUDDialog(BaseAUDDialog.DIALOG_UPDATE, studentId, null);
+                        break;
+                    case MENU_DELETE:
+                        showStudentAUDDialog(BaseAUDDialog.DIALOG_DELETE, studentId, null);
+                        break;
+                    case MENU_DELETE_IN_GROUP:
+                        deleteStudentFromGroup(studentId);
+                        break;
+                }
+            }
+        });
+        adb.show();
+    }
+
+    private void deleteStudentFromGroup(long studentId) {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(activity());
+        List<StudyGroup> groupList = dbHelper.groups.getGroupsByStudentId(studentId);
+        if (groupList != null && groupList.size() > 1) {
+            dbHelper.students.deleteStudentFromGroup(studentId, selection().groupId);
+            fragment.refreshBlank();
+        } else {
+            RunUtils.showToast(activity(), R.string.delete_student_only_one_group);
+        }
+    }
+
+    void showClassContextMenu(final long classId) {
+        showAUDContextMenu(new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                showClassAUDDialog(AUD_MENU_DIALOG_TYPES[which],
+                                   which == MENU_ADD ? null : classId);
+            }
+        });
+    }
+
+    void showSumEntryContextMenu(final Long entryId) {
+        showAUDContextMenu(new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                showSumEntryAUDDialog(AUD_MENU_DIALOG_TYPES[which],
+                                      which == MENU_ADD ? null : entryId);
+            }
+        });
+    }
+
+    private static final int MENU_ADD = 0;
+    /** The dialog of each item of the add / update / delete menu. */
+    private static final int[] AUD_MENU_DIALOG_TYPES = {BaseAUDDialog.DIALOG_ADD,
+            BaseAUDDialog.DIALOG_UPDATE, BaseAUDDialog.DIALOG_DELETE};
+
+    private void showAUDContextMenu(DialogInterface.OnClickListener listener) {
+        final String[] itemList = {activity().getResources().getString(R.string.menu_add),
+                activity().getResources().getString(R.string.menu_update),
+                activity().getResources().getString(R.string.menu_delete)};
+        AlertDialog.Builder adb = new AlertDialog.Builder(activity());
+        adb.setItems(itemList, listener);
+        adb.show();
+    }
+}
