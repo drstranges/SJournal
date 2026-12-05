@@ -69,3 +69,10 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [ ] 5.2 Automatic backups with date-stamped file names (#11).
 - [ ] 5.3 Letters in student ID numbers (#7).
 - [ ] 5.4 Absence reasons besides "absent" (#14).
+
+## 6. Features
+
+- [ ] 6.1 CSV export of a journal (classes, marks, absences) and of its summary, to open in a
+      spreadsheet. Export now saves only a PNG image (pro). An unfinished CSV stub, never offered in
+      the UI, was removed in `4ef6d71`; its commented-out draft is in git history
+      (`blank/ExportUtils.java`).
