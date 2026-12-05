@@ -1,13 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Auto Backup rules for Android 6-8. These versions can't tell a cloud backup from a
+   device-to-device transfer, so the journal (student personal data) is never backed up;
+   the app's own "Backup DB" menu saves it. Android 9-11: xml-v28/backup_rules.xml,
+   Android 12+: data_extraction_rules.xml. Keep the three files in sync.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- Journal DB -->
+    <exclude domain="database" path="SJournalDB.db" />
+    <exclude domain="database" path="SJournalDB.db-wal" />
+    <exclude domain="database" path="SJournalDB.db-shm" />
+    <exclude domain="database" path="SJournalDB.db-journal" />
+    <!-- Temp copies made during restore and export -->
+    <exclude domain="database" path="SJournalDB-tmp.db" />
+    <exclude domain="database" path="SJournalDB-export.db" />
+    <!-- Copies of the journal saved before a restore or an upgrade -->
+    <exclude domain="file" path="." />
 </full-backup-content>

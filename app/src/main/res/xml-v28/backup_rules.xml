@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Auto Backup rules for Android 9-11. The journal (student personal data) is moved only in a
+   device-to-device transfer, never to the cloud. Settings and blank styles are backed up
+   everywhere. With <include> rules nothing else is backed up: not the temp copies made during
+   restore and export, nor the copies of the journal in the files dir.
+   Android 6-8: xml/backup_rules.xml, Android 12+: data_extraction_rules.xml. Keep the three
+   files in sync.
+-->
+<full-backup-content>
+    <include domain="sharedpref" path="." />
+    <include domain="database" path="profile.db" />
+    <include domain="database" path="profile.db-wal" />
+    <!-- The -wal file holds changes not yet written to the DB file -->
+    <include domain="database" path="SJournalDB.db" requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="SJournalDB.db-wal" requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="SJournalDB.db-journal" requireFlags="deviceToDeviceTransfer" />
+</full-backup-content>

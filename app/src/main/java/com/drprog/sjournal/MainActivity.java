@@ -19,8 +19,9 @@ import com.drprog.sjournal.db.exception.NotValidBackupDbException;
 import com.drprog.sjournal.db.prefs.SQLiteProfileHelper;
 import com.drprog.sjournal.dialogs.AboutDialog;
 import com.drprog.sjournal.dialogs.HelpDialog;
-import com.drprog.sjournal.utils.IOFiles;
 import com.drprog.sjournal.utils.RunUtils;
+
+import java.io.IOException;
 
 
 
@@ -51,9 +52,8 @@ public class MainActivity extends Activity {
                     .commit();
 
         }
-        SQLiteJournalHelper.getWritableInstance(this).forceClose();
-        SQLiteProfileHelper.getInstance(this, true).forceClose();
-
+        // The helpers are app-wide singletons and stay open for the process lifetime: closing them
+        // here would close the DB under a BlankLoader that survives the configuration change
         SQLiteJournalHelper.getWritableInstance(this);
         SQLiteProfileHelper.getInstance(this, true);
 
@@ -100,8 +100,6 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
        // Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onDestroy-----");
-        SQLiteJournalHelper.getInstance(this).forceClose();
-        SQLiteProfileHelper.getInstance(this).forceClose();
     }
 
 
@@ -222,15 +220,11 @@ public class MainActivity extends Activity {
     }
 
     private void backupDb(Uri destinationUri) {
-        SQLiteJournalHelper.getInstance(this).close();
-        boolean saved = IOFiles.exportDB(
-                this.getApplicationContext(),
-                SQLiteJournalHelper.DB_NAME,
-                destinationUri
-        );
-        if (saved) {
+        try {
+            SQLiteBackupHelper.backupDB(this, destinationUri);
             RunUtils.showToast(this, R.string.db_save_ok);
-        } else {
+        } catch (IOException e) {
+            e.printStackTrace();
             RunUtils.showToast(this, R.string.error);
         }
     }

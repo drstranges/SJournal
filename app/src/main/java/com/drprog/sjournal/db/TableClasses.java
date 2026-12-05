@@ -71,7 +71,9 @@ public class TableClasses extends SQLBaseTable<StudyClass> {
         item.setClassTypeId(cur.getLong(cur.getColumnIndex(KEY_CLASS_TYPE_ID)));
         item.setDate(cur.getString(cur.getColumnIndex(KEY_DATE)));
         item.setTheme(cur.getString(cur.getColumnIndex(KEY_TITLE)));
-        item.setAbbr(cur.getString(cur.getColumnIndex(KEY_ABBR)));
+        // The app saves "" for no abbreviation, but DBs migrated from v2 can have NULL
+        String abbr = cur.getString(cur.getColumnIndex(KEY_ABBR));
+        item.setAbbr(abbr != null ? abbr : "");
         if (!cur.isNull(cur.getColumnIndex(KEY_ROW_COLOR))) {
             item.setRowColor(cur.getInt(cur.getColumnIndex(KEY_ROW_COLOR)));
         }

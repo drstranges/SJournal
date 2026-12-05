@@ -43,6 +43,17 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                // ./gradlew :app:testFreeDebugUnitTest --tests '*SampleDbGenerator' -PgenerateSampleDb
+                if (project.hasProperty('generateSampleDb')) {
+                    systemProperty 'sampleDb.out', file('src/test/resources/sample/SJournalDB-sample.db').absolutePath
+                }
+            }
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -88,5 +99,6 @@ android {
 
 
 dependencies {
-    //implementation "com.android.support:support-v13:27.1.1"
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
 }

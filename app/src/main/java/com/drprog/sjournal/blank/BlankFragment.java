@@ -229,7 +229,10 @@ public class BlankFragment extends Fragment implements DialogClickListener,
     @Override
     public void onRequestPermissionsResult(final int requestCode, final String[] permissions, final int[] grantResults) {
         if (requestCode == REQUEST_CODE_CHECK_CALENDAR_PERMISSION) {
-            if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            if (grantResults.length == 0) {
+                // The request was interrupted (e.g. by a configuration change), not denied.
+                // It is requested again in onResume().
+            } else if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 boolean isSynced = calendarSync();
                 if (isSynced) refreshBlank();
             } else {
@@ -525,9 +528,14 @@ public class BlankFragment extends Fragment implements DialogClickListener,
 
     private void refreshMark(BlankTagHandler tagHandler) {
         LinearLayout blankLayout = (LinearLayout) getActivity().findViewById(R.id.blankLayout);
-        //TextView targetView = (TextView) blankLayout.findViewWithTag(tagHandler);
-        TextView targetView = tagHandler.getTextView();
-        if (targetView == null) return;
+        if (blankLayout == null) return;
+        // Look the cell up in the current layout: the handler may come from a restored dialog
+        // state (no view) or hold a view of the Activity destroyed on rotation
+        TextView targetView = (TextView) blankLayout.findViewWithTag(tagHandler);
+        if (targetView == null) {
+            refreshBlank();
+            return;
+        }
 
 /*        TextView studentView = (TextView) blankLayout.findViewWithTag(new BlankTagHandler(
                 BlankTagHandler.CeilType.STUDENT, null, tagHandler.getStudentId(), null));

@@ -162,15 +162,17 @@ public class SQLiteProfileHelper extends SQLiteOpenHelper {
         }
     }
 
-    public boolean isFrozen() {
+    // Loaders and imports freeze the DB from background threads; all access is under the
+    // helper lock, the same one close() and getWritableDatabase() use
+    public synchronized boolean isFrozen() {
         return !frozeList.isEmpty();
     }
 
-    public void setFrozenOn(String senderKey) {
+    public synchronized void setFrozenOn(String senderKey) {
         frozeList.add(senderKey);
     }
 
-    public void setFrozenOff(String senderKey) {
+    public synchronized void setFrozenOff(String senderKey) {
         frozeList.remove(senderKey);
         if (frozeList.isEmpty() && requestToClose) {
             requestToClose = false;
@@ -178,13 +180,13 @@ public class SQLiteProfileHelper extends SQLiteOpenHelper {
         }
     }
 
-    public int clearFrozeList() {
+    public synchronized int clearFrozeList() {
         int size = frozeList.size();
         frozeList.clear();
         return size;
     }
 
-    public void forceClose() {
+    public synchronized void forceClose() {
         clearFrozeList();
         super.close();
     }

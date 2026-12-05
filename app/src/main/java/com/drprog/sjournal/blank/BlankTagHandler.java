@@ -10,7 +10,9 @@ import java.io.Serializable;
 public class BlankTagHandler implements Serializable {
 
 
-    private TextView textView;
+    // Transient: the handler is passed to MarkAUDDialog in its arguments and gets parceled
+    // with the saved state. After a restore, find the view by tag in the current blank layout.
+    private transient TextView textView;
     private int viewId;
     private CeilType ceilType = CeilType.NONE;
     //private int defTextSize;
