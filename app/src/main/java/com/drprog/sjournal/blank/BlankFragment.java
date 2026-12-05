@@ -343,7 +343,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
         progressBar = (ProgressBar) rootView.findViewById(R.id.progressBar);
         topChoiceBar = (LinearLayout) rootView.findViewById(R.id.topChoiceBar);
-        blank = new Blank(getActivity(), null, R.string.fio);
+        blank = new Blank(getActivity(), R.string.fio);
 
 
         return rootView;
@@ -621,7 +621,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         progressBar.setVisibility(View.GONE);
         LinearLayout blankLayout = clearBlank();
         if (blankLayout == null || blankData == null) return;
-        blank.setBlankLayout(new LinearLayout(getActivity()));
         LinearLayout data = blankData.draw(blank, dimensionsList);
         exportBlank(exportKey, exportFileUri, data);
         blankLayout.addView(data);

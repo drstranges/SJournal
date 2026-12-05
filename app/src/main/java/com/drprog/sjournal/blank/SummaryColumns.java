@@ -1,0 +1,199 @@
+package com.drprog.sjournal.blank;
+
+import android.content.Context;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.drprog.sjournal.R;
+import com.drprog.sjournal.db.entity.Student;
+import com.drprog.sjournal.db.entity.SummaryEntry;
+import com.drprog.sjournal.db.prefs.Dimensions;
+import com.drprog.sjournal.preferences.PrefsManager;
+
+import java.util.List;
+
+/** A column for each summary entry with the students' results, then their sum and average. */
+class SummaryColumns implements BlankColumns {
+    private final List<SummaryEntry> summaryEntryList;
+    private final List<BlankTagHandler> tagHandlerList;
+
+    SummaryColumns(List<SummaryEntry> summaryEntryList, List<BlankTagHandler> tagHandlerList) {
+        this.summaryEntryList = summaryEntryList;
+        this.tagHandlerList = tagHandlerList;
+    }
+
+    private BlankTagHandler findSumTag(long studentId, long entryId) {
+        if (tagHandlerList == null) return null;
+        for (BlankTagHandler tagHandler : tagHandlerList) {
+            if ((tagHandler.getStudentId() == studentId) && (tagHandler.getClassId() == entryId)) {
+                return tagHandler;
+            }
+        }
+        return new BlankTagHandler(BlankTagHandler.CeilType.NO_MARK, entryId, studentId, "");
+    }
+
+    @Override
+    public boolean hasAbsentRow() {
+        return false;
+    }
+
+    @Override
+    public void drawHeaders(Blank blank, LinearLayout headerRow) {
+        Context context = blank.getContext();
+        //Add entriesViews
+        BlankTagHandler tagHandler;
+        Dimensions dims = blank.findDimensions(Blank.KEY_CLASS_TOP);
+        if ((summaryEntryList != null) && (!summaryEntryList.isEmpty())) {
+            for (SummaryEntry entry : summaryEntryList) {
+                TextView entryView = new TextView(context);
+                entryView.setText(entry.toString());
+                dims.setStyle(entryView);
+                if (entry.getRowColor() != null) {
+                    blank.setClickableView(entryView, entry.getRowColor());
+                } else {
+                    blank.setClickableView(entryView, dims.getBgColor());
+                }
+                if (entry.getTextColor() != null) {
+                    entryView.setTextColor(entry.getTextColor());
+                }
+                if (entry.getRowWidth() != null) {
+                    entryView.setWidth(entry.getRowWidth());
+                }
+
+                //Add tagHandler
+                tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.SUM_ENTRY,
+                                                 R.id.blank_class_top);
+                tagHandler.setClassId(entry.getId());
+                tagHandler.setTextView(entryView);
+                entryView.setTag(tagHandler);
+                headerRow.addView(entryView);
+            }
+        }
+//Add addColumnView
+        TextView addColView = new TextView(context);
+        addColView.setText(context.getString(R.string.symbol_col_add));
+        //TODO: Set Image to AddColumnView
+        Dimensions dimsAddCol = blank.findDimensions(Blank.KEY_ADD_COL);
+        dimsAddCol.setStyle(addColView);
+        if (dims.getTextSize() != null) addColView.setTextSize(dims.getTextSize());
+        blank.setClickableView(addColView, dims.getBgColor());
+        //Add tagHandler
+        tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.ADD_COL_CEIL_SUM,
+                                         R.id.blank_add_column);
+        tagHandler.setTextView(addColView);
+        addColView.setTag(tagHandler);
+        headerRow.addView(addColView);
+//Add resultView
+        TextView resultView = new TextView(context);
+        resultView.setText(context.getString(R.string.result));
+        dims.setStyle(resultView);
+        if (dims.getTextSize() != null) resultView.setTextSize(dims.getTextSize());
+        blank.setClickableView(resultView, dims.getBgColor());
+        //Add tagHandler
+        tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.SUM_RESULT, -1); //!!!
+        tagHandler.setTextView(resultView);
+        resultView.setTag(tagHandler);
+        headerRow.addView(resultView);
+//Add avgResultView
+        boolean isPref = blank.getPrefs()
+                .getBoolean(PrefsManager.PREFS_BLANK_SUMMARY_SHOW_COLS_AVG, true);
+        if (isPref) {
+            TextView avgResultView = new TextView(context);
+            avgResultView.setText(context.getString(R.string.result_avg));
+            dims.setStyle(avgResultView);
+            if (dims.getTextSize() != null) avgResultView.setTextSize(dims.getTextSize());
+            blank.setClickableView(avgResultView, dims.getBgColor());
+            //Add tagHandler
+            tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.SUM_RESULT, -1); //!!!
+            tagHandler.setTextView(avgResultView);
+            avgResultView.setTag(tagHandler);
+            headerRow.addView(avgResultView);
+        }
+        //TODO: Add 100b | ECTS by Options
+    }
+
+    @Override
+    public void drawRows(Blank blank, List<Student> studentList, LinearLayout body) {
+        Context context = blank.getContext();
+        int resultMark;
+        int markNum;
+        //Add sumView
+        BlankTagHandler tagHandler;
+        Dimensions dims = blank.findDimensions(Blank.KEY_CLASS_BODY);
+        Dimensions dims1 = blank.findDimensions(Blank.KEY_ADD_COL);
+        boolean isAvgPref = blank.getPrefs()
+                .getBoolean(PrefsManager.PREFS_BLANK_SUMMARY_SHOW_COLS_AVG, true);
+        if ((studentList != null) && (!studentList.isEmpty()) && (summaryEntryList != null) &&
+                (!summaryEntryList.isEmpty())) {
+            for (Student student : studentList) {
+                //Add layoutRight
+                LinearLayout layoutRight = blank.addRow(body);
+
+                resultMark = 0;
+                markNum = 0;
+
+                for (SummaryEntry entry : summaryEntryList) {
+                    //Add markView
+                    TextView markView = new TextView(context);
+                    dims.setStyle(markView);
+                    if (entry.getRowColor() != null) {
+                        markView.setBackgroundColor(entry.getRowColor());
+                    }
+                    if (entry.getTextColor() != null) {
+                        markView.setTextColor(entry.getTextColor());
+                    }
+                    if (entry.getRowWidth() != null) {
+                        markView.setWidth(entry.getRowWidth());
+                    }
+                    //Add tagHandler and setText
+                    tagHandler = findSumTag(student.getId(), entry.getId());
+                    if (entry.isCounted()) {
+                        resultMark += tagHandler.getValue();
+                        markNum++;
+                    }
+                    markView.setText(tagHandler.toString());
+                    tagHandler.setTextView(markView);
+                    blank.setClickListener(markView);
+                    markView.setTag(tagHandler);
+                    layoutRight.addView(markView);
+                }
+                //Add EntryAddView
+                TextView addEntryViewBody = new TextView(context);
+                dims1.setStyle(addEntryViewBody);
+                //Add tagHandler
+                tagHandler =
+                        new BlankTagHandler(BlankTagHandler.CeilType.NONE, R.id.blank_add_column);
+                blank.setClickListener(addEntryViewBody);
+                tagHandler.setTextView(addEntryViewBody);
+                addEntryViewBody.setTag(tagHandler);
+                layoutRight.addView(addEntryViewBody);
+
+                //Add ResultView
+                TextView addResultViewBody = new TextView(context);
+                dims.setStyle(addResultViewBody);
+                addResultViewBody.setText(String.valueOf(resultMark));
+                //Add tagHandler
+                tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.NONE, -1);
+                //TODO: Add id
+                tagHandler.setTextView(addResultViewBody);
+                addResultViewBody.setTag(tagHandler);
+                layoutRight.addView(addResultViewBody);
+                //Add avgResultView
+                if (isAvgPref){
+                    TextView addAvgResultViewBody = new TextView(context);
+                    dims.setStyle(addAvgResultViewBody);
+                    float avg = 0;
+                    if(markNum > 0) {avg = (float) resultMark/markNum;}
+                    addAvgResultViewBody.setText(String.format("%.1f",avg));
+                    //Add tagHandler
+                    tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.NONE, -1);
+                    //TODO: Add id
+                    tagHandler.setTextView(addAvgResultViewBody);
+                    addAvgResultViewBody.setTag(tagHandler);
+                    layoutRight.addView(addAvgResultViewBody);
+                }
+            }
+
+        }
+    }
+}

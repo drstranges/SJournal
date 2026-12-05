@@ -22,7 +22,7 @@ import java.util.List;
  * Everything needed to draw a blank, loaded from the DB in the background.
  * <p>
  * Holds no Views and no Activity: the views are built from it on the main thread
- * by {@link #draw(Blank)}.
+ * by {@link #draw(Blank, List)}.
  */
 public class BlankData {
     public static final String TAG = "BLANK_DATA";
@@ -154,12 +154,8 @@ public class BlankData {
      */
     public LinearLayout draw(Blank blank, List<Dimensions> styleOverride) {
         blank.setDimensionsList(styleOverride != null ? styleOverride : dimensionsList);
-        if (isSummary) {
-            blank.setDataSum(topText, summaryEntryList, studentList, tagHandlerList);
-            return blank.drawSummaryBlank();
-        } else {
-            blank.setData(topText, classList, studentList, markList);
-            return blank.drawBlank();
-        }
+        BlankColumns columns = isSummary ? new SummaryColumns(summaryEntryList, tagHandlerList)
+                : new ClassColumns(classList, markList);
+        return blank.draw(topText, studentList, columns);
     }
 }

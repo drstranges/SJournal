@@ -92,8 +92,7 @@ public final class TestDb {
             Long classTypeId, boolean isSummary, List<Dimensions> styleOverride) {
         BlankData data = BlankData.load(context, groupId, subjectId, classTypeId, isSummary);
         if (data == null) return null;
-        Blank blank = new Blank(context, null, R.string.fio);
-        blank.setBlankLayout(new LinearLayout(context));
+        Blank blank = new Blank(context, R.string.fio);
         return data.draw(blank, styleOverride);
     }
 
