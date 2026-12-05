@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'jacoco'
 
 def secretProps = new Properties()
 def secretPropsFile = rootProject.file('secret/key.secret')
@@ -33,6 +34,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // ./gradlew :app:createProDebugUnitTestCoverageReport
+            // -> app/build/reports/coverage/test/pro/debug/index.html
+            enableUnitTestCoverage = true
+        }
         release {
             if (secretPropsFile.exists()) {
                 signingConfig = signingConfigs.playstore
@@ -85,6 +91,14 @@ android {
     }
 }
 
+
+// Robolectric loads the app's classes in its own class loader: count those too
+tasks.withType(Test).configureEach { Test test ->
+    test.extensions.configure(JacocoTaskExtension) {
+        it.includeNoLocationClasses = true
+        it.excludes = ['jdk.internal.*']
+    }
+}
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'

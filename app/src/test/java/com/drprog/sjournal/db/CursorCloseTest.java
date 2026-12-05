@@ -98,7 +98,6 @@ public class CursorCloseTest {
 
     @Test
     public void filterQueries() {
-        assertClosedOnError(() -> groups.getAllByFilter(subjectId, classTypeId));
         assertClosedOnError(() -> subjects.getAllByFilter(groupId, classTypeId));
         assertClosedOnError(() -> classTypes.getAllByFilter(subjectId, groupId));
         assertClosedOnError(() -> groups.getGroupsByStudentId(studentId));

@@ -55,7 +55,9 @@ Findings from the code review of 2026-12-04. Paths are relative to
       flavors and dead dependency; consider Kotlin DSL + version catalog. `gradlew` is not executable.
 - [x] 4.4 Cleanup: `PrefsActivity.isValidFragment` returns `true`; move `DebugUtils` to `src/debug/`
       (it was all commented out, so it was deleted); hard-coded `"NaN"`; tracked `SJournal.iml`.
-- [ ] 4.5 Split `BlankFragment` (~1100 lines) and `Blank` (~970 lines); goes with 2.2.
+- [x] 4.5 Split `BlankFragment` (~1100 lines) and `Blank` (~970 lines); goes with 2.2.
+      Now `BlankFragment` (600) with `BlankDialogs`, `BlankCellClicks`, `BlankExport`,
+      `BlankSelection`; `Blank` (380) with `ClassColumns`, `SummaryColumns`, `StudentNameFormat`.
 - [ ] 4.6 Accessibility: journal cells have no content descriptions; editing is long-press only.
 - [x] 4.7 `lintFreeDebug` fails with 80 errors, all false positives: `NewApi` in `App.java` (the insets
       callback is registered only on API 35+, add `@RequiresApi`) and `Range` on `getColumnIndex`
@@ -67,3 +69,10 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [ ] 5.2 Automatic backups with date-stamped file names (#11).
 - [ ] 5.3 Letters in student ID numbers (#7).
 - [ ] 5.4 Absence reasons besides "absent" (#14).
+
+## 6. Features
+
+- [ ] 6.1 CSV export of a journal (classes, marks, absences) and of its summary, to open in a
+      spreadsheet. Export now saves only a PNG image (pro). An unfinished CSV stub, never offered in
+      the UI, was removed in `4ef6d71`; its commented-out draft is in git history
+      (`blank/ExportUtils.java`).

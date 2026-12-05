@@ -22,7 +22,7 @@ import java.util.List;
  * Everything needed to draw a blank, loaded from the DB in the background.
  * <p>
  * Holds no Views and no Activity: the views are built from it on the main thread
- * by {@link #draw(Blank)}.
+ * by {@link #draw(Blank, List)}.
  */
 public class BlankData {
     public static final String TAG = "BLANK_DATA";
@@ -30,6 +30,8 @@ public class BlankData {
     final boolean isSummary;
     final List<Dimensions> dimensionsList;
     String topText;
+    /** What the choice bar shows for this blank. */
+    BlankSetup.Names names;
     List<StudyClass> classList;
     List<Student> studentList;
     List<StudyMark> markList;
@@ -56,7 +58,8 @@ public class BlankData {
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
         dbHelper.setFrozenOn(TAG);
         try {
-            boolean loaded = isSummary ? data.loadSummary(context, dbHelper, groupId, subjectId)
+            boolean loaded = isSummary
+                    ? data.loadSummary(context, dbHelper, groupId, subjectId, classTypeId)
                     : data.loadClasses(dbHelper, groupId, subjectId, classTypeId);
             return loaded ? data : null;
         } finally {
@@ -77,19 +80,25 @@ public class BlankData {
         classList = dbHelper.classes.getClasses(groupId, subjectId, classTypeId,
                                                 studyGroup.getSemester());
         studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        names = BlankSetup.Names.of(groupId, subjectId, classTypeId, studyGroup,
+                                    studentList.size(), studySubject, studyClassType);
         markList = dbHelper.marks.getMarks(groupId, subjectId, classTypeId,
                                            studyGroup.getSemester());
         return true;
     }
 
     private boolean loadSummary(Context context, SQLiteJournalHelper dbHelper, Long groupId,
-            Long subjectId) {
+            Long subjectId, Long classTypeId) {
         if (groupId == null || subjectId == null) return false;
         StudyGroup studyGroup = dbHelper.groups.get(groupId);
         StudySubject studySubject = dbHelper.subjects.get(subjectId);
         if (studyGroup == null || studySubject == null) return false;
-
         studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        // The class type is not part of the summary, but stays chosen in the choice bar
+        names = BlankSetup.Names.of(groupId, subjectId, classTypeId, studyGroup,
+                                    studentList.size(), studySubject,
+                                    classTypeId != null ? dbHelper.classTypes.get(classTypeId)
+                                            : null);
         summaryEntryList = dbHelper.summaryEntries
                 .getEntries(groupId, subjectId, studyGroup.getSemester());
         tagHandlerList = new ArrayList<BlankTagHandler>();
@@ -154,12 +163,8 @@ public class BlankData {
      */
     public LinearLayout draw(Blank blank, List<Dimensions> styleOverride) {
         blank.setDimensionsList(styleOverride != null ? styleOverride : dimensionsList);
-        if (isSummary) {
-            blank.setDataSum(topText, summaryEntryList, studentList, tagHandlerList);
-            return blank.drawSummaryBlank();
-        } else {
-            blank.setData(topText, classList, studentList, markList);
-            return blank.drawBlank();
-        }
+        BlankColumns columns = isSummary ? new SummaryColumns(summaryEntryList, tagHandlerList)
+                : new ClassColumns(classList, markList);
+        return blank.draw(topText, studentList, columns);
     }
 }

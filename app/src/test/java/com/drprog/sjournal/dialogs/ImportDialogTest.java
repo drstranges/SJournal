@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -132,6 +133,62 @@ public class ImportDialogTest {
 
         assertNull(dialog());
         assertResultShown();
+    }
+
+    @Test
+    public void fileWithoutStudents_hasNothingToImport() throws Exception {
+        File empty = new File(context.getCacheDir(), "empty.csv");
+        try (FileOutputStream out = new FileOutputStream(empty)) {
+            out.write(new byte[0]);
+        }
+
+        dialog().onActivityResult(301, Activity.RESULT_OK,
+                                  new Intent().setData(Uri.fromFile(empty)));
+        runAllTasks();
+
+        assertEquals(0, listedStudents());
+        assertEquals(context.getString(R.string.dialog_import_data_empty),
+                     org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+        assertFalse(dialog().getView().findViewById(R.id.button_ok).isEnabled());
+    }
+
+    @Test
+    public void anotherFile_replacesTheList() {
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+        runAllTasks();
+        assertEquals(STUDENTS_IN_FILE, listedStudents());
+
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+        assertEquals("cleared while the new one is read", 0, listedStudents());
+        assertFalse(dialog().getView().findViewById(R.id.button_ok).isEnabled());
+        runAllTasks();
+
+        assertEquals(STUDENTS_IN_FILE, listedStudents());
+    }
+
+    @Test
+    public void noFilePicked_nothingIsListed() {
+        dialog().onActivityResult(301, Activity.RESULT_CANCELED, null);
+        dialog().onActivityResult(301, Activity.RESULT_OK, null);
+        runAllTasks();
+
+        assertEquals(0, listedStudents());
+        assertTrue("nothing started", tasks.isEmpty());
+    }
+
+    @Test
+    public void importCancelled_beforeItRuns_addsNobody_andShowsNoResult() {
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+        runAllTasks();
+        dialog().getView().findViewById(R.id.button_ok).performClick();
+        ShadowAlertDialog.reset();
+
+        // Back pressed while it waits for the background thread
+        dialog().getDialog().cancel();
+        runAllTasks();
+
+        assertEquals(0, studentsInGroup());
+        assertNull("no result", ShadowAlertDialog.getLatestAlertDialog());
     }
 
     private void assertResultShown() {

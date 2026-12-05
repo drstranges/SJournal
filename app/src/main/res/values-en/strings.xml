@@ -81,7 +81,7 @@
     <string name="delete">Delete</string>
     <string name="group">Group</string>
     <string name="subject">Subject</string>
-    <string name="class_type">Type of class</string>
+    <string name="class_type">Class type</string>
     <string name="dialog_group_choice_title">Groups</string>
     <string name="dialog_subject_choice_title">Subjects</string>
     <string name="fio">Student Name</string>
@@ -93,10 +93,10 @@
     <string name="menu_delete">Delete</string>
     <string name="menu_subject">Subjects</string>
     <string name="dialog_subject_delete_are_you_sure">Caution!\nWill be deleting all classes and marks for this Subject</string>
-    <string name="dialog_class_type_add_title">Adding a new type of class…</string>
-    <string name="dialog_class_type_update_title">Editing type of class…</string>
-    <string name="dialog_class_type_delete_title">Deleting type of class…</string>
-    <string name="dialog_class_type_delete_are_you_sure">Caution!\nWill be deleting all marks for this type of class!</string>
+    <string name="dialog_class_type_add_title">Adding a new class type…</string>
+    <string name="dialog_class_type_update_title">Editing a class type…</string>
+    <string name="dialog_class_type_delete_title">Deleting a class type…</string>
+    <string name="dialog_class_type_delete_are_you_sure">Caution!\nWill be deleting all marks for this class type!</string>
     <string name="menu_class_type">Class types</string>
 
     <string name="menu_student">Students</string>
@@ -172,13 +172,18 @@
     <string name="bg_color_table">Table Background</string>
     <string name="bg_color_blank">Blank Background</string>
     <string name="current_profile">Current profile</string>
-    <string name="dialog_load_dimensions_title">Choice profile</string>
     <string name="dialog_save_dimensions_title">Save profile</string>
     <string name="dialog_save_dimensions_hint">Enter the profile name</string>
     <string name="dialog_profile_not_saved">Profile is not saved!</string>
     <string name="dialog_profile_save_success">Profile has been successfully saved!</string>
     <string name="dialog_not_try_update_default_profile">Profile is not saved!\nEnter another name!</string>
     <string name="dialog_delete_profile_title">Delete profile?</string>
+    <string name="style_unsaved_title">Save the style changes?</string>
+    <string name="style_unsaved_to_profile">They will be saved to the profile “%1$s”.</string>
+    <string name="style_unsaved_new_profile">The Default profile stays as it is: name a new profile for them.</string>
+    <string name="save">Save</string>
+    <string name="discard">Discard</string>
+    <string name="style_new_profile_name">My style</string>
     <string name="dialog_profile_delete_success">Profile has been deleted!</string>
     <string name="dialog_dimension_style_set_title">Specify the style</string>
     <string name="save_changes">Save changes</string>
@@ -275,10 +280,29 @@
     <string name="toast_db_restored_successfully">Database restored successfully!</string>
     <string name="toast_db_restore_error">Error! Can\'t restore database from selected file!</string>
     <string name="close">Close</string>
-    <string name="toast_use_long_click_to_edit">Use Long Click to edit</string>
 
 
     <string name="progress_db_backup">Saving the database…</string>
     <string name="progress_db_restore">Restoring the database…</string>
     <string name="toast_blank_export_too_big">The blank is too big to save as an image</string>
+
+    <!-- The journal setup checklist and the cards of an empty blank, see BlankSetup -->
+    <string name="blank_setup_title">Set up your journal</string>
+    <string name="blank_setup_progress">%1$d of 3 done</string>
+    <string name="blank_setup_group">Group and its students</string>
+    <string name="blank_setup_group_empty">Choose one, or add it with its student list</string>
+    <string name="blank_setup_subject_wait">After the group</string>
+    <string name="blank_setup_subject_empty">Choose one, or add the subject you teach</string>
+    <string name="blank_setup_class_type_wait">After the subject</string>
+    <string name="blank_setup_class_type_empty">Lecture, practice, lab…</string>
+    <string name="blank_setup_choose">Choose</string>
+    <string name="blank_setup_change">Change</string>
+    <string name="blank_setup_restore">Restore a backup</string>
+    <string name="blank_no_students_title">No students in %1$s yet</string>
+    <string name="blank_no_students_text">Add them one by one, or import the whole list from a file.</string>
+    <string name="blank_no_students_import">Import a list</string>
+    <string name="blank_no_students_add">Add a student</string>
+    <string name="blank_no_classes_title">No classes yet</string>
+    <string name="blank_no_classes_text">Add the first class to start marking. Later you can also tap “+” at the end of the header row.</string>
+    <plurals name="blank_setup_students"><item quantity="one">%1$s · %2$d student</item><item quantity="other">%1$s · %2$d students</item></plurals>
 </resources>

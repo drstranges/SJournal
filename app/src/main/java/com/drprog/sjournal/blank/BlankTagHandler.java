@@ -1,5 +1,7 @@
 package com.drprog.sjournal.blank;
 
+import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
+
 import android.widget.TextView;
 
 import java.io.Serializable;
@@ -99,6 +101,7 @@ public class BlankTagHandler implements Serializable {
     }
 
     // Do not rewrite
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -116,6 +119,7 @@ public class BlankTagHandler implements Serializable {
         return true;
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public int hashCode() {
         int result = ceilType != null ? ceilType.hashCode() : 0;

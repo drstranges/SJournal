@@ -4,8 +4,6 @@ import android.app.AlertDialog;
 import android.app.FragmentManager;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
@@ -14,7 +12,6 @@ import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -22,20 +19,10 @@ import android.widget.Toast;
 import com.drprog.sjournal.dialogs.VersionRestrictionDialog;
 import com.drprog.sjournal.BuildConfig;
 
-import java.util.concurrent.TimeUnit;
-
 /**
  * Created by Romka on 20.07.2014.
  */
 public class RunUtils {
-
-    private static long nextDebouncedToastTime = 0;
-
-    public static boolean checkIntegerMaxNum(Integer num){
-        if (num == null) return true;
-
-        return (num < Integer.MAX_VALUE && num > Integer.MIN_VALUE);
-    }
 
     public static Integer tryParse(String text) {
         try {
@@ -53,17 +40,6 @@ public class RunUtils {
         return new StaticLayout(text, textPaint, boundedWidth, Layout.Alignment.ALIGN_CENTER, 1.0f,
                                 0.0f,
                                 false);
-    }
-
-    public static float getMaxLineWidth(StaticLayout layout) {
-        float maxLine = 0.0f;
-        int lineCount = layout.getLineCount();
-        for (int i = 0; i < lineCount; i++) {
-            if (layout.getLineWidth(0) > maxLine) {
-                maxLine = layout.getLineWidth(0);
-            }
-        }
-        return maxLine;
     }
 
     public static boolean placeFullTextS(TextView view, String text, int maxWidth, int maxHeight) {
@@ -121,25 +97,6 @@ public class RunUtils {
 //        return text;
 //    }
 
-    public static int measureTextHeight(TextView view) {
-
-        int textSize = (int) view.getTextSize();
-        Rect bounds = new Rect();
-        Paint textPaint = view.getPaint();
-        String text = "X";
-        textPaint.getTextBounds(text, 0, text.length(), bounds);
-        return bounds.height();
-    }
-    public static int measureTextWidth(TextView view, String text) {
-
-        int textSize = (int) view.getTextSize();
-        if (text == null) text = view.getText().toString();
-        Rect bounds = new Rect();
-        Paint textPaint = view.getPaint();
-        textPaint.getTextBounds(text, 0, text.length(), bounds);
-        return bounds.width();
-    }
-
     public static boolean placeSingleLineText(TextView view, String text, int maxWidth,
             int minTextSize) {
         if (minTextSize < 0) minTextSize = 0;
@@ -166,18 +123,6 @@ public class RunUtils {
     }
     public static void showToast(Context ctx, int resMessage) {
         showToast(ctx,resMessage,Toast.LENGTH_LONG);
-    }
-    public static void showShortToastWithDebounce(Context ctx, int resMessage) {
-        long now = System.currentTimeMillis();
-        if (now > nextDebouncedToastTime) {
-            if (nextDebouncedToastTime == 0) {
-                // Show 2 times until debounce
-                nextDebouncedToastTime++;
-            } else {
-                nextDebouncedToastTime = now + TimeUnit.HOURS.toMillis(1);
-            }
-            showToast(ctx,resMessage,Toast.LENGTH_SHORT);
-        }
     }
 
     public static void showToast(Context ctx, String message, int duration) {
@@ -222,11 +167,6 @@ public class RunUtils {
         return str.matches("\\d+");  //match a number with optional '-' and decimal.
     }
 
-
-
-
-
-
     public static boolean showMessageIfFree(FragmentManager fm) {
             if (BuildConfig.IS_VERSION_FREE) {
                 VersionRestrictionDialog.newInstance().show(fm, "dialog");
@@ -235,5 +175,4 @@ public class RunUtils {
 
         return false;
     }
-
 }

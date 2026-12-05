@@ -10,6 +10,8 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
+
 /**
  * Created by Romka on 02.02.14.
  */
@@ -149,7 +151,6 @@ public class Dimensions implements Parcelable {
 //    public void setSingleTextLine(boolean singleTextLine) {
 //        this.singleTextLine = singleTextLine;
 //    }
-
 
     public Integer getMaxLines() {
         return maxLines;
@@ -305,24 +306,6 @@ public class Dimensions implements Parcelable {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, displayMetrics);
     }
 
-    public Dimensions setDimensionInDip(Integer viewWidthDip,                   //6
-            int marginsLeftDip,                     //10
-            int marginsTopDip,                      //11
-            int marginsRightDip,                    //12
-            int marginsBottomDip) {                 //13
-
-        if (viewWidthDip != null) {
-            this.viewWidth = dipToPixels(viewWidthDip);
-        } else {
-            this.viewWidth = null;
-        }
-        this.marginsLeft = dipToPixels(marginsLeftDip);
-        this.marginsTop = dipToPixels(marginsTopDip);
-        this.marginsRight = dipToPixels(marginsRightDip);
-        this.marginsBottom = dipToPixels(marginsBottomDip);
-        return this;
-    }
-
     public void setStyle(TextView v) {
         if (textSize != null) v.setTextSize(textSize);                                     //2
         if (textColor != null) v.setTextColor(textColor);                                  //3
@@ -379,6 +362,7 @@ public class Dimensions implements Parcelable {
         v.setEllipsize(TextUtils.TruncateAt.END);
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -390,6 +374,7 @@ public class Dimensions implements Parcelable {
 
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public int hashCode() {
         return key != null ? key.hashCode() : 0;

@@ -19,6 +19,7 @@ import com.drprog.sjournal.db.TableSubjects;
 import com.drprog.sjournal.db.entity.StudySubject;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.utils.Constants;
 
 import java.util.List;
 
@@ -93,7 +94,9 @@ public class SubjectAUDDialog extends BaseAUDDialog {
                     if (res == -1) {
                         showNotify(null, R.string.error);
                     } else {
-                        dismiss();
+                        Bundle result = new Bundle();
+                        result.putLong(Constants.KEY_SUBJECT_ID, res);
+                        sendCallbackOk(result);
                     }
 
                 }

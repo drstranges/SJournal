@@ -9,7 +9,6 @@ import android.preference.PreferenceManager;
  */
 public class PrefsManager {
 
-
     //private static final String PREFERENCES_NAME = "AppPreferences";
     //==============================================================================================
     //Background Prefs
@@ -42,7 +41,6 @@ public class PrefsManager {
     public static final String PREFS_CALENDAR_SYNC_WINDOW = "PREFS_CALENDAR_SYNC_WINDOW";
     // true: Look for 5 minutes after and before the current time.
     // false: No window
-
 
     //==============================================================================================
     // Blank Preferences
@@ -78,10 +76,6 @@ public class PrefsManager {
     //true
     //false
 
-
-
-
-
     private static PrefsManager ourInstance = null;
     private final SharedPreferences sPrefs;
 
@@ -98,17 +92,7 @@ public class PrefsManager {
         return ourInstance;
     }
 
-    public static void clearBackgroundPrefs(Context context) {
-        SharedPreferences.Editor editor = getInstance(context).getPrefs().edit();
-        editor.remove(PREFS_LAST_SELECTED_GROUP_ID);
-        editor.remove(PREFS_LAST_SELECTED_SUBJECT_ID);
-        editor.remove(PREFS_LAST_SELECTED_CLASS_TYPE_ID);
-        editor.apply();
-    }
-
     public SharedPreferences getPrefs() {
         return sPrefs;
     }
-
-
 }

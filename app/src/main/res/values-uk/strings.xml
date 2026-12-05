@@ -175,13 +175,18 @@
     <string name="bg_color_table">Фон таблиці</string>
     <string name="bg_color_blank">Фон бланка</string>
     <string name="current_profile">Поточний профіль</string>
-    <string name="dialog_load_dimensions_title">Виберіть профіль</string>
     <string name="dialog_save_dimensions_title">Зберегти профіль</string>
     <string name="dialog_save_dimensions_hint">Введіть ім\'я профілю</string>
     <string name="dialog_profile_not_saved">Профіль не збережений!</string>
     <string name="dialog_profile_save_success">Профіль успішно збережений!</string>
     <string name="dialog_not_try_update_default_profile">Профіль не збережений!\nВиберіть інше ім\'я!</string>
     <string name="dialog_delete_profile_title">Видалити профіль?</string>
+    <string name="style_unsaved_title">Зберегти зміни стилю?</string>
+    <string name="style_unsaved_to_profile">Їх буде збережено в профіль «%1$s».</string>
+    <string name="style_unsaved_new_profile">Профіль Default лишається як є: назвіть для них новий профіль.</string>
+    <string name="save">Зберегти</string>
+    <string name="discard">Не зберігати</string>
+    <string name="style_new_profile_name">Мій стиль</string>
     <string name="dialog_profile_delete_success">Профіль видалено!</string>
     <string name="dialog_dimension_style_set_title">Задайте стиль</string>
     <string name="save_changes">Зберегти зміни</string>
@@ -278,9 +283,28 @@
     <string name="toast_db_restored_successfully">Базу даних відновлено!</string>
     <string name="toast_db_restore_error">Помилка! Неможливо відновити базу даних із вибраного файлу!</string>
     <string name="close">Закрити</string>
-    <string name="toast_use_long_click_to_edit">Довге натискання для редагування</string>
 
     <string name="progress_db_backup">Збереження бази даних…</string>
     <string name="progress_db_restore">Відновлення бази даних…</string>
     <string name="toast_blank_export_too_big">Бланк завеликий, щоб зберегти його як зображення</string>
+
+    <!-- The journal setup checklist and the cards of an empty blank, see BlankSetup -->
+    <string name="blank_setup_title">Налаштуйте журнал</string>
+    <string name="blank_setup_progress">Готово %1$d з 3</string>
+    <string name="blank_setup_group">Група та її студенти</string>
+    <string name="blank_setup_group_empty">Виберіть або додайте її разом зі списком студентів</string>
+    <string name="blank_setup_subject_wait">Після групи</string>
+    <string name="blank_setup_subject_empty">Виберіть або додайте дисципліну, яку викладаєте</string>
+    <string name="blank_setup_class_type_wait">Після дисципліни</string>
+    <string name="blank_setup_class_type_empty">Лекція, практика, лабораторна…</string>
+    <string name="blank_setup_choose">Вибрати</string>
+    <string name="blank_setup_change">Змінити</string>
+    <string name="blank_setup_restore">Відновити з копії</string>
+    <string name="blank_no_students_title">У групі %1$s ще немає студентів</string>
+    <string name="blank_no_students_text">Додайте їх по одному або імпортуйте весь список із файлу.</string>
+    <string name="blank_no_students_import">Імпорт списку</string>
+    <string name="blank_no_students_add">Додати студента</string>
+    <string name="blank_no_classes_title">Занять ще немає</string>
+    <string name="blank_no_classes_text">Додайте перше заняття, щоб почати відмічати. Потім можна натискати «+» в кінці рядка заголовків.</string>
+    <plurals name="blank_setup_students"><item quantity="one">%1$s · %2$d студент</item><item quantity="few">%1$s · %2$d студенти</item><item quantity="many">%1$s · %2$d студентів</item><item quantity="other">%1$s · %2$d студента</item></plurals>
 </resources>

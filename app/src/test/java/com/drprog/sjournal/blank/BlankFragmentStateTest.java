@@ -87,7 +87,7 @@ public class BlankFragmentStateTest {
     public void exportPickedBeforeRotation_isSavedAfterIt() {
         File image = new File(context.getCacheDir(), "export.png");
         image.delete();
-        fragment().onActivityResult(BlankFragment.REQUEST_CODE_PICK_EXPORT_LOCATION,
+        fragment().onActivityResult(BlankExport.REQUEST_CODE_PICK_EXPORT_LOCATION,
                                     Activity.RESULT_OK, new Intent().setData(Uri.fromFile(image)));
         // The blank to export is still loading when the screen is rotated
         controller.recreate();

@@ -1,5 +1,7 @@
 package com.drprog.sjournal.db.entity;
 
+import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
+
 import com.drprog.sjournal.db.utils.BaseJournalEntity;
 
 /**
@@ -14,7 +16,6 @@ public class StudyClass extends BaseJournalEntity {
     private String date;
     private String theme;
     private String abbr;
-    private Integer rowWidth;
     private Integer rowColor;
     private Integer textColor;
     private String note;
@@ -24,7 +25,7 @@ public class StudyClass extends BaseJournalEntity {
     }
 
     public StudyClass(Long id, int semester, long groupId, long subjectId, long classTypeId,
-            String date, String theme, String abbr, Integer rowWidth,
+            String date, String theme, String abbr,
             Integer rowColor, Integer textColor, String note) {
         this.id = id;
         this.semester = semester;
@@ -34,7 +35,6 @@ public class StudyClass extends BaseJournalEntity {
         this.date = date;
         this.theme = theme;
         this.abbr = abbr;
-        this.rowWidth = rowWidth;
         this.rowColor = rowColor;
         this.textColor = textColor;
         this.note = note;
@@ -104,13 +104,6 @@ public class StudyClass extends BaseJournalEntity {
         this.abbr = abbr;
     }
 
-    public Integer getRowWidth() {
-        return rowWidth;
-    }
-
-    public void setRowWidth(Integer rowWidth) {
-        this.rowWidth = rowWidth;
-    }
 
     public Integer getRowColor() {
         return rowColor;
@@ -144,6 +137,7 @@ public class StudyClass extends BaseJournalEntity {
         return abbr;
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -162,6 +156,7 @@ public class StudyClass extends BaseJournalEntity {
 
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public int hashCode() {
         int result = id != null ? id.hashCode() : 0;

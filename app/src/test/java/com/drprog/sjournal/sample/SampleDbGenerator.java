@@ -279,7 +279,7 @@ public class SampleDbGenerator {
             }
             long classId = dbHelper.classes.insert(
                     new StudyClass(null, semester, groupId, subjectId, classTypeId,
-                                   formatDate(date), theme, abbr, null, rowColor, textColor,
+                                   formatDate(date), theme, abbr, rowColor, textColor,
                                    note));
             classIds.add(classId);
 

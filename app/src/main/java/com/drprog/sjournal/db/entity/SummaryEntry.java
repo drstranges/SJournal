@@ -1,5 +1,7 @@
 package com.drprog.sjournal.db.entity;
 
+import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
+
 import android.content.Context;
 
 import com.drprog.sjournal.db.utils.BaseJournalEntity;
@@ -19,7 +21,6 @@ public class SummaryEntry extends BaseJournalEntity {
     private long subjectId;
     private Long classTypeId;
     private Long classId;
-    private Integer rowWidth;
     private Integer rowColor;
     private Integer textColor;
     private boolean isCounted = true;
@@ -62,13 +63,6 @@ public class SummaryEntry extends BaseJournalEntity {
     }
 
 
-    public Integer getRowWidth() {
-        return rowWidth;
-    }
-
-    public void setRowWidth(Integer rowWidth) {
-        this.rowWidth = rowWidth;
-    }
 
     public Integer getRowColor() {
         return rowColor;
@@ -124,6 +118,7 @@ public class SummaryEntry extends BaseJournalEntity {
         return text;
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -139,6 +134,7 @@ public class SummaryEntry extends BaseJournalEntity {
 
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public int hashCode() {
         int result = semester;

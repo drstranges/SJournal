@@ -54,7 +54,11 @@ public enum CompareSign {
         return null;
     }
 
-    public int applyTo(String x, String y, int result) {
+    /**
+     * @return {@code result} if the texts compare so, else null: the next rule is tried. Only
+     * = and ≠ compare texts.
+     */
+    public Integer applyTo(String x, String y, int result) {
         switch (id) {
             case 4:
                 if (x != null ? x.equals(y) : y == null) return result;
@@ -63,7 +67,7 @@ public enum CompareSign {
                 if (x != null ? !x.equals(y) : y != null) return result;
                 break;
         }
-        return 0;
+        return null;
     }
 
     public int getId() {

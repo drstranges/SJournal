@@ -1,5 +1,7 @@
 package com.drprog.sjournal.db.entity;
 
+import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
+
 import com.drprog.sjournal.db.utils.BaseJournalEntity;
 
 /**
@@ -58,6 +60,7 @@ public class StudyClassType extends BaseJournalEntity {
         return abbr + " - " + title;
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -70,6 +73,7 @@ public class StudyClassType extends BaseJournalEntity {
 
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public int hashCode() {
         int result = title.hashCode();

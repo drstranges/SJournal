@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.utils.SQLBaseTable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -57,6 +58,32 @@ public class TableClassTypes extends SQLBaseTable<StudyClassType> {
         cv.put(KEY_ABBR, item.getAbbr());
         if (item.getIconIndex() != null) { cv.put(KEY_ICON_INDEX, item.getIconIndex()); }
         return cv;
+    }
+
+    /**
+     * Class types that have classes in the current semester of their group, with the given ones where
+     * not null.
+     */
+    public List<StudyClassType> getAllWithCurrentClasses(Long subjectId, Long groupId) {
+        StringBuilder where = new StringBuilder(" where 1 = 1");
+        List<String> args = new ArrayList<String>();
+        if (subjectId != null) {
+            where.append(" and table2.").append(TableClasses.KEY_SUBJECT_ID).append(" = ?");
+            args.add(String.valueOf(subjectId));
+        }
+        if (groupId != null) {
+            where.append(" and table2.").append(TableClasses.KEY_GROUP_ID).append(" = ?");
+            args.add(String.valueOf(groupId));
+        }
+        String sqlQ = "select distinct table1.*"
+                + " from " + TABLE_NAME + " as table1 inner join " + TableClasses.TABLE_NAME
+                + " as table2 on table1." + KEY_ID + " = table2." + TableClasses.KEY_CLASS_TYPE_ID
+                + " inner join " + TableGroups.TABLE_NAME + " as g on g." + TableGroups.KEY_ID
+                + " = table2." + TableClasses.KEY_GROUP_ID
+                + " and table2." + TableClasses.KEY_SEMESTER + " = g." + TableGroups.KEY_SEMESTER
+                + where + " order by table1." + KEY_ABBR;
+        Cursor cur = sqlDatabase.rawQuery(sqlQ, args.toArray(new String[args.size()]));
+        return super.getList(cur);
     }
 
     public List<StudyClassType> getAllByFilter(Long subjectId, Long groupId) {

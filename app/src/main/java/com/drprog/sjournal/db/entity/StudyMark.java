@@ -1,5 +1,7 @@
 package com.drprog.sjournal.db.entity;
 
+import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
+
 import com.drprog.sjournal.db.utils.BaseJournalEntity;
 
 /**
@@ -111,6 +113,7 @@ public class StudyMark extends BaseJournalEntity {
         return "";
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -123,6 +126,7 @@ public class StudyMark extends BaseJournalEntity {
 
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public int hashCode() {
         int result = (int) (studentId ^ (studentId >>> 32));

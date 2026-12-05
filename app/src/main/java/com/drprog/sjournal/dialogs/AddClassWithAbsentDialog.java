@@ -155,7 +155,7 @@ public class AddClassWithAbsentDialog extends BaseDialogFragment {
                 String date = TableClasses.dateFormat.format(Calendar.getInstance().getTime());
                 StudyClass studyClass =
                         new StudyClass(null, semester, argGroupId, argSubjectId, argClassTypeId,
-                                       date, null, abbr, null, null, null, null);
+                                       date, null, abbr, null, null, null);
                 dbHelper.getWritableDatabase().beginTransaction();
                 long classId = dbHelper.classes.insert(studyClass);
                 boolean res = classId >= 0;

@@ -2,15 +2,12 @@ package com.drprog.sjournal.db.prefs;
 
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteException;
 import android.database.sqlite.SQLiteOpenHelper;
 
 import com.drprog.sjournal.R;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Created by Romka on 02.02.14.
@@ -103,9 +100,6 @@ public class SQLiteProfileHelper extends SQLiteOpenHelper {
         db.setTransactionSuccessful();
         db.endTransaction();*/
 
-
-
-
         db.execSQL("INSERT INTO " + TableDimensions.TABLE_NAME + //" VALUES (\"Default\",11,0,NULL,-2,-2,NULL,NULL,NULL,17,NULL,0,0,0,0,0,0,0,0);"//KEY_BLANK
                            mainContext.getString(R.string.profile_default_blank));
 
@@ -190,16 +184,4 @@ public class SQLiteProfileHelper extends SQLiteOpenHelper {
     }
 
     //===========================
-    private boolean checkDatabaseFile(String dbName) {
-        File dbFile = mainContext.getDatabasePath(dbName);
-        try {
-            SQLiteDatabase db = SQLiteDatabase.openDatabase(dbFile.getPath(), null,
-                                             SQLiteDatabase.NO_LOCALIZED_COLLATORS);
-            db.setLocale(Locale.getDefault());
-            db.close();
-        } catch (SQLiteException e) {
-            return false;
-        }
-        return true;
-    }
 }

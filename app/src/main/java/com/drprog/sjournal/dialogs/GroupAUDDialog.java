@@ -20,6 +20,7 @@ import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.utils.Constants;
 import com.drprog.sjournal.utils.RunUtils;
 
 import java.util.List;
@@ -89,7 +90,9 @@ public class GroupAUDDialog extends BaseAUDDialog {
                     if (res == -1) {
                         showNotify(null, R.string.error);
                     } else {
-                        dismiss();
+                        Bundle result = new Bundle();
+                        result.putLong(Constants.KEY_GROUP_ID, res);
+                        sendCallbackOk(result);
                     }
                 }
             }

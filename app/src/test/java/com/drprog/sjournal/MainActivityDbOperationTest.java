@@ -118,6 +118,31 @@ public class MainActivityDbOperationTest {
     }
 
     @Test
+    public void failedBackup_showsError() throws Exception {
+        pickFile(MainActivity.REQUEST_CODE_PICK_DB_EXPORT_LOCATION,
+                 new File(workDir, "gone/backup.dbk"));
+        runAllTasks();
+
+        assertEquals(context.getString(R.string.error), ShadowToast.getTextOfLatestToast());
+        assertNull(progressDialog(controller.get()));
+        assertEquals(4, SQLiteJournalHelper.getInstance(context).groups.getAll(null).size());
+    }
+
+    @Test
+    public void cancelledFilePicker_doesNothing() {
+        controller.get().onActivityResult(MainActivity.REQUEST_CODE_PICK_DB_EXPORT_LOCATION,
+                                          Activity.RESULT_CANCELED, null);
+        controller.get().onActivityResult(
+                MainActivity.REQUEST_CODE_PICK_DB_SOURCE_TO_RESTORE_LOCATION,
+                Activity.RESULT_OK, new Intent());
+        shadowOf(Looper.getMainLooper()).idle();
+
+        assertTrue(tasks.isEmpty());
+        assertNull(progressDialog(controller.get()));
+        assertNull(ShadowToast.getTextOfLatestToast());
+    }
+
+    @Test
     public void backupFinishingAfterRotation_isShownInNewActivity() throws Exception {
         File backup = new File(workDir, "backup.dbk");
         pickFile(MainActivity.REQUEST_CODE_PICK_DB_EXPORT_LOCATION, backup);
