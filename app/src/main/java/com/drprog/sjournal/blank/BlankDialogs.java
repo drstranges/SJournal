@@ -185,13 +185,15 @@ class BlankDialogs {
 
     //============================= Cells ==========================================================
 
-    void showClassUpdateDialogIfPrefs(Long classId) {
+    /** @return true if the prefs say a click on a class opens it, and it was opened */
+    boolean showClassUpdateDialogIfPrefs(Long classId) {
         boolean iPref = PrefsManager.getInstance(activity()).getPrefs()
                 .getBoolean(PrefsManager.PREFS_BLANK_EDIT_CLASS_ON_CLICK,
                             false);
         if (iPref){
             showClassAUDDialog(BaseAUDDialog.DIALOG_UPDATE, classId, null,null,null);
         }
+        return iPref;
     }
 
     /** A class of the selected blank. */

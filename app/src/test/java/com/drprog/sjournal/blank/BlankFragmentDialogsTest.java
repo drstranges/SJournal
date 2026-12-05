@@ -88,14 +88,27 @@ public class BlankFragmentDialogsTest {
     }
 
     @Test
-    public void classCell_opensClassDialogOnlyIfSetInPrefs() {
+    public void classCell_opensMenu_orClassDialogIfSetInPrefs() {
         click(cell(BlankTagHandler.CeilType.CLASS));
         assertNull(fm().findFragmentByTag(BlankFragment.KEY_DIALOG_CLASS_AUD));
+        clickMenuItem(3, 1);
+        assertShown(ClassAUDDialog.class, BlankFragment.KEY_DIALOG_CLASS_AUD);
+        fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        ShadowAlertDialog.reset();
 
         PrefsManager.getInstance(context).getPrefs().edit()
                 .putBoolean(PrefsManager.PREFS_BLANK_EDIT_CLASS_ON_CLICK, true).commit();
         click(cell(BlankTagHandler.CeilType.CLASS));
         assertShown(ClassAUDDialog.class, BlankFragment.KEY_DIALOG_CLASS_AUD);
+        assertNull("no menu", ShadowAlertDialog.getLatestAlertDialog());
+    }
+
+    @Test
+    public void studentCell_opensMenuOnClick() {
+        click(cell(BlankTagHandler.CeilType.STUDENT));
+
+        clickMenuItem(4, 1);
+        assertShown(StudentAUDDialog.class, BlankFragment.KEY_DIALOG_AUD);
     }
 
     @Test
@@ -124,13 +137,19 @@ public class BlankFragmentDialogsTest {
     }
 
     @Test
-    public void markCells_openMarkDialogOnLongClick() {
+    public void markCells_openMarkDialogOnClick() {
         // The first blank is of lectures: absences, no marks
         click(cell(BlankTagHandler.CeilType.ABSENT));
-        assertEquals(context.getString(R.string.toast_use_long_click_to_edit),
-                     ShadowToast.getTextOfLatestToast());
-        assertNull(fm().findFragmentByTag(BlankFragment.KEY_DIALOG_MARK_AUD));
+        assertShown(MarkAUDDialog.class, BlankFragment.KEY_DIALOG_MARK_AUD);
+        ((MarkAUDDialog) fm().findFragmentByTag(BlankFragment.KEY_DIALOG_MARK_AUD)).dismiss();
+        idle();
 
+        click(cell(BlankTagHandler.CeilType.NO_MARK));
+        assertShown(MarkAUDDialog.class, BlankFragment.KEY_DIALOG_MARK_AUD);
+    }
+
+    @Test
+    public void markCells_openMarkDialogOnLongClick() {
         longClick(cell(BlankTagHandler.CeilType.ABSENT));
         assertShown(MarkAUDDialog.class, BlankFragment.KEY_DIALOG_MARK_AUD);
         ((MarkAUDDialog) fm().findFragmentByTag(BlankFragment.KEY_DIALOG_MARK_AUD)).dismiss();
@@ -158,11 +177,11 @@ public class BlankFragmentDialogsTest {
     }
 
     @Test
-    public void markSavedAfterOpeningItsCell_updatesCell() {
+    public void markSavedAfterTappingItsCell_updatesCell() {
         View cell = cell(BlankTagHandler.CeilType.NO_MARK);
         BlankTagHandler handler = (BlankTagHandler) cell.getTag();
-        // Opening the cell leaves its tag on the blank layout too
-        longClick(cell);
+        // The tap leaves the cell's tag on the blank layout too
+        click(cell);
         assertShown(MarkAUDDialog.class, BlankFragment.KEY_DIALOG_MARK_AUD);
         BlankTagHandler result = new BlankTagHandler(BlankTagHandler.CeilType.MARK,
                                                      handler.getClassId(),
@@ -182,7 +201,9 @@ public class BlankFragmentDialogsTest {
         runAllTasks();
 
         click(cell(BlankTagHandler.CeilType.MARK));
-        assertNull("no hint in the summary", ShadowToast.getTextOfLatestToast());
+        idle();
+        assertNull("a result is not edited", fm().findFragmentByTag(BlankFragment.KEY_DIALOG_MARK_AUD));
+        assertNull("no menu either", ShadowAlertDialog.getLatestAlertDialog());
 
         click(cell(BlankTagHandler.CeilType.ADD_COL_CEIL_SUM));
         assertShown(SumEntryAUDDialog.class, SumEntryAUDDialog.TAG);
