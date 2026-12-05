@@ -222,6 +222,46 @@ public class StudentsUseCaseTest {
         assertTrue(names.toString(), names.get(2).startsWith("Clark"));
     }
 
+    @Test
+    public void contactDetails_copiedToTheClipboard() {
+        long brown = journal.student(0);
+        Student student = app.db().students.get(brown);
+        student.setEmail("brown@example.com");
+        student.setMobilePhone("+380501112233");
+        student.setPhone("0441234567");
+        app.db().students.update(brown, student);
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                app.context.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+
+        app.tap(form.view(R.id.button_email));
+        assertEquals("brown@example.com", clip(clipboard));
+        app.tap(form.view(R.id.button_phone1));
+        assertEquals("+380501112233", clip(clipboard));
+        app.tap(form.view(R.id.button_phone2));
+        assertEquals("0441234567", clip(clipboard));
+    }
+
+    @Test
+    public void importOfAList_startsWithPickingTheFile() {
+        app.launch();
+        app.menu(R.id.menu_student_import);
+
+        app.tap(app.form(BlankFragment.KEY_DIALOG_IMPORT).view(R.id.openFileButton));
+
+        android.content.Intent intent = app.startedActivity();
+        assertEquals(android.content.Intent.ACTION_OPEN_DOCUMENT, intent.getAction());
+        assertEquals("text/*", intent.getType());
+    }
+
+    private static String clip(android.content.ClipboardManager clipboard) {
+        return clipboard.getPrimaryClip().getItemAt(0).getText().toString();
+    }
+
     private Student student(String lastName) {
         for (Student student : app.db().students.getAll(null)) {
             if (lastName.equals(student.getLastName())) return student;

@@ -1,5 +1,7 @@
 package com.drprog.sjournal.db.entity;
 
+import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
+
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -104,6 +106,7 @@ public class Rule extends BaseJournalEntity implements Parcelable {
         this.result = result;
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -119,6 +122,7 @@ public class Rule extends BaseJournalEntity implements Parcelable {
 
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public int hashCode() {
         int result1 = operator.hashCode();

@@ -389,6 +389,84 @@ public class BlankStyleUseCaseTest {
         assertEquals(red, ((ColorDrawable) blank.getBackground()).getColor());
     }
 
+    //============================= What goes with what ===========================================
+
+    @Test
+    public void columnWidths_keepHeadersAndCellsInLine() {
+        long lab = app.db().classes.getAll(null).get(0).getId();
+        TextView mark = app.markCell(journal.student(0), lab);
+
+        setStyleOf(R.id.blank_num_top, null, 60);
+        assertEquals(60, findByViewId(app.blankLayout(), R.id.blank_num_body).getMinWidth());
+
+        setStyleOf(R.id.blank_name_top, null, 250);
+        assertEquals(250, nameCell().getMinWidth());
+
+        setStyleOf(R.id.blank_class_top, null, 120);
+        mark = app.markCell(journal.student(0), lab);
+        assertEquals(120, mark.getMinWidth());
+        assertEquals(120, app.cell(CeilType.ABSENT_ROW_CEIL).getMinWidth());
+
+        setStyleOf(R.id.blank_absent_row, null, 130);
+        assertEquals(130, app.classCell(lab).getMinWidth());
+        assertEquals(130, app.markCell(journal.student(0), lab).getMinWidth());
+
+        setStyleOf(R.id.blank_class_body, null, 140);
+        assertEquals(140, app.classCell(lab).getMinWidth());
+        assertEquals(140, app.cell(CeilType.ABSENT_ROW_CEIL).getMinWidth());
+
+        setStyleOf(R.id.blank_num_body, null, 70);
+        assertEquals(70, findByViewId(app.blankLayout(), R.id.blank_num_top).getMinWidth());
+    }
+
+    @Test
+    public void textSizes_ofTheRowsGoTogether() {
+        long lab = app.db().classes.getAll(null).get(0).getId();
+
+        // Bigger marks: numbers and names grow to them
+        setStyleOf(R.id.blank_class_body, 30, null);
+        assertEquals(30f, numCell().getTextSize(), 0.01);
+        assertEquals(30f, nameCell().getTextSize(), 0.01);
+
+        // Smaller names: numbers and marks bigger than them shrink to them
+        setStyleOf(R.id.blank_name_body, 10, null);
+        assertEquals(10f, numCell().getTextSize(), 0.01);
+        assertEquals(10f, app.markCell(journal.student(0), lab).getTextSize(), 0.01);
+
+        // Bigger numbers: names and marks grow to them
+        setStyleOf(R.id.blank_num_body, 16, null);
+        assertEquals(16f, nameCell().getTextSize(), 0.01);
+        assertEquals(16f, app.markCell(journal.student(0), lab).getTextSize(), 0.01);
+
+        // The + column: every row cell takes its size
+        setStyleOf(R.id.blank_add_column, 26, null);
+        assertEquals(26f, numCell().getTextSize(), 0.01);
+        assertEquals(26f, nameCell().getTextSize(), 0.01);
+        assertEquals(26f, app.markCell(journal.student(0), lab).getTextSize(), 0.01);
+        assertEquals(26f, app.cell(CeilType.ABSENT_ROW_CEIL).getTextSize(), 0.01);
+
+        // The title and the headers go alone
+        float headerSize = nameHeader().getTextSize();
+        setStyleOf(R.id.blank_topic, 40, null);
+        assertEquals(40f, topicView().getTextSize(), 0.01);
+        assertEquals(headerSize, nameHeader().getTextSize(), 0.01);
+        setStyleOf(R.id.blank_name_top, 34, null);
+        assertEquals(34f, nameHeader().getTextSize(), 0.01);
+        assertEquals(26f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void tableColour_andColourNames() {
+        Spinner table = (Spinner) styleView(R.id.spinner2);
+        View item = table.getAdapter().getDropDownView(3, null, table);
+        String red = app.context.getResources().getStringArray(R.array.colors_name)[3];
+        assertEquals(red, ((TextView) item.findViewById(android.R.id.text1)).getText().toString());
+
+        app.new Form(styleRoot()).select(R.id.spinner2, table.getItemAtPosition(3));
+
+        assertTrue("a change", isEditedPrompted());
+    }
+
     //============================= Helpers ========================================================
 
     /** Answers "Save the style changes?". */
@@ -398,6 +476,28 @@ public class BlankStyleUseCaseTest {
         ShadowAlertDialog.reset();
         dialog.getButton(button).performClick();
         app.settle();
+    }
+
+    /** Sets the text size and / or width of an element from its editor button. */
+    private void setStyleOf(int buttonId, Integer textSize, Integer width) {
+        app.tap(styleView(buttonId));
+        JournalApp.Form form = app.form("dialog");
+        if (textSize != null) form.select(R.id.spinner4, textSize);
+        if (width != null) form.select(R.id.spinner5, width);
+        form.ok();
+    }
+
+    private TextView numCell() {
+        return findByViewId(app.blankLayout(), R.id.blank_num_body);
+    }
+
+    /** Closing asks to save: there is a change. Answers Cancel. */
+    private boolean isEditedPrompted() {
+        app.tap(styleView(R.id.button_close));
+        boolean asked = ShadowAlertDialog.getLatestAlertDialog() != null
+                && app.string(R.string.style_unsaved_title).equals(app.alertTitle());
+        if (asked) answer(CANCEL);
+        return asked;
     }
 
     /** Styles the students' names from the editor's Name button. */

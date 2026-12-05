@@ -1,5 +1,7 @@
 package com.drprog.sjournal.db.entity;
 
+import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
+
 import android.content.Context;
 
 import com.drprog.sjournal.db.utils.BaseJournalEntity;
@@ -124,6 +126,7 @@ public class SummaryEntry extends BaseJournalEntity {
         return text;
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -139,6 +142,7 @@ public class SummaryEntry extends BaseJournalEntity {
 
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public int hashCode() {
         int result = semester;

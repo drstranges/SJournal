@@ -222,6 +222,52 @@ public class ClassesUseCaseTest {
         assertTrue(app.cells(CeilType.ABSENT).isEmpty());
     }
 
+    @Test
+    public void classColoured_itsCellsShowIt() {
+        long lab = journal.addClass("L1", "2026-09-01");
+        app.launch();
+
+        app.tap(app.classCell(lab));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_CLASS_AUD);
+        app.tap(form.view(R.id.button_color));
+        assertEquals(app.string(R.string.dialog_color_choice), app.alertTitle());
+        app.menuItem(3); // red
+        form.ok();
+
+        int red = app.context.getResources().getIntArray(R.array.colors_value)[3];
+        assertEquals(Integer.valueOf(red), app.db().classes.get(lab).getRowColor());
+        // A pressed / normal state list: the normal state is the class's colour
+        assertEquals(red, ((android.graphics.drawable.GradientDrawable)
+                app.markCell(journal.student(0), lab).getBackground().getCurrent()).getColor()
+                .getDefaultColor());
+    }
+
+    @Test
+    public void classBeingAdded_keepsItsDateAndColourOnRotation() {
+        app.launch();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL));
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_CLASS_AUD);
+        app.tap(form.view(R.id.layoutDate));
+        DatePickerDialog picker = (DatePickerDialog) app.latestDialog();
+        picker.updateDate(2026, 8, 15);
+        picker.getButton(DatePickerDialog.BUTTON_POSITIVE).performClick();
+        app.settle();
+        app.tap(form.view(R.id.button_color));
+        app.menuItem(3);
+
+        app.rotate();
+        form = app.form(BlankFragment.KEY_DIALOG_CLASS_AUD);
+        assertEquals("15", form.text(R.id.textViewDay));
+        form.type(R.id.editAbbr, "L1").ok();
+
+        StudyClass added = onlyClass();
+        assertEquals("2026-09-15", added.getDate());
+        assertEquals(Integer.valueOf(app.context.getResources()
+                                             .getIntArray(R.array.colors_value)[3]),
+                     added.getRowColor());
+    }
+
     private StudyClass onlyClass() {
         List<StudyClass> classes = app.db().classes.getAll(null);
         assertEquals(1, classes.size());

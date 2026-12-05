@@ -258,6 +258,31 @@ final class JournalApp {
         return ((TextView) view(viewId)).getText().toString();
     }
 
+    /** The next screen or app the app asked Android to open, or null. */
+    android.content.Intent startedActivity() {
+        return shadowOf(activity).getNextStartedActivity();
+    }
+
+    /**
+     * Long-presses a tile of the open choice panel: Android shows the tile's menu, as a list
+     * dialog; then picks the item at {@code position} (edit, delete).
+     */
+    void tileMenuItem(String panelTag, long itemId, int position) {
+        AdapterView<?> grid = (AdapterView<?>) fragment(panelTag).getView()
+                .findViewById(R.id.grid1);
+        View tile = null;
+        for (int i = 0; i < grid.getChildCount(); i++) {
+            if (grid.getAdapter().getItemId(grid.getFirstVisiblePosition() + i) == itemId) {
+                tile = grid.getChildAt(i);
+            }
+        }
+        assertNotNull("tile " + itemId + " on the screen", tile);
+        ShadowAlertDialog.reset();
+        assertTrue("the tile has a menu", tile.performLongClick());
+        settle();
+        menuItem(position);
+    }
+
     String toast() {
         return ShadowToast.getTextOfLatestToast();
     }

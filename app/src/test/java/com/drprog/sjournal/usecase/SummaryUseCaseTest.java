@@ -204,6 +204,77 @@ public class SummaryUseCaseTest {
         assertFalse(app.isShown(com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_MARK_AUD));
     }
 
+    @Test
+    public void ruleMadeBefore_isOffered_andNotTwice() {
+        long quiz = journal.addClass("Q1", "2026-09-15");
+        journal.symbol(ann, quiz, "+");
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
+        addRule(form, "+", 2);
+        form.ok();
+
+        // The next column: the rule is in the list, then not offered again
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
+        form.tapItem(R.id.listView, 0);
+        android.widget.ListAdapter offered = app.alert().getListView().getAdapter();
+        assertEquals("the rule and a new one", 2, offered.getCount());
+        app.menuItem(0);
+        form.tapItem(R.id.listView, 1);
+        assertEquals("only a new one", 1, app.alert().getListView().getAdapter().getCount());
+        app.alert().dismiss();
+        form.ok();
+
+        assertEquals("2", app.mark(ann, entries().get(1).getId()));
+    }
+
+    @Test
+    public void ruleTakenOff_withItsMinus() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1"));
+        addRule(form, "5", 10);
+        android.widget.ListView rules = (android.widget.ListView) form.view(R.id.listView);
+        assertEquals("the rule and the +", 2, rules.getAdapter().getCount());
+
+        View rule = rules.getAdapter().getView(0, null, rules);
+        rule.findViewById(android.R.id.button1).performClick();
+        app.settle();
+        assertEquals(1, rules.getAdapter().getCount());
+        form.ok();
+
+        assertTrue(app.db().rules.getRules(entries().get(0).getId()).isEmpty());
+        assertEquals("the mark as it is", "5", app.mark(ann, entries().get(0).getId()));
+    }
+
+    @Test
+    public void columnBeingMade_keepsItsRulesAndColourOnRotation() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1"));
+        addRule(form, "5", 10);
+        app.tap(form.view(R.id.button_color));
+        app.menuItem(4); // green
+
+        app.rotate();
+        form = app.form(SumEntryAUDDialog.TAG);
+        assertEquals("the rule and the +", 2,
+                     ((android.widget.ListView) form.view(R.id.listView)).getAdapter().getCount());
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1")).ok();
+
+        SummaryEntry entry = entries().get(0);
+        assertEquals(1, app.db().rules.getRules(entry.getId()).size());
+        assertEquals(Integer.valueOf(app.context.getResources()
+                                             .getIntArray(R.array.colors_value)[4]),
+                     entry.getRowColor());
+        assertEquals("10", app.mark(ann, entry.getId()));
+    }
+
     //============================= Helpers ========================================================
 
     private void openSummary() {

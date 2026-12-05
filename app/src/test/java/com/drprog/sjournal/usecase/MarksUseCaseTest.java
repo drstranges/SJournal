@@ -1,5 +1,6 @@
 package com.drprog.sjournal.usecase;
 
+import static org.junit.Assert.assertTrue;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.blank.BlankTagHandler.CeilType;
@@ -145,6 +146,23 @@ public class MarksUseCaseTest {
         app.form(BlankFragment.KEY_DIALOG_MARK_AUD).tapItem(R.id.gridViewMarks, 3);
         assertEquals("n/a", app.mark(ann, lab1));
         assertEquals("1", app.absentCount(lab1));
+    }
+
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void longNote_fittedIntoTheCell_ifSetInSettings() {
+        journal.symbol(ann, lab1, "excellent work");
+        app.relaunch();
+        android.widget.TextView cut = app.markCell(ann, lab1);
+        float normalSize = cut.getTextSize();
+        assertEquals("cut at the end", android.text.TextUtils.TruncateAt.END, cut.getEllipsize());
+
+        app.givenPref(PrefsManager.PREFS_BLANK_SYMBOL_FORMAT, "1");
+        app.relaunch();
+
+        android.widget.TextView fitted = app.markCell(ann, lab1);
+        assertEquals("excellent work", fitted.getText().toString());
+        assertTrue("smaller to fit", fitted.getTextSize() < normalSize);
     }
 
     private JournalApp.Form tapCell(long studentId) {
