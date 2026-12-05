@@ -141,6 +141,72 @@ public class JournalImporterTest {
     }
 
     @Test
+    public void quotedFields() {
+        // As saved by Excel or LibreOffice when a field has the separator or a quote in it
+        Student student = parseOne("\"12\";\"Шевченко\";\"Тарас\";;;;;"
+                                           + "\"Поет; художник, \"\"Кобзар\"\"\"");
+
+        assertEquals(Long.valueOf(12), student.getId());
+        assertEquals("Шевченко", student.getLastName());
+        assertEquals("Тарас", student.getFirstName());
+        assertEquals("Поет; художник, \"Кобзар\"", student.getNote());
+    }
+
+    @Test
+    public void quotedFields_commaSeparated() {
+        Student student = parseOne("7,\"Шевченко\",Тарас,,,,,\"Поет; художник, маляр\"");
+
+        assertEquals(Long.valueOf(7), student.getId());
+        assertEquals("Шевченко", student.getLastName());
+        assertEquals("Тарас", student.getFirstName());
+        assertEquals("Поет; художник, маляр", student.getNote());
+    }
+
+    @Test
+    public void semicolonWinsOverManyCommasInText() {
+        Student student = parseOne("Шевченко;Тарас;;;;;Поет, художник, маляр, гравер, етнограф, "
+                                           + "фольклорист, мислитель, громадський діяч");
+
+        assertEquals("Тарас", student.getFirstName());
+        assertTrue(student.getNote().startsWith("Поет, художник"));
+    }
+
+    @Test
+    public void quotedFieldOverSeveralLines() {
+        List<Student> students = JournalImporter.parseStudents(Arrays.asList(
+                "1;Шевченко;Тарас;;;;;\"Поет,", "художник\"", "2;Українка;Леся"));
+
+        assertEquals(2, students.size());
+        assertEquals("Поет, художник", students.get(0).getNote());
+        assertEquals("Українка", students.get(1).getLastName());
+    }
+
+    @Test
+    public void quoteInsideUnquotedField_isKept() {
+        Student student = parseOne("Шевченко;Тарас \"Кобзар\";Григорович");
+
+        assertEquals("Тарас \"Кобзар\"", student.getFirstName());
+        assertEquals("Григорович", student.getMiddleName());
+    }
+
+    @Test
+    public void unclosedQuote_takesRestOfFile() {
+        List<Student> students = JournalImporter.parseStudents(Arrays.asList(
+                "1;Шевченко;\"Тарас", "2;Українка;Леся"));
+
+        assertEquals("shown in the preview, nothing is lost silently", 1, students.size());
+        assertEquals("Тарас 2;Українка;Леся", students.get(0).getFirstName());
+    }
+
+    @Test
+    public void emptyQuotedFieldsOnly_isSkipped() {
+        List<Student> students = JournalImporter.parseStudents(Arrays.asList(
+                "\"\";\"\";\"\"", "1;Шевченко;Тарас"));
+
+        assertEquals(1, students.size());
+    }
+
+    @Test
     public void importStudentsFromFile_readsCharset() throws Exception {
         Context context = RuntimeEnvironment.getApplication();
         File file = new File(context.getCacheDir(), "students-1251.csv");
