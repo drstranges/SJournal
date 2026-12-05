@@ -1,0 +1,256 @@
+package com.drprog.sjournal.usecase;
+
+import android.view.View;
+import android.widget.Button;
+
+import com.drprog.sjournal.R;
+import com.drprog.sjournal.blank.BlankTagHandler.CeilType;
+import com.drprog.sjournal.db.entity.StudyClass;
+import com.drprog.sjournal.db.entity.StudyClassType;
+import com.drprog.sjournal.db.entity.SummaryEntry;
+import com.drprog.sjournal.dialogs.SumEntryAUDDialog;
+import com.drprog.sjournal.preferences.PrefsManager;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * At the end of the semester a teacher sums up the journal of a group and subject: a column for
+ * the marks of a class, or for the absences, each turned into points by rules; then each
+ * student's total and average.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 36)
+public class SummaryUseCaseTest {
+
+    /** The summary column menu: add, update, delete. */
+    private static final int UPDATE = 1;
+    private static final int DELETE = 2;
+
+    private JournalApp app;
+    private JournalApp.Journal journal;
+    private long ann;
+    private long bob;
+    private long lab1;
+    private long lab2;
+
+    @Before
+    public void setUp() {
+        app = new JournalApp();
+        journal = app.givenJournal("Adams", "Brown");
+        ann = journal.student(0);
+        bob = journal.student(1);
+        lab1 = journal.addClass("L1", "2026-09-01");
+        lab2 = journal.addClass("L2", "2026-09-08");
+        journal.mark(ann, lab1, 5);
+        journal.mark(bob, lab1, 4);
+        journal.mark(ann, lab2, 3);
+        journal.absent(bob, lab2);
+    }
+
+    @After
+    public void tearDown() {
+        app.close();
+    }
+
+    @Test
+    public void marksOfClasses_addUpToTheResult() {
+        openSummary();
+        assertTrue("no columns yet", app.cells(CeilType.SUM_ENTRY).isEmpty());
+
+        addEntry(labType(), classNamed("L1"));
+        addEntry(labType(), classNamed("L2"));
+
+        List<SummaryEntry> entries = entries();
+        assertEquals(2, entries.size());
+        long l1 = entries.get(0).getId();
+        long l2 = entries.get(1).getId();
+        assertEquals("5", app.mark(ann, l1));
+        assertEquals("3", app.mark(ann, l2));
+        assertEquals("4", app.mark(bob, l1));
+        assertEquals("an absence is no mark", "", app.mark(bob, l2));
+        assertEquals(List.of("8", "4.0"), app.summaryResults(ann));
+        assertEquals(List.of("4", "2.0"), app.summaryResults(bob));
+    }
+
+    @Test
+    public void absences_turnedIntoPointsByARule() {
+        journal.absent(bob, lab1);
+        app.db().marks.delete(app.db().marks.get(bob, lab1).getId());
+        journal.absent(bob, lab1);
+        openSummary();
+
+        // All class types, absences; a rule: 2 or more absences cost 5 points
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.tapItem(R.id.listView, 0); // the + of the rules
+        app.menuItem(0); // a new rule: there are none yet
+        Button sign = (Button) app.alert().findViewById(R.id.buttonRuleOp1);
+        assertEquals(">", sign.getText().toString());
+        sign.performClick();
+        assertEquals("≥", sign.getText().toString());
+        ((android.widget.EditText) app.alert().findViewById(R.id.edit1)).setText("2");
+        ((android.widget.EditText) app.alert().findViewById(R.id.edit2)).setText("-5");
+        app.confirm();
+        form.ok();
+
+        long entry = entries().get(0).getId();
+        String header = app.classCell(entry).getText().toString();
+        assertTrue(header, header.contains(app.string(R.string.absent_num)));
+        assertEquals("-5", app.mark(bob, entry));
+        assertEquals("no rule matched", "", app.mark(ann, entry));
+        assertEquals(List.of("-5", "-5.0"), app.summaryResults(bob));
+        assertEquals("the rule is kept for the next entries", 1,
+                     app.db().rules.getAll(null).size());
+    }
+
+    @Test
+    public void absencesOfOneClassType_withoutRules_areCounted() {
+        long lectureType = app.db().classTypes.insert(new StudyClassType(null, "Lecture", "Lec", -1));
+        long lecture = journal.addClass("Lec1", "2026-09-02", lectureType);
+        journal.absent(ann, lecture);
+        openSummary();
+
+        addEntry(labType(), null);
+
+        long entry = entries().get(0).getId();
+        assertEquals("the lecture absence is not counted", "", app.mark(ann, entry));
+        assertEquals("1", app.mark(bob, entry));
+        String header = app.classCell(entry).getText().toString();
+        assertTrue(header, header.startsWith("Lab\n"));
+    }
+
+    @Test
+    public void notesTurnedIntoPoints_byTheFirstRuleThatMatches() {
+        long quiz = journal.addClass("Q1", "2026-09-15");
+        journal.symbol(ann, quiz, "+");
+        journal.symbol(bob, quiz, "-");
+        openSummary();
+
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
+        addRule(form, "+", 2);
+        addRule(form, "-", 1);
+        form.ok();
+
+        long entry = entries().get(0).getId();
+        assertEquals(2, app.db().rules.getRules(entry).size());
+        assertEquals("2", app.mark(ann, entry));
+        assertEquals("1", app.mark(bob, entry));
+    }
+
+    @Test
+    public void columnLeftOutOfTheResult() {
+        openSummary();
+        addEntry(labType(), classNamed("L1"));
+
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L2"))
+                .check(R.id.checkBox).ok();
+
+        assertFalse(entries().get(1).isCounted());
+        assertEquals("3", app.mark(ann, entries().get(1).getId()));
+        assertEquals("only L1", List.of("5", "5.0"), app.summaryResults(ann));
+    }
+
+    @Test
+    public void column_changedThenDeleted() {
+        openSummary();
+        addEntry(labType(), classNamed("L1"));
+        long entry = entries().get(0).getId();
+
+        app.tap(app.classCell(entry));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner3, classNamed("L2")).ok();
+        assertEquals("3", app.mark(ann, entry));
+        assertEquals(lab2, (long) app.db().summaryEntries.get(entry).getClassId());
+
+        app.longTap(app.classCell(entry));
+        app.menuItem(DELETE);
+        app.form(SumEntryAUDDialog.TAG).ok();
+        assertTrue(entries().isEmpty());
+        assertTrue(app.cells(CeilType.SUM_ENTRY).isEmpty());
+    }
+
+    @Test
+    public void averageColumn_canBeHidden() {
+        app.givenPref(PrefsManager.PREFS_BLANK_SUMMARY_SHOW_COLS_AVG, false);
+        openSummary();
+        addEntry(labType(), classNamed("L1"));
+
+        assertEquals(List.of("5"), app.summaryResults(ann));
+    }
+
+    @Test
+    public void summaryCells_areWorkedOut_notEdited() {
+        openSummary();
+        addEntry(labType(), classNamed("L1"));
+
+        app.tap(app.markCell(ann, entries().get(0).getId()));
+
+        assertFalse(app.isShown(com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_MARK_AUD));
+    }
+
+    //============================= Helpers ========================================================
+
+    private void openSummary() {
+        app.launch();
+        app.menu(R.id.menu_blank_type_select);
+        assertEquals("Math", app.topic().substring("IT-11  |  ".length(), "IT-11  |  ".length() + 4));
+        assertEquals(View.GONE, app.view(R.id.blankPlaceholder).getVisibility());
+    }
+
+    /** A column for the class's marks, or for the absences in the class type if no class. */
+    private void addEntry(StudyClassType classType, StudyClass studyClass) {
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, classType);
+        if (studyClass != null) form.select(R.id.spinner3, studyClass);
+        form.ok();
+        assertEquals(app.string(R.string.sum_entry_created), app.toast());
+    }
+
+    /** "= symbol ⇒ points", made in the rule dialog. */
+    private void addRule(JournalApp.Form form, String symbol, int points) {
+        android.widget.ListView rules = (android.widget.ListView) form.view(R.id.listView);
+        form.tapItem(R.id.listView, rules.getAdapter().getCount() - 1);
+        android.widget.ListView choice = app.alert().getListView();
+        app.menuItem(choice.getAdapter().getCount() - 1);
+        Button sign = (Button) app.alert().findViewById(R.id.buttonRuleOp1);
+        while (!"=".equals(sign.getText().toString())) sign.performClick();
+        ((android.widget.EditText) app.alert().findViewById(R.id.edit1)).setText(symbol);
+        ((android.widget.EditText) app.alert().findViewById(R.id.edit2))
+                .setText(String.valueOf(points));
+        app.confirm();
+    }
+
+    private List<SummaryEntry> entries() {
+        return app.db().summaryEntries.getEntries(journal.groupId, journal.subjectId,
+                                                  app.db().groups.get(journal.groupId)
+                                                          .getSemester());
+    }
+
+    private StudyClassType labType() {
+        return app.db().classTypes.get(journal.classTypeId);
+    }
+
+    private StudyClass classNamed(String abbr) {
+        for (StudyClass studyClass : app.db().classes.getAll(null)) {
+            if (abbr.equals(studyClass.getAbbr())) return studyClass;
+        }
+        throw new AssertionError("no class " + abbr);
+    }
+}
