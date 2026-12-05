@@ -17,7 +17,7 @@ android {
         applicationId = "com.drprog.sjournal"
         minSdk = 21
         targetSdk = 37
-        versionCode = 34
+        versionCode = 35
         versionName = "0.11.0"
     }
 

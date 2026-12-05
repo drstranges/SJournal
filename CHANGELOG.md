@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.11.0] - 2026-12-06
 
-Version code 34. Easier setup for new users, safer backups, and many fixes found in a code
+Version code 35. Easier setup for new users, safer backups, and many fixes found in a code
 review and on a phone.
 
 ### Added
@@ -14,6 +14,8 @@ review and on a phone.
   students, or to add the first class.
 - A "+" row under the students to add one, until the first class is added.
 - Tap a cell to open what a long press opens: the mark dialog, or the student or class menu.
+- A setting to open cells with a long press only (Settings → Blank): a tap then only shows a
+  hint, so nothing is opened by accident.
 - Calendar sync explains in Settings how event titles are matched, with an example. If access to
   the calendar is denied, a message says sync is off; if Android won't ask again, the app offers to
   open its system settings, and sync comes back on once the calendar is allowed there.
