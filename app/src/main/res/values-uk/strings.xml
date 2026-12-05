@@ -284,6 +284,9 @@
     <string name="result_avg">Середнє</string>
     <string name="preference_edit_class_on_click_title">Редагування занять по короткому натисканні</string>
     <string name="preference_edit_class_on_click_summary">Редагувати заняття по короткому чи довгому натисканні</string>
+    <string name="preference_open_on_long_press_title">Відкривати клітинки лише довгим натисканням</string>
+    <string name="preference_open_on_long_press_summary">Дотик не відкриває оцінки, студентів і заняття, тож нічого не зміниться випадково</string>
+    <string name="toast_long_press_to_open">Натисніть і утримуйте, щоб відкрити</string>
 
     <string name="toast_blank_not_selected">Спочатку виберіть журнал.</string>
     <string name="toast_blank_export_success">Збережено!</string>

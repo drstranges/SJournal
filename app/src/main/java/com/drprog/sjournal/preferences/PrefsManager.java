@@ -68,6 +68,8 @@ public class PrefsManager {
 
     //Edit Class by Click
     public static final String PREFS_BLANK_EDIT_CLASS_ON_CLICK = "PREFS_BLANK_EDIT_CLASS_ON_CLICK";
+    // Cells open with a long press only: a tap only shows how (as before 0.11.0)
+    public static final String PREFS_BLANK_OPEN_ON_LONG_PRESS = "PREFS_BLANK_OPEN_ON_LONG_PRESS";
     //true/false
 
     //==============================================================================================

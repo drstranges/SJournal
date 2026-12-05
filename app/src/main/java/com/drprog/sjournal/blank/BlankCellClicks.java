@@ -1,14 +1,25 @@
 package com.drprog.sjournal.blank;
 
+import android.os.SystemClock;
 import android.view.View;
+import android.widget.Toast;
 
+import com.drprog.sjournal.R;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
+import com.drprog.sjournal.preferences.PrefsManager;
+import com.drprog.sjournal.utils.RunUtils;
 
 /**
  * What a click or a long click on a cell of the blank opens. A click opens the same as a long
- * click, except on a class header, where the prefs can make it open the class at once.
+ * click, except on a class header, where the prefs can make it open the class at once. With
+ * "long press only" in the prefs, a click on a cell only says to long-press it, so a mark isn't
+ * opened by accident; the "+" cells still open with a click.
  */
 class BlankCellClicks implements Blank.OnBlankClickListener {
+    /** The hint is not shown again on taps within this time. */
+    private static final long HINT_PAUSE_MS = 10_000;
+    private long lastHintAt = -HINT_PAUSE_MS;
+
     private final BlankFragment fragment;
     private final BlankDialogs dialogs;
 
@@ -27,21 +38,21 @@ class BlankCellClicks implements Blank.OnBlankClickListener {
                 break;
             case CLASS:
                 if (!dialogs.showClassUpdateDialogIfPrefs(tagHandler.getClassId())) {
-                    dialogs.showClassContextMenu(tagHandler.getClassId());
+                    openOrHint(v);
                 }
                 break;
             case SUM_ENTRY:
             case STUDENT:
                 // A tap opens what a long click opens: long clicks are hard to find, more so
                 // on a phone
-                onBlankLongClick(v);
+                openOrHint(v);
                 break;
             case NO_MARK:
             case MARK:
             case SYMBOL:
             case ABSENT:
                 // The cells of the summary blank are worked out from the marks
-                if (!fragment.isBlankSummary) onBlankLongClick(v);
+                if (!fragment.isBlankSummary) openOrHint(v);
                 break;
             case ADD_COL_CEIL:
                 dialogs.showClassAUDDialog(BaseAUDDialog.DIALOG_ADD, null);
@@ -53,6 +64,21 @@ class BlankCellClicks implements Blank.OnBlankClickListener {
             case ADD_COL_CEIL_SUM:
                 dialogs.showSumEntryAUDDialog(BaseAUDDialog.DIALOG_ADD, null);
                 break;
+        }
+    }
+
+    /** On a tap: opens what a long press opens, unless the prefs say long press only. */
+    private void openOrHint(View v) {
+        if (!PrefsManager.getInstance(fragment.getActivity()).getPrefs()
+                .getBoolean(PrefsManager.PREFS_BLANK_OPEN_ON_LONG_PRESS, false)) {
+            onBlankLongClick(v);
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastHintAt >= HINT_PAUSE_MS) {
+            lastHintAt = now;
+            RunUtils.showToast(fragment.getActivity(), R.string.toast_long_press_to_open,
+                               Toast.LENGTH_SHORT);
         }
     }
 

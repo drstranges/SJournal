@@ -279,6 +279,9 @@
     <string name="result_avg">Avg</string>
     <string name="preference_edit_class_on_click_title">Edit Class by short click</string>
     <string name="preference_edit_class_on_click_summary">If set allow editing on Click, else - on Long Click</string>
+    <string name="preference_open_on_long_press_title">Open cells with a long press only</string>
+    <string name="preference_open_on_long_press_summary">A tap doesn\'t open marks, students or classes, so nothing is changed by accident</string>
+    <string name="toast_long_press_to_open">Long-press to open</string>
 
     <string name="toast_blank_not_selected">Select blank firstly.</string>
     <string name="toast_blank_export_success">Saved!</string>
