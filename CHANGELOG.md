@@ -3,6 +3,13 @@
 All notable changes to SJournal are listed here, newest first.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- Crash when a student ID was not a whole number, e.g. `12.5`. The ID field takes digits only
+  and asks for a whole number greater than 0.
+- Editing a student rejected an ID written with leading zeros, e.g. `007` for 7, as already in use.
+
 ## [0.11.0] - 2026-12-06
 
 Version code 35. Easier setup for new users, safer backups, and many fixes found in a code
@@ -68,6 +75,7 @@ Version code 32.
 ### Fixed
 - Layout on Android 15+: content is no longer hidden behind the top bar.
 
+[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.11.0...develop
 [0.11.0]: https://github.com/drstranges/SJournal/releases/tag/v0.11.0
 [0.10.6]: https://github.com/drstranges/SJournal/compare/2baa42e...6979e10
 [0.10.5]: https://github.com/drstranges/SJournal/compare/3462cfd...2baa42e
