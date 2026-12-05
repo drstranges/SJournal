@@ -489,7 +489,6 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         int[] textSizeKeys = {};
         int[] viewWidthKeys = {};
         RewriteMode textSizeRewriteMode = RewriteMode.FOR_ALL;
-        RewriteMode viewWidthRewriteMode = RewriteMode.FOR_ALL;
 
         switch (dims.getKey()) {
             case Blank.KEY_TOPIC_TEXT:
@@ -498,27 +497,23 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
 //                textSizeKeys = new int[]{};
 //                textSizeRewriteMode = RewriteMode.FOR_ALL;
                 viewWidthKeys = new int[]{Blank.KEY_NUM_LEFT};
-                viewWidthRewriteMode = RewriteMode.FOR_ALL;
                 break;
             case Blank.KEY_NUM_LEFT:
                 textSizeKeys =
                         new int[]{Blank.KEY_NAME_LEFT, Blank.KEY_CLASS_BODY, Blank.KEY_ADD_COL};
                 textSizeRewriteMode = RewriteMode.FOR_LOWER;
                 viewWidthKeys = new int[]{Blank.KEY_NUM_TOP};
-                viewWidthRewriteMode = RewriteMode.FOR_ALL;
                 break;
             case Blank.KEY_NAME_TOP:
 //                textSizeKeys = new int[]{};
 //                textSizeRewriteMode = RewriteMode.FOR_ALL;
                 viewWidthKeys = new int[]{Blank.KEY_NAME_LEFT};
-                viewWidthRewriteMode = RewriteMode.FOR_ALL;
                 break;
             case Blank.KEY_NAME_LEFT:
                 textSizeKeys = new int[]{Blank.KEY_ADD_COL};
                 textSizeRewriteMode = RewriteMode.FOR_ALL;
                 setTextStyle(dims.getTextStyle(), new int[]{Blank.KEY_ADD_COL});
                 viewWidthKeys = new int[]{Blank.KEY_NAME_TOP};
-                viewWidthRewriteMode = RewriteMode.FOR_ALL;
                 setTextSize(dims.getTextSize(), new int[]{Blank.KEY_NUM_LEFT, Blank.KEY_CLASS_BODY},
                             RewriteMode.FOR_GREATER);
                 break;
@@ -526,14 +521,12 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
 //                textSizeKeys = new int[]{};
 //                textSizeRewriteMode = RewriteMode.FOR_ALL;
                 viewWidthKeys = new int[]{Blank.KEY_CLASS_BODY, Blank.KEY_ABSENT_CEIL};
-                viewWidthRewriteMode = RewriteMode.FOR_ALL;
                 break;
             case Blank.KEY_CLASS_BODY:
                 textSizeKeys =
                         new int[]{Blank.KEY_NUM_LEFT, Blank.KEY_NAME_LEFT, Blank.KEY_ADD_COL};
                 textSizeRewriteMode = RewriteMode.FOR_LOWER;
                 viewWidthKeys = new int[]{Blank.KEY_CLASS_TOP, Blank.KEY_ABSENT_CEIL};
-                viewWidthRewriteMode = RewriteMode.FOR_ALL;
                 break;
             case Blank.KEY_ADD_COL:
                 textSizeKeys =
@@ -542,20 +535,17 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                 textSizeRewriteMode = RewriteMode.FOR_ALL;
                 setTextStyle(dims.getTextStyle(), textSizeKeys);
 //                viewWidthKeys = new int[]{};
-//                viewWidthRewriteMode =  RewriteMode.FOR_ALL;
                 break;
             case Blank.KEY_ABSENT_CEIL:
                 viewWidthKeys = new int[]{Blank.KEY_CLASS_BODY, Blank.KEY_CLASS_TOP};
-                viewWidthRewriteMode = RewriteMode.FOR_ALL;
                 break;
             default:
                 textSizeKeys = new int[]{};
                 viewWidthKeys = new int[]{};
                 textSizeRewriteMode = RewriteMode.FOR_ALL;
-                viewWidthRewriteMode = RewriteMode.FOR_ALL;
         }
         setTextSize(dims.getTextSize(), textSizeKeys, textSizeRewriteMode);
-        setViewWidth(dims.getViewWidth(), viewWidthKeys, viewWidthRewriteMode);
+        setViewWidth(dims.getViewWidth(), viewWidthKeys);
     }
 
     private void setTextSize(Integer textSize, int[] keys, RewriteMode rewriteMode) {
@@ -585,30 +575,11 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         }
     }
 
-    private void setViewWidth(Integer viewWidth, int[] keys, RewriteMode rewriteMode) {
+    /** Linked widths are all the same: the columns stay in line with their headers. */
+    private void setViewWidth(Integer viewWidth, int[] keys) {
         if (viewWidth == null) return;
-        switch (rewriteMode) {
-            case FOR_ALL:
-                for (int key : keys) {
-                    dimensionsContainer.findDimensions(key).setViewWidth(viewWidth);
-                }
-                break;
-            case FOR_GREATER:
-                for (int key : keys) {
-                    Dimensions dims = dimensionsContainer.findDimensions(key);
-                    if (dims.getViewWidth() == null || dims.getViewWidth() > viewWidth) {
-                        dims.setViewWidth(viewWidth);
-                    }
-                }
-                break;
-            case FOR_LOWER:
-                for (int key : keys) {
-                    Dimensions dims = dimensionsContainer.findDimensions(key);
-                    if (dims.getViewWidth() == null || dims.getViewWidth() < viewWidth) {
-                        dims.setViewWidth(viewWidth);
-                    }
-                }
-                break;
+        for (int key : keys) {
+            dimensionsContainer.findDimensions(key).setViewWidth(viewWidth);
         }
     }
 

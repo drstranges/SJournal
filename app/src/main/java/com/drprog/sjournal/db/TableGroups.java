@@ -105,41 +105,4 @@ public class TableGroups extends SQLBaseTable<StudyGroup> {
         Cursor cur = sqlDatabase.rawQuery(sqlQ, args.toArray(new String[args.size()]));
         return super.getList(cur);
     }
-
-    public List<StudyGroup> getAllByFilter(Long subjectId, Long classTypeId) {
-        String sqlQ;
-        String[] selectionArgs;
-        if (subjectId == null && classTypeId == null) {
-            return getAll(KEY_CODE);
-        } else {
-
-            sqlQ = "select distinct table1.*"
-                    + " from " + TABLE_NAME + " as table1 inner join " + TableClasses.TABLE_NAME
-                    + " as table2 on table1." + KEY_ID + " = table2." + TableClasses.KEY_GROUP_ID
-                    + " where "
-                    +
-                    (subjectId != null ? "table2." + TableClasses.KEY_SUBJECT_ID + " = ? " : "")
-                    +
-                    ((classTypeId != null && subjectId != null) ? "and " : "")
-                    +
-                    (classTypeId != null ? "table2." + TableClasses.KEY_CLASS_TYPE_ID + " = ? " :
-                            "")
-                    + "order by table1." + KEY_CODE;
-            if (subjectId != null && classTypeId != null) {
-                selectionArgs = new String[]{
-                        String.valueOf(subjectId),
-                        String.valueOf(classTypeId)};
-            } else {
-                selectionArgs = new String[]{
-                        String.valueOf(subjectId != null ? subjectId : classTypeId)
-                };
-            }
-
-            Cursor cur = sqlDatabase.rawQuery(sqlQ, selectionArgs);
-            return super.getList(cur);
-            //TODO: Add Filter By Current Semester!
-        }
-    }
-
 }
-
