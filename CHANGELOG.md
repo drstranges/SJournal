@@ -1,0 +1,71 @@
+# Changelog
+
+All notable changes to SJournal are listed here, newest first.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.11.0] - 2026-12-06
+
+Version code 34. Easier setup for new users, safer backups, and many fixes found in a code
+review and on a phone.
+
+### Added
+- Journal setup for new users: until a group, subject and class type are chosen, the journal
+  shows the steps with progress, plus "Restore a backup". A new journal offers to import or add
+  students, or to add the first class.
+- A "+" row under the students to add one, until the first class is added.
+- Tap a cell to open what a long press opens: the mark dialog, or the student or class menu.
+- Calendar sync explains in Settings how event titles are matched, with an example. If access to
+  the calendar is denied, a message says sync is off; if Android won't ask again, the app offers to
+  open its system settings, and sync comes back on once the calendar is allowed there.
+- Menu icons.
+- The style editor asks to save changes when it closes.
+
+### Changed
+- Choice panels show what has classes this semester, with More for the rest.
+- After a restore, the open journal stays; if the backup doesn't have it, the journal of the
+  latest class opens (e.g. on a new phone).
+- Shorter dialog titles, in a smaller size that wraps instead of being cut off.
+- The class dialog's colour button is a swatch of the class's colours.
+- Phones no longer get the "may not work properly" warning (smallest width 360dp).
+- The Default style's class columns fit the "Result" and "Average" headers.
+- Database and file work runs off the main thread, so journals load more smoothly.
+- The journal is excluded from cloud Auto Backup.
+
+### Fixed
+- A backup is checked before it replaces the journal, and a failed restore puts the old journal
+  back. Backups include the latest edits.
+- Student import reads quoted CSV fields from Excel and LibreOffice (separators, quotes and line
+  breaks inside a field), skips blank lines and trims fields.
+- Crashes: going to the background with the mark dialog open; rotating while a journal loads;
+  saving a mark after opening its cell; calendar sync with names like `C++`; an interrupted
+  permission request; classes without a name from old databases; exporting a very large image.
+- Rating rules: a text rule that didn't match stopped the rules after it from being tried.
+- The "Last F." name format showed "Last First" for students without a middle name.
+- Row numbers were cut to "…" when the marks were made bigger.
+- The student dialog's buttons needed two taps.
+- Adding a class type from the top bar started the setup over instead of opening its journal.
+- Back: "press twice to close" lasts as long as its message, and predictive back works.
+- Typos in the Ukrainian and Russian texts.
+
+## [0.10.6] - 2026-10-18
+
+Version code 33.
+
+### Fixed
+- A field of the student dialog no longer uses the email keyboard (Play Console flagged it as
+  email collection).
+
+## [0.10.5] - 2026-10-18
+
+Version code 32.
+
+### Changed
+- Support for the latest Android versions (target SDK 37).
+- Improved back navigation on Android 16.
+
+### Fixed
+- Layout on Android 15+: content is no longer hidden behind the top bar.
+
+[0.11.0]: https://github.com/drstranges/SJournal/releases/tag/v0.11.0
+[0.10.6]: https://github.com/drstranges/SJournal/compare/2baa42e...6979e10
+[0.10.5]: https://github.com/drstranges/SJournal/compare/3462cfd...2baa42e
