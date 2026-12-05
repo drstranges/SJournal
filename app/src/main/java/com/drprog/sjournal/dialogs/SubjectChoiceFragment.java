@@ -116,7 +116,9 @@ public class SubjectChoiceFragment extends DialogFragment {
                     callback.onDialogResult(requestCode,
                                             DialogClickListener.DialogResultCode.RESULT_NO,
                                             null);
-                    SubjectAUDDialog.newInstance(null, null, BaseAUDDialog.DIALOG_ADD, null)
+                    // What is added is chosen, as if its tile was tapped
+                    SubjectAUDDialog.newInstance((Fragment) callback, requestCode,
+                                                BaseAUDDialog.DIALOG_ADD, null)
                             .show(getFragmentManager(), "dialog");
                 } else {
                     Bundle bundle = new Bundle();

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Whether the action bar has the group, subject and class type while the choice bar is
+         shown too. A phone has no room for both. -->
+    <bool name="choice_menu_items_with_choice_bar">false</bool>
+    <!-- Whether the choice bar has room for the full subject and class type names, not only
+         their short ones -->
+    <bool name="choice_bar_full_names">false</bool>
+</resources>

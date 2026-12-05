@@ -19,6 +19,7 @@ import com.drprog.sjournal.db.TableClasses;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.utils.Constants;
 
 import java.util.List;
 
@@ -95,7 +96,9 @@ public class ClassTypeAUDDialog extends BaseAUDDialog {
                     if (res == -1) {
                         showNotify(null, R.string.error);
                     } else {
-                        dismiss();
+                        Bundle result = new Bundle();
+                        result.putLong(Constants.KEY_CLASS_TYPE_ID, res);
+                        sendCallbackOk(result);
                     }
 
                 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widths of the group and class type buttons of the choice bar, against the subject's.
+         On a phone a sixth of the width cuts their names short. -->
+    <integer name="choice_bar_side_weight">2</integer>
+    <integer name="choice_bar_subject_weight">3</integer>
+</resources>

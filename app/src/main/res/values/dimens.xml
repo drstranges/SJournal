@@ -29,4 +29,5 @@
     <dimen name="btn_medium_min_width">100dp</dimen>
     <dimen name="view_group_to_view_group_vertical_margin_large">20dp</dimen>
     <dimen name="list_item_padding_left">20dp</dimen>
+    <dimen name="blank_card_margin_horizontal">16dp</dimen>
 </resources>

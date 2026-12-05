@@ -280,4 +280,24 @@
     <string name="progress_db_backup">Сохранение базы данных…</string>
     <string name="progress_db_restore">Восстановление базы данных…</string>
     <string name="toast_blank_export_too_big">Бланк слишком большой, чтобы сохранить его как изображение</string>
+
+    <!-- The journal setup checklist and the cards of an empty blank, see BlankSetup -->
+    <string name="blank_setup_title">Настройте журнал</string>
+    <string name="blank_setup_progress">Готово %1$d из 3</string>
+    <string name="blank_setup_group">Группа и её студенты</string>
+    <string name="blank_setup_group_empty">Выберите или добавьте её вместе со списком студентов</string>
+    <string name="blank_setup_subject_wait">После группы</string>
+    <string name="blank_setup_subject_empty">Выберите или добавьте дисциплину, которую преподаёте</string>
+    <string name="blank_setup_class_type_wait">После дисциплины</string>
+    <string name="blank_setup_class_type_empty">Лекция, практика, лабораторная…</string>
+    <string name="blank_setup_choose">Выбрать</string>
+    <string name="blank_setup_change">Изменить</string>
+    <string name="blank_setup_restore">Восстановить из копии</string>
+    <string name="blank_no_students_title">В группе %1$s пока нет студентов</string>
+    <string name="blank_no_students_text">Добавьте их по одному или импортируйте весь список из файла.</string>
+    <string name="blank_no_students_import">Импорт списка</string>
+    <string name="blank_no_students_add">Добавить студента</string>
+    <string name="blank_no_classes_title">Занятий пока нет</string>
+    <string name="blank_no_classes_text">Добавьте первое занятие, чтобы начать отмечать. Потом можно нажимать «+» в конце строки заголовков.</string>
+    <plurals name="blank_setup_students"><item quantity="one">%1$s · %2$d студент</item><item quantity="few">%1$s · %2$d студента</item><item quantity="many">%1$s · %2$d студентов</item><item quantity="other">%1$s · %2$d студента</item></plurals>
 </resources>

@@ -199,7 +199,8 @@ public class MainActivity extends Activity {
         startActivityForResult(intent, REQUEST_CODE_PICK_DB_EXPORT_LOCATION);
     }
 
-    private void onDbRestoreOptionClicked() {
+    /** Asks to restore the DB from a backup, as the menu does. */
+    public void onDbRestoreOptionClicked() {
         new AlertDialog.Builder(this)
                 .setIcon(android.R.drawable.ic_dialog_alert)
                 .setTitle(R.string.dialog_database_restore_title)

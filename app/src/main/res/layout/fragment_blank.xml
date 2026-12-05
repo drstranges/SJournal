@@ -17,7 +17,7 @@
             android:layout_height="wrap_content"
             android:text="@string/group"
             android:id="@+id/btn_group_choice"
-            android:layout_weight="1"
+            android:layout_weight="@integer/choice_bar_side_weight"
             android:minHeight="@dimen/touched_view_min_height"
             style="@style/ChoiceButtonBarButton"
             android:layout_margin="@dimen/choice_panel_margin"
@@ -28,7 +28,7 @@
             android:layout_height="wrap_content"
             android:text="@string/subject"
             android:id="@+id/btn_subject_choice"
-            android:layout_weight="4"
+            android:layout_weight="@integer/choice_bar_subject_weight"
             android:minHeight="@dimen/touched_view_min_height"
             style="@style/ChoiceButtonBarButton"
             android:layout_margin="@dimen/choice_panel_margin"/>
@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:text="@string/class_type"
             android:id="@+id/btn_class_type_choice"
-            android:layout_weight="1"
+            android:layout_weight="@integer/choice_bar_side_weight"
             android:minHeight="@dimen/touched_view_min_height"
             android:layout_margin="@dimen/choice_panel_margin"
             style="@style/ChoiceButtonBarButton"/>
@@ -66,6 +66,126 @@
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
             android:id="@+id/dialogContainerTop">
+        </LinearLayout>
+
+        <!-- Shown in place of the blank until one is chosen, see BlankSetup -->
+        <ScrollView
+            android:id="@+id/blankSetup"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_16dp"
+                android:layout_marginBottom="@dimen/margin_16dp"
+                android:layout_marginStart="@dimen/blank_card_margin_horizontal"
+                android:layout_marginEnd="@dimen/blank_card_margin_horizontal"
+                android:background="@drawable/bg_card"
+                android:elevation="2dp"
+                android:paddingTop="@dimen/view_group_to_view_group_vertical_margin_large"
+                android:paddingStart="@dimen/view_group_to_view_group_vertical_margin_large"
+                android:paddingEnd="@dimen/view_group_to_view_group_vertical_margin_large"
+                android:paddingBottom="@dimen/padding_top_8dp">
+
+                <LinearLayout
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/blank_setup_title"
+                        android:textColor="#FF212121"
+                        android:textStyle="bold"
+                        android:textAppearance="?android:attr/textAppearanceLarge"/>
+
+                    <TextView
+                        android:id="@+id/blankSetupProgressText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="#FF616161"
+                        android:textAppearance="?android:attr/textAppearanceSmall"/>
+                </LinearLayout>
+
+                <ProgressBar
+                    android:id="@+id/blankSetupProgress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/padding_top_8dp"
+                    android:layout_marginBottom="@dimen/padding_4dp"
+                    android:max="3"/>
+
+                <include android:id="@+id/blankSetupGroup" layout="@layout/item_blank_setup_step"/>
+                <include android:id="@+id/blankSetupSubject" layout="@layout/item_blank_setup_step"/>
+                <include android:id="@+id/blankSetupClassType" layout="@layout/item_blank_setup_step"/>
+
+                <Button
+                    android:id="@+id/blankSetupRestore"
+                    style="@style/SecondaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/blank_setup_restore"/>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Says what to add first to a blank with no students or no classes, see BlankSetup -->
+        <LinearLayout
+            android:id="@+id/blankPlaceholder"
+            android:orientation="vertical"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="@dimen/margin_16dp"
+            android:layout_marginBottom="@dimen/margin_16dp"
+            android:layout_marginStart="@dimen/blank_card_margin_horizontal"
+            android:layout_marginEnd="@dimen/blank_card_margin_horizontal"
+            android:background="@drawable/bg_card"
+            android:elevation="6dp"
+            android:padding="@dimen/view_group_to_view_group_vertical_margin_large"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/blankPlaceholderTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FF212121"
+                android:textStyle="bold"
+                android:textAppearance="?android:attr/textAppearanceMedium"/>
+
+            <TextView
+                android:id="@+id/blankPlaceholderText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_4dp"
+                android:textColor="#FF424242"
+                android:textAppearance="?android:attr/textAppearanceSmall"/>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_16dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/blankPlaceholderButton"
+                    style="@style/PrimaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"/>
+
+                <Button
+                    android:id="@+id/blankPlaceholderSecondButton"
+                    style="@style/SecondaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/padding_top_8dp"/>
+            </LinearLayout>
         </LinearLayout>
 
         <ProgressBar

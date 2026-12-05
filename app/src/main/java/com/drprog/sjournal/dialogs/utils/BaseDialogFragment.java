@@ -70,6 +70,16 @@ public abstract class BaseDialogFragment extends DialogFragment {
         dismiss();
     }
 
+    /** Reports what was made, e.g. the id of a new group, and closes. */
+    protected void sendCallbackOk(Bundle result) {
+        if (callback != null) {
+            callback.onDialogResult(requestCode,
+                                    DialogClickListener.DialogResultCode.RESULT_OK,
+                                    result);
+        }
+        dismiss();
+    }
+
     protected void sendCallbackOk(Parcelable tag) {
         if (callback != null) {
             Bundle bundle = new Bundle();

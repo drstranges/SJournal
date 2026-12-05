@@ -89,6 +89,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     private final BlankDialogs dialogs = new BlankDialogs(this);
     private final BlankCellClicks cellClicks = new BlankCellClicks(this, dialogs);
     private final BlankExport export = new BlankExport(this);
+    private final BlankSetup setup = new BlankSetup(this, dialogs);
 
     // Built with the current Activity; the data is loaded in the background, see refreshBlank()
     private Blank blank;
@@ -231,6 +232,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
         progressBar = (ProgressBar) rootView.findViewById(R.id.progressBar);
         topChoiceBar = (LinearLayout) rootView.findViewById(R.id.topChoiceBar);
+        setup.bind(rootView);
         blank = new Blank(getActivity(), R.string.fio);
 
 
@@ -242,6 +244,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         super.onDestroyView();
         blank = null;
         blankData = null;
+        setup.unbind();
         // A load still running is for the destroyed views
         loadGeneration++;
         isLoading = false;
@@ -263,6 +266,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         }
         outState.putBoolean(KEY_BLANK_SUMMARY, isBlankSummary);
         export.saveTo(outState);
+        setup.saveTo(outState);
         saveStateInPrefs();
     }
 
@@ -270,6 +274,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (savedInstanceState == null) return;
         isBlankSummary = savedInstanceState.getBoolean(KEY_BLANK_SUMMARY, isBlankSummary);
         export.restoreFrom(savedInstanceState);
+        setup.restoreFrom(savedInstanceState);
         if (selection.isEmpty()) {
             selection.restoreFrom(savedInstanceState);
             if (savedInstanceState.containsKey(KEY_LAST_GST_HANDLER_TITLE)) {
@@ -291,6 +296,20 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         inflater.inflate(R.menu.blank, menu);
         this.menu = menu;
         updateBlankTypeMenuItem();
+        updateChoiceMenuItems();
+    }
+
+    /**
+     * On a phone the group, subject and class type are in the action bar only while the choice
+     * bar is hidden: it has room for little else.
+     */
+    private void updateChoiceMenuItems() {
+        if (menu == null) return;
+        boolean visible = getResources().getBoolean(R.bool.choice_menu_items_with_choice_bar)
+                || topChoiceBar.getVisibility() == View.GONE;
+        menu.findItem(R.id.menu_blank_group_select).setVisible(visible);
+        menu.findItem(R.id.menu_blank_subject_select).setVisible(visible);
+        menu.findItem(R.id.menu_blank_class_type_select).setVisible(visible);
     }
 
     @Override
@@ -366,6 +385,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             topChoiceBarVisibility = View.VISIBLE;
         }
         topChoiceBar.setVisibility(topChoiceBarVisibility);
+        updateChoiceMenuItems();
         SharedPreferences.Editor editor = PrefsManager.getInstance(
                 getActivity()).getPrefs().edit();
         editor.putInt(PrefsManager.PREFS_TOP_CHOICE_PANEL_VISIBILITY, topChoiceBarVisibility);
@@ -462,6 +482,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     private void showBlank(List<Dimensions> dimensionsList) {
         progressBar.setVisibility(View.GONE);
         LinearLayout blankLayout = clearBlank();
+        showSetup(blankData);
         if (blankLayout == null || blankData == null) return;
         LinearLayout data = blankData.draw(blank, dimensionsList);
         export.exportIfPicked(data, selection, isBlankSummary);
@@ -491,6 +512,16 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         refreshSemester(null);
     }
 
+
+    /**
+     * Shows the setup checklist while no blank is chosen, with the choice bar it goes with even
+     * if it was hidden; or the card of a blank with nothing in it yet.
+     */
+    private void showSetup(BlankData data) {
+        setup.show(data);
+        topChoiceBar.setVisibility(data == null ? View.VISIBLE : topChoiceBarVisibility);
+        updateChoiceMenuItems();
+    }
 
     //============================= Blank type and semester ========================================
 
@@ -572,13 +603,17 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (bundle.containsKey(Constants.KEY_CLASS_TYPE_ID)) {
             classTypeId = bundle.getLong(Constants.KEY_CLASS_TYPE_ID);
         }
-        if (subjectId != null && groupId != null && classTypeId != null) {
+        // Steps done one at a time add up, e.g. a subject chosen after the group
+        setup.addPending(groupId, subjectId, classTypeId);
+        BlankSelection chosen = setup.pending;
+        if (chosen.isComplete()) {
             getFragmentManager()
                     .popBackStack(KEY_DIALOG_CHOICE, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-            selection.set(groupId, subjectId, classTypeId);
+            selection.set(chosen.groupId, chosen.subjectId, chosen.classTypeId);
+            setup.clearPending();
             refreshBlank();
         } else {
-            dialogs.showChoiceDialog(subjectId, groupId, classTypeId);
+            dialogs.showChoiceDialog(chosen.subjectId, chosen.groupId, chosen.classTypeId);
         }
     }
 
