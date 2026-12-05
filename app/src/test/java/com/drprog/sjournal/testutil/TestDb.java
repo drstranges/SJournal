@@ -11,6 +11,7 @@ import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.db.prefs.Dimensions;
 import com.drprog.sjournal.db.prefs.SQLiteProfileHelper;
 import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.utils.BackgroundTasks;
@@ -21,6 +22,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -82,11 +84,17 @@ public final class TestDb {
     /** Loads and draws a blank the way {@code BlankFragment} does, on the calling thread. */
     public static LinearLayout renderBlank(Context context, Long groupId, Long subjectId,
             Long classTypeId, boolean isSummary) {
+        return renderBlank(context, groupId, subjectId, classTypeId, isSummary, null);
+    }
+
+    /** As {@link #renderBlank}, with a style being edited instead of the saved one. */
+    public static LinearLayout renderBlank(Context context, Long groupId, Long subjectId,
+            Long classTypeId, boolean isSummary, List<Dimensions> styleOverride) {
         BlankData data = BlankData.load(context, groupId, subjectId, classTypeId, isSummary);
         if (data == null) return null;
         Blank blank = new Blank(context, null, R.string.fio);
         blank.setBlankLayout(new LinearLayout(context));
-        return data.draw(blank, null);
+        return data.draw(blank, styleOverride);
     }
 
     /** Makes the first blank of the sample DB the one shown when the app starts. */
