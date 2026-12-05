@@ -18,6 +18,12 @@ interface BlankColumns {
     /** Whether a row of absences is shown under the students. */
     boolean hasAbsentRow();
 
+    /**
+     * Whether the "+" row to add a student stays under the students: until there is a class to
+     * mark, adding the students is what is left to do. Without students it is always shown.
+     */
+    boolean offersStudentAddRow();
+
     /** Adds the cells of each student's row, and the absences row if there is one. */
     void drawRows(Blank blank, List<Student> studentList, LinearLayout body);
 }

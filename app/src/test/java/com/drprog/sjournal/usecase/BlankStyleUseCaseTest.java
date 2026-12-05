@@ -91,6 +91,21 @@ public class BlankStyleUseCaseTest {
         assertEquals("the column header is as wide", 200, nameHeader().getMinWidth());
     }
 
+    @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void marksMadeBig_theNumbersStayWhole() { // text is only measured in native mode
+        app.tap(styleView(R.id.blank_class_body));
+        app.form("dialog").select(R.id.spinner4, 40).ok();
+
+        TextView number = findByViewId(app.blankLayout(), R.id.blank_num_body);
+        assertEquals("the marks' size goes to the numbers", 40f, number.getTextSize(), 0.01);
+        float needed = number.getPaint().measureText("2") + number.getTotalPaddingLeft()
+                + number.getTotalPaddingRight();
+        assertTrue("wide enough not to be cut to \"…\"", number.getMinWidth() >= needed);
+        assertEquals("the header is as wide", number.getMinWidth(),
+                     findByViewId(app.blankLayout(), R.id.blank_num_top).getMinWidth());
+    }
+
     //============================= Leaving with changes not saved ================================
 
     @Test

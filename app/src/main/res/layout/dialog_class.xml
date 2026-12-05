@@ -108,12 +108,16 @@
                 <requestFocus/>
                 </EditText>
 
-                <Button
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                <!-- A swatch of the class's colours, so the name gets the width -->
+                <ImageButton
+                    android:layout_width="@dimen/button_color_size"
+                    android:layout_height="@dimen/button_color_size"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="@dimen/padding_4dp"
                     android:id="@+id/button_color"
-                    android:text="@string/color"
-                    android:minWidth="@dimen/button_color_minWidth"/>
+                    android:src="@drawable/ic_menu_style"
+                    android:scaleType="center"
+                    android:contentDescription="@string/color"/>
 
             </LinearLayout>
 

@@ -38,6 +38,11 @@ class SummaryColumns implements BlankColumns {
     }
 
     @Override
+    public boolean offersStudentAddRow() {
+        return false;
+    }
+
+    @Override
     public void drawHeaders(Blank blank, LinearLayout headerRow) {
         Context context = blank.getContext();
         //Add entriesViews

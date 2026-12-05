@@ -11,6 +11,16 @@
     </style>
 
     <style name="DialogTheme" parent="android:Theme.Holo.Light.Dialog">
+        <item name="android:windowTitleStyle">@style/DialogWindowTitle</item>
+    </style>
+
+    <!-- The title box is as high as two lines of medium text: a long title wraps, not cut off -->
+    <style name="DialogWindowTitle">
+        <item name="android:textAppearance">@style/DialogWindowTitleText</item>
+    </style>
+
+    <style name="DialogWindowTitleText" parent="android:TextAppearance.Holo.DialogWindowTitle">
+        <item name="android:textSize">18sp</item>
     </style>
 
     <style name="SpinnerItem">

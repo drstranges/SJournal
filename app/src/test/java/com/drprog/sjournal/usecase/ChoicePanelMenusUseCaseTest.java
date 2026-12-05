@@ -2,6 +2,7 @@ package com.drprog.sjournal.usecase;
 
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.blank.BlankFragment;
+import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
 
 import org.junit.After;
 import org.junit.Before;
@@ -92,6 +93,17 @@ public class ChoicePanelMenusUseCaseTest {
 
         app.form("dialog").type(R.id.edit1, "Pr").type(R.id.edit2, "Practice").ok();
         assertTrue(app.topic(), app.topic().endsWith("  |  Pr"));
+    }
+
+    @Test
+    public void classTypeAdded_fromTheBar_opensItsJournalAtOnce() {
+        app.tap(R.id.btn_class_type_choice);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, BaseChoiceAdapter.TYPE_ADD);
+        app.form("dialog").type(R.id.edit1, "Sem").type(R.id.edit2, "Seminar").ok();
+
+        assertFalse("not started over at the group",
+                    app.isShown(BlankFragment.KEY_DIALOG_CHOICE_GROUP));
+        assertEquals("IT-11  |  Math - Math  |  Sem", app.topic());
     }
 
     @Test

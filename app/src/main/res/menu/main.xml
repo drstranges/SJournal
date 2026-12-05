@@ -11,11 +11,11 @@
         <menu>
             <item android:id="@+id/menu_database_export"
                   android:title="@string/menu_database_export"
-                  android:icon="@android:drawable/ic_menu_save"
+                  android:icon="@drawable/ic_menu_backup"
                   android:orderInCategory="1"/>
             <item android:id="@+id/menu_database_restore"
                   android:title="@string/menu_database_restore"
-                  android:icon="@android:drawable/ic_menu_preferences"
+                  android:icon="@drawable/ic_menu_restore"
                   android:orderInCategory="2"/>
         </menu>
      </item>

@@ -73,6 +73,43 @@ public class StudentsUseCaseTest {
     }
 
     @Test
+    public void plusRowUnderTheStudents_addsOne_untilTheFirstClass() {
+        app.launch();
+
+        app.tap(app.cell(CeilType.ADD_ROW_CEIL));
+        app.form(BlankFragment.KEY_DIALOG_AUD)
+                .type(R.id.editLastName, "Adams").type(R.id.editFirstName, "Ann").ok();
+        assertEquals(2, app.cells(CeilType.STUDENT).size());
+        assertEquals("still offered under them", 1, app.cells(CeilType.ADD_ROW_CEIL).size());
+
+        journal.addClass("L1", "2026-09-01");
+        app.relaunch();
+        assertTrue("the absences row takes its place",
+                   app.cells(CeilType.ADD_ROW_CEIL).isEmpty());
+        assertEquals("0", app.absentCount(app.db().classes.getAll(null).get(0).getId()));
+    }
+
+    @Test
+    public void plusRow_isNotInTheSummary() {
+        app.launch();
+        app.menu(R.id.menu_blank_type_select);
+
+        assertTrue(app.cells(CeilType.ADD_ROW_CEIL).isEmpty());
+    }
+
+    @Test
+    public void studentFormButtons_workOnTheFirstTap() {
+        app.launch();
+        app.menu(R.id.menu_student_add);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+
+        // A button that takes the focus in touch mode only takes it on the first tap
+        for (int id : new int[]{R.id.button_ok, R.id.button_cancel, R.id.buttonGroupsChoice}) {
+            assertFalse(form.view(id).isFocusableInTouchMode());
+        }
+    }
+
+    @Test
     public void studentAdded_fromTheMenuOfAStudent() {
         app.launch();
 

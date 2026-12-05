@@ -4,6 +4,11 @@ import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.Fragment;
 import android.content.DialogInterface;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,6 +17,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
@@ -59,7 +65,7 @@ public class ClassAUDDialog extends BaseAUDDialog implements DatePickerDialog.On
     private EditText viewAbbr;
     private EditText viewTheme;
     private EditText viewNote;
-    private Button btnColorSelect;
+    private ImageButton btnColorSelect;
     private Button btnOk;
 
     public static ClassAUDDialog newInstance(int dialogType,
@@ -199,9 +205,8 @@ public class ClassAUDDialog extends BaseAUDDialog implements DatePickerDialog.On
         viewTheme.setText(studyClass.getTheme());
         viewNote.setText(studyClass.getNote());
         bgColor = studyClass.getRowColor();
-        if (bgColor != null) { btnColorSelect.setBackgroundColor(bgColor); }
         textColor = studyClass.getTextColor();
-        if (textColor != null) { btnColorSelect.setTextColor(textColor); }
+        showColor();
         try {
             Date date = TableClasses.dateFormat.parse(studyClass.getDate());
             calendar.setTime(date);
@@ -280,7 +285,8 @@ public class ClassAUDDialog extends BaseAUDDialog implements DatePickerDialog.On
         viewAbbr = (EditText) v.findViewById(R.id.editAbbr);
         viewTheme = (EditText) v.findViewById(R.id.editTheme);
         viewNote = (EditText) v.findViewById(R.id.editNote);
-        btnColorSelect = (Button) v.findViewById(R.id.button_color);
+        btnColorSelect = (ImageButton) v.findViewById(R.id.button_color);
+        showColor();
         btnOk = (Button) v.findViewById(R.id.button_ok);
         Button btnCancel = (Button) v.findViewById(R.id.button_cancel);
         btnCancel.setOnClickListener(new View.OnClickListener() {
@@ -337,8 +343,23 @@ public class ClassAUDDialog extends BaseAUDDialog implements DatePickerDialog.On
     private void setColor(int bgColor, int textColor) {
         this.bgColor = bgColor;
         this.textColor = textColor;
-        btnColorSelect.setBackgroundColor(bgColor);
-        btnColorSelect.setTextColor(textColor);
+        showColor();
+    }
+
+    /**
+     * The colour button is a swatch of the class's colours: its background, and its text colour
+     * on the palette icon. Grey on white while the class has none.
+     */
+    private void showColor() {
+        float density = getResources().getDisplayMetrics().density;
+        GradientDrawable swatch = new GradientDrawable();
+        swatch.setCornerRadius(4 * density);
+        swatch.setStroke(Math.round(density), 0xFF9E9E9E);
+        swatch.setColor(bgColor != null ? bgColor : Color.WHITE);
+        btnColorSelect.setBackground(
+                new RippleDrawable(ColorStateList.valueOf(0x33000000), swatch, null));
+        btnColorSelect.setColorFilter(textColor != null ? textColor : 0xFF757575,
+                                      PorterDuff.Mode.SRC_IN);
     }
 
     private void setDate() {

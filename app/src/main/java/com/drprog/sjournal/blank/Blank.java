@@ -46,6 +46,8 @@ public class Blank {
 
     private Integer bgColor_Blank;
     private Integer bgColor_Table;
+    /** The width of the number column in this drawing, or null to wrap its content. */
+    private Integer numWidth;
 
     private final LinearLayout.MarginLayoutParams layoutParams_MP_WC =
             new LinearLayout.MarginLayoutParams(LinearLayout.MarginLayoutParams.MATCH_PARENT,
@@ -125,11 +127,37 @@ public class Blank {
         blankLayout = new LinearLayout(mainContext);
         initBaseColors();
         initBlankLayout();
+        numWidth = numColumnWidth(studentList == null ? 0 : studentList.size());
         initBaseLayout(topText);
         columns.drawHeaders(this, topScrollLayout);
-        drawStudentViews(studentList, columns.hasAbsentRow());
+        drawStudentViews(studentList, columns.hasAbsentRow(), columns.offersStudentAddRow());
         columns.drawRows(this, studentList, bodyRightLayout);
         return blankLayout;
+    }
+
+    /**
+     * The number column is as wide as its style sets, and wider if its header or its biggest
+     * number would not fit: the marks' text size is copied to it, and a bigger one must not cut
+     * the numbers down to "…".
+     *
+     * @return the width in pixels, or null if the style lets the column wrap its content
+     */
+    private Integer numColumnWidth(int rowCount) {
+        Dimensions dimsTop = dimensionsContainer.findDimensions(KEY_NUM_TOP);
+        Dimensions dimsLeft = dimensionsContainer.findDimensions(KEY_NUM_LEFT);
+        if (dimsTop.getViewWidth() == null && dimsLeft.getViewWidth() == null) return null;
+        int width = Math.max(dimsTop.getViewWidth() == null ? 0 : dimsTop.getViewWidth(),
+                             dimsLeft.getViewWidth() == null ? 0 : dimsLeft.getViewWidth());
+        width = Math.max(width, neededWidth(dimsTop, mainContext.getString(R.string.symbol_num)));
+        return Math.max(width, neededWidth(dimsLeft, String.valueOf(Math.max(rowCount, 1))));
+    }
+
+    /** The width a cell of this style needs to show the text in full. */
+    private int neededWidth(Dimensions dims, String text) {
+        TextView probe = new TextView(mainContext);
+        dims.setStyle(probe);
+        return (int) Math.ceil(probe.getPaint().measureText(text))
+                + probe.getTotalPaddingLeft() + probe.getTotalPaddingRight();
     }
 
     //============================= For the columns ================================================
@@ -222,6 +250,7 @@ public class Blank {
         TextView numTop = new TextView(mainContext);
         numTop.setText(R.string.symbol_num);
         dimensionsContainer.setViewStyle(KEY_NUM_TOP, numTop);
+        if (numWidth != null) numTop.setWidth(numWidth);
         numTop.setTag(new BlankTagHandler(BlankTagHandler.CeilType.NONE, R.id.blank_num_top));
         setClickListener(numTop);
         topLayout.addView(numTop);
@@ -294,7 +323,8 @@ public class Blank {
 
     //============================= Students =======================================================
 
-    private void drawStudentViews(List<Student> studentList, boolean hasAbsentRow) {
+    private void drawStudentViews(List<Student> studentList, boolean hasAbsentRow,
+                                  boolean offersAddRow) {
         //Add number and Students names
         Dimensions dimsNum = dimensionsContainer.findDimensions(KEY_NUM_LEFT);
         Dimensions dimsName = dimensionsContainer.findDimensions(KEY_NAME_LEFT);
@@ -310,6 +340,7 @@ public class Blank {
                 TextView numBody = new TextView(mainContext);
                 numBody.setText(String.valueOf(i + 1));
                 dimsNum.setStyle(numBody);
+                if (numWidth != null) numBody.setWidth(numWidth);
                 numBody.setTag(
                         new BlankTagHandler(BlankTagHandler.CeilType.NONE, R.id.blank_num_body));
                 setClickListener(numBody);
@@ -330,7 +361,9 @@ public class Blank {
             }
         }
 //Add addRowCeil / Absent Row
-        if (studentList == null || studentList.isEmpty() || hasAbsentRow) {
+        boolean hasStudents = studentList != null && !studentList.isEmpty();
+        boolean addRow = !hasStudents || offersAddRow;
+        if (addRow || hasAbsentRow) {
             //Add LayoutLeft
             LinearLayout layoutLeft = new LinearLayout(mainContext);
             layoutLeft.setOrientation(LinearLayout.HORIZONTAL);
@@ -345,12 +378,12 @@ public class Blank {
             nameBody.setGravity(Gravity.CENTER);
             int width = 0;
             if (dimsName.getViewWidth() != null) width += dimsName.getViewWidth();
-            if (dimsNum.getViewWidth() != null) width += dimsNum.getViewWidth();
+            if (numWidth != null) width += numWidth;
             if (width != 0) {
                 width += dimsNum.getMarginsLeft() + dimsNum.getMarginsRight();
                 nameBody.setWidth(width);
             }
-            if (studentList.isEmpty()) {
+            if (addRow) {
                 nameBody.setText(R.string.symbol_row_add);
                 tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.ADD_ROW_CEIL,
                                                  R.id.blank_absent_row);
