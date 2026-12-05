@@ -29,6 +29,14 @@ public final class SQLiteBackupHelper {
     /** The oldest schema version that has all the tables checked in {@link #validateBackupDb}. */
     static final int MIN_RESTORABLE_DB_VERSION = 3;
 
+    /** Moves a file into place. */
+    interface FileMover {
+        boolean move(File from, File to);
+    }
+
+    /** How a validated backup is moved into place: a rename. Tests replace it to make it fail. */
+    static FileMover fileMover = File::renameTo;
+
     private SQLiteBackupHelper() {
     }
 
@@ -109,7 +117,7 @@ public final class SQLiteBackupHelper {
             //Restore backup
             try {
                 SQLiteDatabase.deleteDatabase(currentDb);
-                if (!tempDb.renameTo(currentDb)) {
+                if (!fileMover.move(tempDb, currentDb)) {
                     throw new IOException("Can't move " + tempDb + " to " + currentDb);
                 }
                 SQLiteJournalHelper.getWritableInstance(context);

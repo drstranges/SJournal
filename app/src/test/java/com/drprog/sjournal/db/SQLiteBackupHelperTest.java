@@ -27,6 +27,7 @@ import java.util.Arrays;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -53,6 +54,8 @@ public class SQLiteBackupHelperTest {
 
     @After
     public void tearDown() {
+        SQLiteBackupHelper.fileMover = File::renameTo;
+        context.getFilesDir().setWritable(true);
         TestDb.resetHelpers();
     }
 
@@ -251,6 +254,135 @@ public class SQLiteBackupHelperTest {
         SQLiteBackupHelper.restoreDB(context, Uri.fromFile(backup));
 
         assertEquals(17933, count(SQLiteJournalHelper.getInstance(context).getWritableDatabase(), "Marks"));
+    }
+
+    //============================= When something fails on the way ===============================
+
+    @Test
+    public void restore_whenTheBackupCantBeMovedIntoPlace_putsTheJournalBack() throws Exception {
+        File backup = TestDb.copySampleDbTo(new File(workDir, "sample.db"));
+        SQLiteBackupHelper.fileMover = (from, to) -> false;
+
+        NotValidBackupDbException e = assertThrows(NotValidBackupDbException.class,
+                () -> SQLiteBackupHelper.restoreDB(context, Uri.fromFile(backup)));
+
+        assertTrue(e.getMessage(), e.getMessage().contains("Can't move"));
+        assertCurrentJournalIsOpen();
+        assertEquals("the copy made before the restore is kept", 1, safetyCopies().length);
+    }
+
+    @Test
+    public void restore_whenPuttingTheJournalBackFails_saysSo() throws Exception {
+        File backup = TestDb.copySampleDbTo(new File(workDir, "sample.db"));
+        SQLiteBackupHelper.fileMover = (from, to) -> {
+            for (File copy : safetyCopies()) copy.delete();
+            return false;
+        };
+
+        NotValidBackupDbException e = assertThrows(NotValidBackupDbException.class,
+                () -> SQLiteBackupHelper.restoreDB(context, Uri.fromFile(backup)));
+
+        assertTrue(e.getMessage(), e.getMessage().contains("Rollback failed"));
+        assertFalse(context.getDatabasePath(SQLiteBackupHelper.TEMP_DB_NAME).exists());
+    }
+
+    @Test
+    public void restoreOnAFreshInstall_whenTheBackupCantBeMovedIntoPlace_leavesAnEmptyJournal()
+            throws Exception {
+        TestDb.resetHelpers();
+        context.deleteDatabase(SQLiteJournalHelper.DB_NAME);
+        File backup = TestDb.copySampleDbTo(new File(workDir, "sample.db"));
+        SQLiteBackupHelper.fileMover = (from, to) -> false;
+
+        assertThrows(NotValidBackupDbException.class,
+                     () -> SQLiteBackupHelper.restoreDB(context, Uri.fromFile(backup)));
+
+        assertEquals("nothing to keep a copy of", 0, safetyCopies().length);
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getInstance(context);
+        assertTrue(dbHelper.getWritableDatabase().isOpen());
+        assertTrue(dbHelper.groups.getAll(null).isEmpty());
+    }
+
+    @Test
+    public void restore_whenNoCopyOfTheJournalCanBeSaved_keepsTheJournal() throws Exception {
+        File backup = TestDb.copySampleDbTo(new File(workDir, "sample.db"));
+        assertTrue(context.getFilesDir().setWritable(false));
+
+        NotValidBackupDbException e = assertThrows(NotValidBackupDbException.class,
+                () -> SQLiteBackupHelper.restoreDB(context, Uri.fromFile(backup)));
+
+        assertTrue(e.getMessage(), e.getMessage().contains("Can't save a copy"));
+        assertCurrentJournalIsOpen();
+    }
+
+    @Test
+    public void backup_toAFolderThatIsGone_fails_andKeepsTheJournalOpen() {
+        File target = new File(workDir, "gone/backup.dbk");
+
+        assertThrows(IOException.class,
+                     () -> SQLiteBackupHelper.backupDB(context, Uri.fromFile(target)));
+
+        assertFalse(context.getDatabasePath(SQLiteBackupHelper.EXPORT_DB_NAME).exists());
+        assertCurrentJournalIsOpen();
+    }
+
+    @Test
+    public void backup_whenTheSnapshotCantBeMade_fails() throws Exception {
+        // Something that isn't a file sits where the snapshot goes
+        File snapshot = context.getDatabasePath(SQLiteBackupHelper.EXPORT_DB_NAME);
+        assertTrue(snapshot.mkdirs());
+        File inside = writeBytes(new File(snapshot, "x"), new byte[1]);
+        try {
+            IOException e = assertThrows(IOException.class, () -> SQLiteBackupHelper.backupDB(
+                    context, Uri.fromFile(new File(workDir, "backup.dbk")), true));
+
+            assertTrue(e.getMessage(), e.getMessage().contains("snapshot"));
+            assertFalse(new File(workDir, "backup.dbk").exists());
+            assertCurrentJournalIsOpen();
+        } finally {
+            inside.delete();
+            snapshot.delete();
+        }
+    }
+
+    @Test
+    public void backupWithCheckpoint_whileTheJournalIsBeingRead_failsInsteadOfMissingChanges()
+            throws Exception {
+        SQLiteDatabase db = SQLiteJournalHelper.getInstance(context).getWritableDatabase();
+        db.enableWriteAheadLogging();
+        // Another connection in the middle of reading an older state of the journal
+        try (SQLiteDatabase reader = SQLiteDatabase.openDatabase(
+                context.getDatabasePath(SQLiteJournalHelper.DB_NAME).getPath(), null,
+                SQLiteDatabase.OPEN_READWRITE | SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING)) {
+            reader.beginTransactionReadOnly();
+            try {
+                assertEquals(1, count(reader, "Groups"));
+                SQLiteJournalHelper.getInstance(context).groups
+                        .insert(new StudyGroup(null, "Added just now"));
+
+                IOException e = assertThrows(IOException.class, () -> SQLiteBackupHelper.backupDB(
+                        context, Uri.fromFile(new File(workDir, "backup.dbk")), false));
+
+                assertTrue(e.getMessage(), e.getMessage().contains("busy"));
+            } finally {
+                reader.endTransaction();
+            }
+        }
+        assertFalse(context.getDatabasePath(SQLiteBackupHelper.EXPORT_DB_NAME).exists());
+    }
+
+    private void assertCurrentJournalIsOpen() {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getInstance(context);
+        assertTrue("the journal is open", dbHelper.getWritableDatabase().isOpen());
+        assertEquals(1, dbHelper.groups.getAll(null).size());
+        assertEquals(CURRENT_GROUP, dbHelper.groups.getAll(null).get(0).getCode());
+        assertFalse(context.getDatabasePath(SQLiteBackupHelper.TEMP_DB_NAME).exists());
+    }
+
+    private File[] safetyCopies() {
+        File[] copies = context.getFilesDir().listFiles(
+                (dir, name) -> name.startsWith(SQLiteBackupHelper.BACKUP_DB_NAME_PREFIX));
+        return copies != null ? copies : new File[0];
     }
 
     private void assertRestoreRejected(File backup) {

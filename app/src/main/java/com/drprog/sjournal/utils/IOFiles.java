@@ -92,13 +92,6 @@ public class IOFiles {
         copyFile(context, sourceFileUri, currentDB);
     }
 
-    public static void restoreDB(Context context, String dbName, File backupFile) throws IOException {
-        File currentDB = context.getDatabasePath(dbName);
-        if (currentDB.exists()) currentDB.delete();
-        currentDB.createNewFile();
-        copyFile(backupFile, currentDB);
-    }
-
     public static boolean saveImage(Context context, Bitmap finalBitmap, Uri exportFileUri) {
         try (OutputStream out = context.getContentResolver().openOutputStream(exportFileUri)) {
             finalBitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
