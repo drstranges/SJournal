@@ -1,6 +1,5 @@
 package com.drprog.sjournal.usecase;
 
-import static org.junit.Assert.assertTrue;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.blank.BlankTagHandler.CeilType;
@@ -14,9 +13,12 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import java.util.List;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * A teacher marks the students in a class: a mark from the scale or any other number, an
@@ -163,6 +165,145 @@ public class MarksUseCaseTest {
         android.widget.TextView fitted = app.markCell(ann, lab1);
         assertEquals("excellent work", fitted.getText().toString());
         assertTrue("smaller to fit", fitted.getTextSize() < normalSize);
+    }
+
+    //============================= Opening a cell again ===========================================
+
+    @Test
+    public void savedMark_isPickedWhenOpenedAgain() {
+        journal.mark(ann, lab1, 5);
+        app.relaunch();
+
+        JournalApp.Form form = tapCell(ann);
+
+        assertEquals("TAB_TAG_MARK", tab(form));
+        assertEquals(List.of(MARK_5), picked(form, R.id.gridViewMarks));
+        assertEquals("it can be taken back", android.view.View.VISIBLE,
+                     form.view(R.id.button_delete).getVisibility());
+    }
+
+    @Test
+    public void savedMarkOffTheScale_isShownOnTheOtherTile() {
+        journal.mark(ann, lab1, 100);
+        app.relaunch();
+
+        JournalApp.Form form = tapCell(ann);
+
+        assertEquals(List.of(OTHER_MARK), picked(form, R.id.gridViewMarks));
+        assertEquals("100", tileText(form, R.id.gridViewMarks, OTHER_MARK));
+        form.tapItem(R.id.gridViewMarks, OTHER_MARK);
+        assertEquals("typed in before", "100", typedIn());
+    }
+
+    @Test
+    public void savedAbsence_isPickedWhenOpenedAgain() {
+        journal.absent(ann, lab1);
+        app.relaunch();
+
+        JournalApp.Form form = tapCell(ann);
+
+        assertEquals("TAB_TAG_MARK", tab(form));
+        assertEquals(List.of(ABSENT), picked(form, R.id.gridViewMarks));
+    }
+
+    @Test
+    public void savedNote_isPickedWhenOpenedAgain() {
+        journal.symbol(ann, lab1, "+");
+        app.relaunch();
+
+        JournalApp.Form form = tapCell(ann);
+
+        assertEquals("TAB_TAG_SYMBOL", tab(form));
+        assertEquals(List.of(PLUS), picked(form, R.id.gridViewSymbols));
+        form.tapItem(R.id.gridViewMarks, OTHER_MARK);
+        assertEquals("a note is not a mark to start from", "", typedIn());
+    }
+
+    @Test
+    public void ownNote_isShownOnTheOtherTile_andTypedInAgain() {
+        journal.symbol(ann, lab1, "well done");
+        app.relaunch();
+
+        JournalApp.Form form = tapCell(ann);
+
+        assertEquals("TAB_TAG_SYMBOL", tab(form));
+        assertEquals(List.of(OTHER_SYMBOL), picked(form, R.id.gridViewSymbols));
+        assertEquals("well done", tileText(form, R.id.gridViewSymbols, OTHER_SYMBOL));
+        form.tapItem(R.id.gridViewSymbols, OTHER_SYMBOL);
+        assertEquals("well done", typedIn());
+        app.enterAndConfirm("better");
+        assertStored(StudyMark.TYPE_SYMBOL, null, "better");
+    }
+
+    //============================= What is not saved ==============================================
+
+    @Test
+    public void emptyOrBlankNote_isNotSaved() {
+        JournalApp.Form form = tapCell(ann);
+        form.tapItem(R.id.gridViewSymbols, OTHER_SYMBOL);
+        app.enterAndConfirm(" ");
+        form.tapItem(R.id.gridViewSymbols, OTHER_SYMBOL);
+        app.enterAndConfirm("");
+
+        assertNull(app.db().marks.get(ann, lab1));
+        assertTrue("the dialog stays", app.isShown(BlankFragment.KEY_DIALOG_MARK_AUD));
+    }
+
+    @Test
+    public void emptyMark_isNotSaved() {
+        JournalApp.Form form = tapCell(ann);
+        form.tapItem(R.id.gridViewMarks, OTHER_MARK);
+        app.enterAndConfirm("");
+
+        assertNull(app.db().marks.get(ann, lab1));
+        assertTrue(app.isShown(BlankFragment.KEY_DIALOG_MARK_AUD));
+    }
+
+    @Test
+    public void noNotesInSettings_onlyTheOtherTileIsLeft() {
+        app.givenPref(PrefsManager.PREFS_SYMBOL_USER_SET, "");
+        app.relaunch();
+
+        JournalApp.Form form = tapCell(ann);
+        android.widget.Adapter notes =
+                ((android.widget.GridView) form.view(R.id.gridViewSymbols)).getAdapter();
+        assertEquals(1, notes.getCount());
+
+        form.tapItem(R.id.gridViewSymbols, 0);
+        app.enterAndConfirm("ok");
+        assertStored(StudyMark.TYPE_SYMBOL, null, "ok");
+    }
+
+    private static String tab(JournalApp.Form form) {
+        return ((android.widget.TabHost) form.view(R.id.tabHost)).getCurrentTabTag();
+    }
+
+    /** The tiles shown as picked: the saved mark or note. */
+    private static List<Integer> picked(JournalApp.Form form, int gridId) {
+        android.widget.GridView grid = (android.widget.GridView) form.view(gridId);
+        List<Integer> picked = new java.util.ArrayList<Integer>();
+        for (int i = 0; i < grid.getAdapter().getCount(); i++) {
+            android.graphics.drawable.Drawable bg =
+                    grid.getAdapter().getView(i, null, grid).getBackground();
+            if (bg instanceof android.graphics.drawable.ColorDrawable
+                    && ((android.graphics.drawable.ColorDrawable) bg).getColor()
+                    == android.graphics.Color.RED) {
+                picked.add(i);
+            }
+        }
+        return picked;
+    }
+
+    private static String tileText(JournalApp.Form form, int gridId, int position) {
+        android.widget.GridView grid = (android.widget.GridView) form.view(gridId);
+        return ((android.widget.TextView) grid.getAdapter().getView(position, null, grid)
+                .findViewById(android.R.id.text1)).getText().toString();
+    }
+
+    /** What the typing box shows when it opens. */
+    private String typedIn() {
+        return ((android.widget.EditText) app.alert().findViewById(android.R.id.edit)).getText()
+                .toString();
     }
 
     private JournalApp.Form tapCell(long studentId) {

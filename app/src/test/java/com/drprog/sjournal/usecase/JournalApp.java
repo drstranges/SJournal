@@ -421,6 +421,11 @@ final class JournalApp {
             return this;
         }
 
+        Form uncheck(int checkBoxId) {
+            ((CheckBox) view(checkBoxId)).setChecked(false);
+            return this;
+        }
+
         Form select(int spinnerId, Object item) {
             Spinner spinner = (Spinner) view(spinnerId);
             for (int i = 0; i < spinner.getCount(); i++) {

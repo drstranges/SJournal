@@ -16,6 +16,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -108,6 +109,44 @@ public class CatalogUseCaseTest {
 
         assertNull(app.db().groups.get(otherGroup));
         assertNotNull(app.db().groups.get(journal.groupId));
+    }
+
+    @Test
+    public void groupRenamed_notToTheCodeOfAnother() {
+        long otherGroup = app.db().groups.insert(new StudyGroup(null, "IT-12"));
+        app.launch();
+
+        app.menu(R.id.menu_group_update);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        assertEquals("the journal's group to start with", "IT-11", form.text(R.id.edit));
+        form.type(R.id.edit, "IT-12").ok();
+        assertEquals(app.string(R.string.error_entry_exists), form.error(R.id.edit).toString());
+        assertEquals("IT-11", app.db().groups.get(journal.groupId).getCode());
+
+        // Another group, picked in the list
+        form.select(R.id.spinner, "IT-12");
+        assertEquals("IT-12", form.text(R.id.edit));
+        form.ok();
+        assertFalse("its own code is fine", app.isShown(BlankFragment.KEY_DIALOG_AUD));
+
+        app.menu(R.id.menu_group_update);
+        app.form(BlankFragment.KEY_DIALOG_AUD).select(R.id.spinner, "IT-12")
+                .type(R.id.edit, "IT-22").ok();
+        assertEquals("IT-22", app.db().groups.get(otherGroup).getCode());
+        assertEquals("IT-11", app.db().groups.get(journal.groupId).getCode());
+    }
+
+    @Test
+    public void groupWithStudents_keptIfTheWarningIsCancelled() {
+        app.launch();
+
+        app.menu(R.id.menu_group_delete);
+        app.form(BlankFragment.KEY_DIALOG_AUD).check(R.id.checkBox).ok();
+        app.alert().getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+        app.settle();
+
+        assertNotNull(app.db().groups.get(journal.groupId));
+        assertEquals(2, app.db().students.getStudentsByGroupId(journal.groupId).size());
     }
 
     //============================= Subjects =======================================================

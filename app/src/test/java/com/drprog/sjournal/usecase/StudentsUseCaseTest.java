@@ -258,6 +258,105 @@ public class StudentsUseCaseTest {
         assertEquals("text/*", intent.getType());
     }
 
+    @Test
+    public void studentIdNumber_changed_keepsTheirMarksAndGroup() {
+        long brown = journal.student(0);
+        long adams = journal.addStudent("Adams");
+        long lab = journal.addClass("L1", "2026-09-01");
+        journal.mark(brown, lab, 8);
+        app.givenPref(PrefsManager.PREFS_MANUAL_STUDENT_ID, true);
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        assertEquals(String.valueOf(brown), form.text(R.id.editId));
+        form.type(R.id.editId, String.valueOf(adams)).ok();
+        assertEquals("another student's", app.string(R.string.error_student_id_exist),
+                     form.error(R.id.editId).toString());
+
+        form.type(R.id.editId, "20260001").ok();
+
+        assertNull(app.db().students.get(brown));
+        assertEquals("Brown", app.db().students.get(20260001L).getLastName());
+        assertEquals(1, app.db().groups.getGroupsByStudentId(20260001L).size());
+        assertEquals("8", app.mark(20260001L, lab));
+    }
+
+    @Test
+    public void studentIdNumber_keptAsItIs_isNotTaken() {
+        long brown = journal.student(0);
+        app.givenPref(PrefsManager.PREFS_MANUAL_STUDENT_ID, true);
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        app.form(BlankFragment.KEY_DIALOG_AUD).type(R.id.editFirstName, "Bob").ok();
+
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_AUD));
+        assertEquals("Bob", app.db().students.get(brown).getFirstName());
+    }
+
+    @Test
+    public void studentWithoutAGroup_isNotSaved() {
+        long brown = journal.student(0);
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        app.tap(form.view(R.id.buttonGroupsChoice));
+        app.checkItems(0); // unchecks the only group
+        app.confirm();
+        form.type(R.id.editFirstName, "Bob").ok();
+
+        assertEquals(app.string(R.string.dialog_student_add_group_not_selected), app.toast());
+        assertTrue(app.isShown(BlankFragment.KEY_DIALOG_AUD));
+        assertEquals("Ann", app.db().students.get(brown).getFirstName());
+        assertEquals(1, app.db().groups.getGroupsByStudentId(brown).size());
+    }
+
+    @Test
+    public void newStudentWithoutAGroup_isNotAdded() {
+        app.launch();
+        app.menu(R.id.menu_student_add);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        app.tap(form.view(R.id.buttonGroupsChoice));
+        app.checkItems(0);
+        app.confirm();
+        form.type(R.id.editLastName, "Adams").type(R.id.editFirstName, "John").ok();
+
+        assertEquals(app.string(R.string.dialog_student_add_group_not_selected), app.toast());
+        assertEquals(1, app.db().students.getAll(null).size());
+    }
+
+    @Test
+    public void middleName_mayBeLeftOut_butNotStartWithASpace() {
+        long brown = journal.student(0);
+        Student withMiddle = app.db().students.get(brown);
+        withMiddle.setMiddleName("Maria");
+        app.db().students.update(brown, withMiddle);
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        form.type(R.id.editMiddleName, " Maria").ok();
+        assertEquals(app.string(R.string.error_entry_start_with_space),
+                     form.error(R.id.editMiddleName).toString());
+
+        form.type(R.id.editMiddleName, "").ok();
+        assertNull(app.db().students.get(brown).getMiddleName());
+
+        app.menu(R.id.menu_student_add);
+        form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        form.type(R.id.editLastName, "Adams").type(R.id.editFirstName, "John")
+                .type(R.id.editMiddleName, " Q").ok();
+        assertNotNull(form.error(R.id.editMiddleName));
+        form.type(R.id.editMiddleName, "").ok();
+        assertNull(student("Adams").getMiddleName());
+    }
+
     private static String clip(android.content.ClipboardManager clipboard) {
         return clipboard.getPrimaryClip().getItemAt(0).getText().toString();
     }
