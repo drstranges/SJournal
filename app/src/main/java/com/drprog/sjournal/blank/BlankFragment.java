@@ -187,7 +187,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                 case ADD_COL_CEIL_SUM:
                     break;
             }
-           // Log.d(DebugUtils.TAG_DEBUG, "-----Blank.onLongClick: " + tagHandler.getCeilType());
         }
     };
 
@@ -347,7 +346,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         blank = new Blank(getActivity(), null, R.string.fio);
 
 
-        //Log.d(DebugUtils.TAG_DEBUG, "-----BlankFragmen.onCreateView-----");
         return rootView;
     }
 
@@ -365,7 +363,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     public void onDestroy() {
         super.onDestroy();
         saveStateInPrefs();
-        //Log.d(DebugUtils.TAG_DEBUG, "---BlankFragment.onDestroy------------------------");
     }
 
     @Override
@@ -385,7 +382,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         outState.putString(KEY_EXPORT_KEY, exportKey.name());
         outState.putParcelable(KEY_EXPORT_FILE_URI, exportFileUri);
         saveStateInPrefs();
-        //Log.d(DebugUtils.TAG_DEBUG, "---BlankFragment.onSaveInstanceState------------------------");
     }
 
     private void restoreInstanceState(Bundle savedInstanceState) {

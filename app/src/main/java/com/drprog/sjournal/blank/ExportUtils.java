@@ -65,7 +65,6 @@ public class ExportUtils {
 
         //view.measure(LinearLayout.MeasureSpec.makeMeasureSpec(view.getMeasuredWidth(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(view.getMeasuredHeight(), View.MeasureSpec.EXACTLY));
         view.layout(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight());
-        //DebugUtils.testImport(view);
 
         Runtime runtime = Runtime.getRuntime();
         long availableBytes = runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory());

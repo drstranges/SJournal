@@ -179,8 +179,6 @@ public abstract class SQLBaseTable<T> {
                                       new String[]{String.valueOf(oldId)});
         } catch (SQLException e) {
             e.printStackTrace();
-//            Log.e(DebugUtils.TAG_DEBUG,
-//                  "Error updating:" + " Table " + getTableName() + "; id = " + oldId, e);
             return -1;
         }
     }
@@ -191,8 +189,6 @@ public abstract class SQLBaseTable<T> {
             return sqlDatabase.update(getTableName(), cv, selection, selectionArgs);
         } catch (SQLException e) {
             e.printStackTrace();
-//            Log.e(DebugUtils.TAG_DEBUG, "Error updating:" + " Table " + getTableName()
-//                    + "; class = " + item.getClass(), e);
             return -1;
         }
     }

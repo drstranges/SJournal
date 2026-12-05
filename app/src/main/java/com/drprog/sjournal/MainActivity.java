@@ -71,7 +71,6 @@ public class MainActivity extends Activity {
         BlankFragment blankFragment =
                 (BlankFragment) getFragmentManager().findFragmentByTag(BlankFragment.TAG);
         if (blankFragment == null) {
-            //DebugUtils.initDatabase(getApplicationContext());
             blankFragment = new BlankFragment();
             getFragmentManager().beginTransaction()
                     .add(R.id.mainContainer, blankFragment, BlankFragment.TAG)
@@ -83,7 +82,6 @@ public class MainActivity extends Activity {
         SQLiteJournalHelper.getWritableInstance(this);
         SQLiteProfileHelper.getInstance(this, true);
 
-        //Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onCreate-----");
 
 
     }
@@ -91,13 +89,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-       // Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onStart-----");
     }
 
     @Override
     protected void onRestart() {
         super.onRestart();
-        //Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onRestart-----");
     }
 
     @Override
@@ -106,8 +102,6 @@ public class MainActivity extends Activity {
         resumedActivity = this;
         showDbOperationResult();
         //SQLiteJournalHelper.getInstance(getApplicationContext(), true);
-        //Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onResume-----");
-        //Log.d(DebugUtils.TAG_DEBUG, "" + sqLiteDatabase);
     }
 
     @Override
@@ -115,21 +109,18 @@ public class MainActivity extends Activity {
         super.onPause();
         if (resumedActivity == this) resumedActivity = null;
 
-       // Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onPause-----");
 
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-       // Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onStop-----");
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
         handler.removeCallbacks(cancelExitConfirm);
-       // Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onDestroy-----");
     }
 
 
@@ -151,10 +142,6 @@ public class MainActivity extends Activity {
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
         int id = item.getItemId();
-        //                if (item.getTitle().equals("Debug: Clear DB")) {
-        //                    DebugUtils.initDatabase(getApplicationContext());
-        //                    return true;
-        //                }
         //                if (item.getTitle().equals("Test 1")) {
         //                    showTest1();
         //                    return true;
@@ -201,10 +188,6 @@ public class MainActivity extends Activity {
             RunUtils.showToast(this,R.string.error);
         }
     }
-
-//    private void showTest1() {
-//        DebugUtils.deleteJournalDatabase(getApplicationContext());
-//    }
 
 
     private void onDbBackupOptionClicked() {
