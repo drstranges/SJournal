@@ -24,23 +24,35 @@ public class JournalImporter {
     public static final int FIELD_NOTE = 7;
 
     public static List<Student> importStudentsFromFile(Uri fileUri, String charsetName) {
-        List<Student> studentList = new ArrayList<Student>();
-        List<String> stringList = null;
+        List<String> stringList;
         try {
             stringList = IOFiles.readFileEx(App.sInstance, fileUri, charsetName);
         } catch (IOException e) {
-            return studentList;
+            return new ArrayList<Student>();
         }
-        if (stringList.isEmpty()) return studentList;
+        return parseStudents(stringList);
+    }
+
+    /**
+     * One student per line: [id;]last name;first name;middle name;email;mobile;phone;note,
+     * separated by ';' or ','. Leading empty columns are skipped.
+     */
+    public static List<Student> parseStudents(List<String> stringList) {
+        List<Student> studentList = new ArrayList<Student>();
         String[] splitStrings;
         boolean isWithId;
         String numStr;
         for (String string : stringList) {
             string = string.replaceAll("\\p{C}", "");
+            // A blank line or empty columns only
+            if (string.replaceAll("[;,\\s]", "").isEmpty()) continue;
             splitStrings = string.split(";");
             if (splitStrings.length < 2) {
                 splitStrings = string.split(",");
                 if (splitStrings.length == 0) continue;
+            }
+            for (int i = 0; i < splitStrings.length; i++) {
+                splitStrings[i] = splitStrings[i].trim();
             }
             int initPos = 0;
             while (splitStrings.length > initPos + 1 && splitStrings[initPos].equals("")) {
@@ -50,7 +62,12 @@ public class JournalImporter {
             isWithId = isNumeric(splitStrings[initPos + FIELD_ID]);
             Student student = new Student();
             if (isWithId) {
-                student.setId(Long.parseLong(splitStrings[initPos + FIELD_ID]));
+                try {
+                    student.setId(Long.parseLong(splitStrings[initPos + FIELD_ID]));
+                } catch (NumberFormatException e) {
+                    // Too long: shown as an invalid ID in the preview and not imported
+                    student.setId(-1L);
+                }
             } else { initPos--; }
             int length = splitStrings.length - initPos;
             if (length > FIELD_LAST_NAME) {

@@ -275,7 +275,6 @@ public class Blank {
 
     //TODO: Reuse Views.
     public LinearLayout drawBlank() {
-        //long startTime = DebugUtils.getNanoTime();
 
         assert (blankLayout != null);
 //Init bgColor_Table and bgColor_Blank
@@ -291,13 +290,11 @@ public class Blank {
 //AddMarks
         drawMarkViews();
 
-       // DebugUtils.log_d("Delay of Blank.Draw() = " + (DebugUtils.getNanoTime() - startTime));
 
         return blankLayout;
     }
 
     public LinearLayout drawSummaryBlank() {
-        //long startTime = DebugUtils.getNanoTime();
 
         assert (blankLayout != null);
 //Init bgColor_Table and bgColor_Blank
@@ -312,9 +309,6 @@ public class Blank {
         drawStudentViews();
 //AddMarks
         drawSumValuesViews();
-//
-//        DebugUtils
-//                .log_d("Delay of SummaryBlank.Draw() = " + (DebugUtils.getNanoTime() - startTime));
 
         return blankLayout;
 
@@ -685,7 +679,6 @@ public class Blank {
                 tagHandler.setStudentId(studentList.get(i).getId());
                 tagHandler.setTextView(nameBody);
                 nameBody.setTag(tagHandler);
-                //DebugUtils.testStudentCols(nameBody);
                 layoutLeft.addView(nameBody);
 
             }
@@ -826,7 +819,6 @@ public class Blank {
                 tagHandler.setTextView(addClassViewBody);
                 addClassViewBody.setTag(tagHandler);
 
-                //DebugUtils.testAddCol(addClassViewBody);
 
                 layoutRight.addView(addClassViewBody);
 

@@ -90,10 +90,13 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
 
     private static final String KEY_LAST_GST_HANDLER_TITLE = "KEY_LAST_GST_HANDLER_TITLE";
+    private static final String KEY_BLANK_SUMMARY = "KEY_BLANK_SUMMARY";
+    private static final String KEY_EXPORT_KEY = "KEY_EXPORT_KEY";
+    private static final String KEY_EXPORT_FILE_URI = "KEY_EXPORT_FILE_URI";
     public static final int REQUEST_CODE_CHECK_CALENDAR_PERMISSION = 3001;
 
     private static enum ExportKey {NO_EXPORT, EXPORT_IMG, EXPORT_CSV}
-    private static final int REQUEST_CODE_PICK_EXPORT_LOCATION = 302;
+    static final int REQUEST_CODE_PICK_EXPORT_LOCATION = 302;
 
     private ProgressBar progressBar;
     private LinearLayout topChoiceBar;
@@ -184,12 +187,11 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                 case ADD_COL_CEIL_SUM:
                     break;
             }
-           // Log.d(DebugUtils.TAG_DEBUG, "-----Blank.onLongClick: " + tagHandler.getCeilType());
         }
     };
 
 
-    private boolean isBlankSummary = false;
+    boolean isBlankSummary = false;
 
     // Built with the current Activity; the data is loaded in the background, see loadBlank()
     private Blank blank;
@@ -344,7 +346,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         blank = new Blank(getActivity(), null, R.string.fio);
 
 
-        //Log.d(DebugUtils.TAG_DEBUG, "-----BlankFragmen.onCreateView-----");
         return rootView;
     }
 
@@ -362,7 +363,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     public void onDestroy() {
         super.onDestroy();
         saveStateInPrefs();
-        //Log.d(DebugUtils.TAG_DEBUG, "---BlankFragment.onDestroy------------------------");
     }
 
     @Override
@@ -377,13 +377,22 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (lastGstHandlerTitle != null){
             outState.putString(KEY_LAST_GST_HANDLER_TITLE, lastGstHandlerTitle);
         }
+        outState.putBoolean(KEY_BLANK_SUMMARY, isBlankSummary);
+        // An export waiting for its blank to load
+        outState.putString(KEY_EXPORT_KEY, exportKey.name());
+        outState.putParcelable(KEY_EXPORT_FILE_URI, exportFileUri);
         saveStateInPrefs();
-        //Log.d(DebugUtils.TAG_DEBUG, "---BlankFragment.onSaveInstanceState------------------------");
     }
 
     private void restoreInstanceState(Bundle savedInstanceState) {
-        if ((savedInstanceState != null) && (selectedGroupId == null && selectedSubjectId == null &&
-                selectedClassTypeId == null)) {
+        if (savedInstanceState == null) return;
+        isBlankSummary = savedInstanceState.getBoolean(KEY_BLANK_SUMMARY, isBlankSummary);
+        String savedExportKey = savedInstanceState.getString(KEY_EXPORT_KEY);
+        if (savedExportKey != null) exportKey = ExportKey.valueOf(savedExportKey);
+        Uri savedExportFileUri = savedInstanceState.getParcelable(KEY_EXPORT_FILE_URI);
+        if (savedExportFileUri != null) exportFileUri = savedExportFileUri;
+        if (selectedGroupId == null && selectedSubjectId == null &&
+                selectedClassTypeId == null) {
             if (savedInstanceState.containsKey(Constants.KEY_GROUP_ID)) {
                 selectedGroupId = savedInstanceState.getLong(Constants.KEY_GROUP_ID);
             }
@@ -428,6 +437,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.blank, menu);
         this.menu = menu;
+        updateBlankTypeMenuItem();
     }
 
     @Override
@@ -649,13 +659,19 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         getFragmentManager()
                 .popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
         isBlankSummary = !isBlankSummary;
+        updateBlankTypeMenuItem();
+        refreshBlank();
+    }
+
+    /** Offers the other blank type. */
+    private void updateBlankTypeMenuItem() {
+        if (menu == null) return;
         MenuItem menuItem = menu.findItem(R.id.menu_blank_type_select);
         if (isBlankSummary) {
             menuItem.setTitle(R.string.menu_blank_type_classes);
         } else {
             menuItem.setTitle(R.string.menu_blank_type_summary);
         }
-        refreshBlank();
     }
 
     private void refreshSemester(Integer newSemester) {

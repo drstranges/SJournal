@@ -76,10 +76,10 @@ public class TableRuleManagement {
         int res = 0;
         String sqlQ = "select count(*) from " + TABLE_NAME
                 + " where " + KEY_SUMMARY_ENTRY_ID + " = ? and " + KEY_RULE_ID + " = ?;";
-        Cursor cur = db.rawQuery(sqlQ, args);
-        if (DataCheck.checkCursor(cur)) {
-            res = cur.getInt(0);
-            cur.close();
+        try (Cursor cur = db.rawQuery(sqlQ, args)) {
+            if (DataCheck.checkCursor(cur)) {
+                res = cur.getInt(0);
+            }
         }
         return res > 0;
     }

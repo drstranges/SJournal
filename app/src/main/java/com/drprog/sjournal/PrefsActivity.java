@@ -1,7 +1,5 @@
 package com.drprog.sjournal;
 
-import android.annotation.TargetApi;
-import android.os.Build;
 import android.os.Bundle;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceFragment;
@@ -14,16 +12,6 @@ import java.util.List;
  * Created by Romka on 16.07.2014.
  */
 public class PrefsActivity extends PreferenceActivity {
-
-//    public static PrefsActivity newInstance(){
-//        PrefsActivity prefsActivity = new PrefsActivity(){
-//            @Override
-//            protected boolean isValidFragment(String fragmentName) {
-//                return true;
-//            }
-//        };
-//        return prefsActivity;
-//    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,29 +51,11 @@ public class PrefsActivity extends PreferenceActivity {
         }
     }
 
-//    @Override
-//    protected boolean isValidFragment(String fragmentName) {
-//        if(PrefsActivity.class.getName().equals(fragmentName)){
-//            return true;
-//        }
-//        if(PrefsFragmentBlank.class.getName().equals(fragmentName)){
-//            return true;
-//        }
-//        if(PrefsFragmentGeneral.class.getName().equals(fragmentName)){
-//            return true;
-//        }
-//        return false;
-//    }
-
-
-    @TargetApi(Build.VERSION_CODES.KITKAT)
+    /** Only the screens from {@code prefs_headers} can be opened by an intent extra. */
+    @Override
     protected boolean isValidFragment(String fragmentName) {
-//            return PrefsActivity.class.getName().equals(fragmentName)
-//                    || PrefsFragmentGeneral.class.getName().equals(fragmentName)
-//                    || PrefsFragmentBlank.class.getName().equals(fragmentName)
-//                    || super.isValidFragment(fragmentName);
-        return true;
-
+        return PrefsFragmentGeneral.class.getName().equals(fragmentName)
+                || PrefsFragmentBlank.class.getName().equals(fragmentName)
+                || PrefsFragmentBlankSummary.class.getName().equals(fragmentName);
     }
-
 }

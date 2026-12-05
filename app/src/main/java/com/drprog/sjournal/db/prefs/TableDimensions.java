@@ -119,70 +119,70 @@ public class TableDimensions extends SQLBaseTable<Dimensions> {
         Dimensions item = new Dimensions(mainContext);
         int columnIndex;
 
-        columnIndex = cur.getColumnIndex(KEY_PROFILE_NAME);
+        columnIndex = cur.getColumnIndexOrThrow(KEY_PROFILE_NAME);
         item.setProfileName(cur.getString(columnIndex));
 
-        columnIndex = cur.getColumnIndex(KEY_ENTRY_KEY);
+        columnIndex = cur.getColumnIndexOrThrow(KEY_ENTRY_KEY);
         item.setKey(cur.getInt(columnIndex));
 
-        columnIndex = cur.getColumnIndex(KEY_TEXT_SIZE);
+        columnIndex = cur.getColumnIndexOrThrow(KEY_TEXT_SIZE);
         if (cur.isNull(columnIndex)) { item.setTextSize(null); } else {
             item.setTextSize(cur.getInt(columnIndex));
         }
 
-        columnIndex = cur.getColumnIndex(KEY_TEXT_STYLE);
+        columnIndex = cur.getColumnIndexOrThrow(KEY_TEXT_STYLE);
         if (cur.isNull(columnIndex)) { item.setTextStyle(null); } else {
             item.setTextStyle(cur.getInt(columnIndex));
         }
 
-        columnIndex = cur.getColumnIndex(KEY_TEXT_COLOR);
+        columnIndex = cur.getColumnIndexOrThrow(KEY_TEXT_COLOR);
         if (cur.isNull(columnIndex)) { item.setTextColor(null); } else {
             item.setTextColor(cur.getInt(columnIndex));
         }
 
-        columnIndex = cur.getColumnIndex(KEY_TEXT_GRAVITY);
+        columnIndex = cur.getColumnIndexOrThrow(KEY_TEXT_GRAVITY);
         if (cur.isNull(columnIndex)) { item.setGravity(null); } else {
             item.setGravity(cur.getInt(columnIndex));
         }
 
-//        columnIndex = cur.getColumnIndex(KEY_TEXT_SINGLE_LINE);
+//        columnIndex = cur.getColumnIndexOrThrow(KEY_TEXT_SINGLE_LINE);
 //        if (cur.getInt(columnIndex) == 0) { item.setSingleTextLine(false); } else {
 //            item.setSingleTextLine(true);
 //        }
 
-        columnIndex = cur.getColumnIndex(KEY_TEXT_MAX_LINES);
+        columnIndex = cur.getColumnIndexOrThrow(KEY_TEXT_MAX_LINES);
         if (cur.isNull(columnIndex)) { item.setMaxLines(null); } else {
             item.setMaxLines(cur.getInt(columnIndex));
         }
 
 
-        columnIndex = cur.getColumnIndex(KEY_BACKGROUND_COLOR);
+        columnIndex = cur.getColumnIndexOrThrow(KEY_BACKGROUND_COLOR);
         if (cur.isNull(columnIndex)) { item.setBgColor(null); } else {
             item.setBgColor(cur.getInt(columnIndex));
         }
 
-        columnIndex = cur.getColumnIndex(KEY_WIDTH);
+        columnIndex = cur.getColumnIndexOrThrow(KEY_WIDTH);
         if (cur.isNull(columnIndex)) { item.setViewWidth(null); } else {
             item.setViewWidth(cur.getInt(columnIndex));
         }
 
-        if (!(cur.isNull(cur.getColumnIndex(KEY_LAYOUT_WIDTH)) || cur.isNull(cur
-                                                                                     .getColumnIndex(
+        if (!(cur.isNull(cur.getColumnIndexOrThrow(KEY_LAYOUT_WIDTH)) || cur.isNull(cur
+                                                                                     .getColumnIndexOrThrow(
                                                                                              KEY_LAYOUT_HEIGHT)))) {
-            item.setLayout(cur.getInt(cur.getColumnIndex(KEY_LAYOUT_WIDTH)),
-                           cur.getInt(cur.getColumnIndex(KEY_LAYOUT_HEIGHT)));
+            item.setLayout(cur.getInt(cur.getColumnIndexOrThrow(KEY_LAYOUT_WIDTH)),
+                           cur.getInt(cur.getColumnIndexOrThrow(KEY_LAYOUT_HEIGHT)));
         }
 
-        int m_left = cur.getInt(cur.getColumnIndex(KEY_MARGINS_LEFT));
-        int m_top = cur.getInt(cur.getColumnIndex(KEY_MARGINS_TOP));
-        int m_right = cur.getInt(cur.getColumnIndex(KEY_MARGINS_RIGHT));
-        int m_bottom = cur.getInt(cur.getColumnIndex(KEY_MARGINS_BOTTOM));
+        int m_left = cur.getInt(cur.getColumnIndexOrThrow(KEY_MARGINS_LEFT));
+        int m_top = cur.getInt(cur.getColumnIndexOrThrow(KEY_MARGINS_TOP));
+        int m_right = cur.getInt(cur.getColumnIndexOrThrow(KEY_MARGINS_RIGHT));
+        int m_bottom = cur.getInt(cur.getColumnIndexOrThrow(KEY_MARGINS_BOTTOM));
         item.setMargins(m_left, m_top, m_right, m_bottom);
 
-        int p_left = cur.getInt(cur.getColumnIndex(KEY_TEXT_PADDING_LEFT));
-        int p_top = cur.getInt(cur.getColumnIndex(KEY_TEXT_PADDING_TOP));
-        int p_right = cur.getInt(cur.getColumnIndex(KEY_TEXT_PADDING_RIGHT));
-        int p_bottom = cur.getInt(cur.getColumnIndex(KEY_TEXT_PADDING_BOTTOM));
+        int p_left = cur.getInt(cur.getColumnIndexOrThrow(KEY_TEXT_PADDING_LEFT));
+        int p_top = cur.getInt(cur.getColumnIndexOrThrow(KEY_TEXT_PADDING_TOP));
+        int p_right = cur.getInt(cur.getColumnIndexOrThrow(KEY_TEXT_PADDING_RIGHT));
+        int p_bottom = cur.getInt(cur.getColumnIndexOrThrow(KEY_TEXT_PADDING_BOTTOM));
         item.setPadding(p_left, p_top, p_right, p_bottom);
 
         return item;
@@ -222,17 +222,17 @@ public class TableDimensions extends SQLBaseTable<Dimensions> {
     public String getCurrentProfile() {
         byte[] blob = new byte[0];
         String currentProfile = null;
-        Cursor cur = sqlDatabase.query(
+        try (Cursor cur = sqlDatabase.query(
                 TABLE_NAME_UTILS,
                 null,
                 KEY_ENTRY_KEY + " = ?",
                 new String[]{ENTRY_CURRENT_PROFILE},
                 null,
                 null,
-                null);
-        if (DataCheck.checkCursor(cur)) {
-            blob = cur.getBlob(cur.getColumnIndex(KEY_VALUE));
-            cur.close();
+                null)) {
+            if (DataCheck.checkCursor(cur)) {
+                blob = cur.getBlob(cur.getColumnIndexOrThrow(KEY_VALUE));
+            }
         }
 
         if ((blob != null) && (blob.length > 0)) {

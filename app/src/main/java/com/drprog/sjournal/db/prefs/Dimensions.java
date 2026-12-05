@@ -362,7 +362,6 @@ public class Dimensions implements Parcelable {
             //v.setPadding(0,7,7,0);
             v.setIncludeFontPadding(false);
 
-            //DebugUtils.testMaxLines(v);
             //v.setMaxLines(1);
             //v.setLineSpacing(v.getLineSpacingExtra(),v.getLineSpacingMultiplier());
             //v.getExtendedPaddingBottom()

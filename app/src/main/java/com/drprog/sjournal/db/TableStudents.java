@@ -51,14 +51,14 @@ public class TableStudents extends SQLBaseTable<Student> {
     @Override
     protected Student loadDbItem(Cursor cur) {
         Student item = new Student();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        item.setLastName(cur.getString(cur.getColumnIndex(KEY_NAME_LAST)));
-        item.setFirstName(cur.getString(cur.getColumnIndex(KEY_NAME_FIRST)));
-        item.setMiddleName(cur.getString(cur.getColumnIndex(KEY_NAME_MIDDLE)));
-        item.setEmail(cur.getString(cur.getColumnIndex(KEY_EMAIL)));
-        item.setMobilePhone(cur.getString(cur.getColumnIndex(KEY_PHONE_MOB)));
-        item.setPhone(cur.getString(cur.getColumnIndex(KEY_PHONE)));
-        item.setNote(cur.getString(cur.getColumnIndex(KEY_NOTE)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        item.setLastName(cur.getString(cur.getColumnIndexOrThrow(KEY_NAME_LAST)));
+        item.setFirstName(cur.getString(cur.getColumnIndexOrThrow(KEY_NAME_FIRST)));
+        item.setMiddleName(cur.getString(cur.getColumnIndexOrThrow(KEY_NAME_MIDDLE)));
+        item.setEmail(cur.getString(cur.getColumnIndexOrThrow(KEY_EMAIL)));
+        item.setMobilePhone(cur.getString(cur.getColumnIndexOrThrow(KEY_PHONE_MOB)));
+        item.setPhone(cur.getString(cur.getColumnIndexOrThrow(KEY_PHONE)));
+        item.setNote(cur.getString(cur.getColumnIndexOrThrow(KEY_NOTE)));
         return item;
     }
 
@@ -78,14 +78,14 @@ public class TableStudents extends SQLBaseTable<Student> {
 
     public List<Student> getStudentsByGroupId(long groupId) {
         List<Student> itemList = new ArrayList<Student>();
-        Cursor cur = TableGroupManagement.getStudents(sqlDatabase, groupId);
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                Student item = loadDbItem(cur);
-                itemList.add(item);
+        try (Cursor cur = TableGroupManagement.getStudents(sqlDatabase, groupId)) {
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    Student item = loadDbItem(cur);
+                    itemList.add(item);
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
         }
         return itemList;
     }
@@ -110,15 +110,15 @@ public class TableStudents extends SQLBaseTable<Student> {
                 TableMarks.KEY_STUDENT_ID
                 + " where table2." + TableMarks.KEY_CLASS_ID + " = ? and table2."
                 + TableMarks.KEY_TYPE + " = ? ;";
-        Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(classId),
-                String.valueOf(StudyMark.TYPE_ABSENT)});
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                Student item = loadDbItem(cur);
-                itemList.add(item);
+        try (Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(classId),
+                String.valueOf(StudyMark.TYPE_ABSENT)})) {
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    Student item = loadDbItem(cur);
+                    itemList.add(item);
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
         }
         return itemList;
 

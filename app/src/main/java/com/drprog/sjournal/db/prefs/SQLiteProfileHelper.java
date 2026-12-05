@@ -43,8 +43,6 @@ public class SQLiteProfileHelper extends SQLiteOpenHelper {
             ourInstance = new SQLiteProfileHelper(context.getApplicationContext());
         }
         if (getWritableDb) ourInstance.getWritableDatabase();
-//        Log.d(DebugUtils.TAG_DEBUG,
-          //    "-----SQLiteProfileHelper.getInstance(" + context.getApplicationContext() + ")-----");
         return ourInstance;
     }
 

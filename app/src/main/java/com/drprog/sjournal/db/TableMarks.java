@@ -54,13 +54,13 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
     @Override
     protected StudyMark loadDbItem(Cursor cur) {
         StudyMark item = new StudyMark();
-        item.setId(cur.getLong(cur.getColumnIndex(KEY_ID)));
-        item.setStudentId(cur.getLong(cur.getColumnIndex(KEY_STUDENT_ID)));
-        item.setClassId(cur.getLong(cur.getColumnIndex(KEY_CLASS_ID)));
-        item.setType(cur.getInt(cur.getColumnIndex(KEY_TYPE)));
-        item.setMark(cur.getInt(cur.getColumnIndex(KEY_MARK)));
-        item.setSymbol(cur.getString(cur.getColumnIndex(KEY_SYMBOL)));
-        item.setNote(cur.getString(cur.getColumnIndex(KEY_NOTE)));
+        item.setId(cur.getLong(cur.getColumnIndexOrThrow(KEY_ID)));
+        item.setStudentId(cur.getLong(cur.getColumnIndexOrThrow(KEY_STUDENT_ID)));
+        item.setClassId(cur.getLong(cur.getColumnIndexOrThrow(KEY_CLASS_ID)));
+        item.setType(cur.getInt(cur.getColumnIndexOrThrow(KEY_TYPE)));
+        item.setMark(cur.getInt(cur.getColumnIndexOrThrow(KEY_MARK)));
+        item.setSymbol(cur.getString(cur.getColumnIndexOrThrow(KEY_SYMBOL)));
+        item.setNote(cur.getString(cur.getColumnIndexOrThrow(KEY_NOTE)));
         return item;
     }
 
@@ -93,15 +93,15 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
                 + TableClasses.KEY_SUBJECT_ID + " = ? and table3."
                 + TableClasses.KEY_CLASS_TYPE_ID + " = ? and table3." + TableClasses.KEY_SEMESTER
                 + " = ? ;";
-        Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(groupId),
-                String.valueOf(subjectId), String.valueOf(classTypeId), String.valueOf(semester)});
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                StudyMark item = loadDbItem(cur);
-                itemList.add(item);
+        try (Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(groupId),
+                String.valueOf(subjectId), String.valueOf(classTypeId), String.valueOf(semester)})) {
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    StudyMark item = loadDbItem(cur);
+                    itemList.add(item);
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
         }
         return itemList;
     }
@@ -114,15 +114,15 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
                 TableGroupManagement.KEY_STUDENT_ID
                 + " where table2." + TableGroupManagement.KEY_GROUP_ID + " = ? and table1."
                 + KEY_CLASS_ID + " = ? ;";
-        Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(groupId),
-                String.valueOf(classId)});
-        if (DataCheck.checkCursor(cur)) {
-            do {
-                StudyMark item = loadDbItem(cur);
-                itemList.add(item);
+        try (Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(groupId),
+                String.valueOf(classId)})) {
+            if (DataCheck.checkCursor(cur)) {
+                do {
+                    StudyMark item = loadDbItem(cur);
+                    itemList.add(item);
+                }
+                while (cur.moveToNext());
             }
-            while (cur.moveToNext());
-            cur.close();
         }
         return itemList;
     }
@@ -156,10 +156,10 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
                 String.valueOf(StudyMark.TYPE_ABSENT),
                 String.valueOf(classId),
                 String.valueOf(groupId)};
-        Cursor cur = sqlDatabase.rawQuery(sqlQ, args);
-        if (DataCheck.checkCursor(cur)) {
-            res = cur.getInt(0);
-            cur.close();
+        try (Cursor cur = sqlDatabase.rawQuery(sqlQ, args)) {
+            if (DataCheck.checkCursor(cur)) {
+                res = cur.getInt(0);
+            }
         }
         return res;
     }
@@ -192,10 +192,10 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
                         String.valueOf(studentId),
                         String.valueOf(subjectId),
                         String.valueOf(semester)};
-        Cursor cur = sqlDatabase.rawQuery(sqlQ, args);
-        if (DataCheck.checkCursor(cur)) {
-            res = cur.getInt(0);
-            cur.close();
+        try (Cursor cur = sqlDatabase.rawQuery(sqlQ, args)) {
+            if (DataCheck.checkCursor(cur)) {
+                res = cur.getInt(0);
+            }
         }
         return res;
     }

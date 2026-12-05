@@ -30,8 +30,8 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [x] 2.3 `ImportDialog` import: freeze is not released on error (no try/finally); one transaction per
       student instead of one for the whole import.
 - [x] 2.4 `SQLiteJournalHelper.frozeList` is a plain `ArrayList` mutated from several threads.
-- [ ] 2.5 State lost on rotation: `isBlankSummary`, `exportKey`, `exportFileUri` are not saved.
-- [ ] 2.6 Back handling: always-enabled `OnBackInvokedCallback` disables predictive back;
+- [x] 2.5 State lost on rotation: `isBlankSummary`, `exportKey`, `exportFileUri` are not saved.
+- [x] 2.6 Back handling: always-enabled `OnBackInvokedCallback` disables predictive back;
       `backPressCount` never resets.
 
 ## 3. Data and privacy
@@ -44,20 +44,20 @@ Findings from the code review of 2026-12-04. Paths are relative to
       Pre-migration snapshot is skipped if the target file exists.
 - [x] 3.3 A class with a `NULL` abbreviation (possible in DBs migrated from v2) crashes the journal view
       (`blank/Blank.java` `drawClassViews`: `str.isEmpty()` on `null`).
-- [ ] 3.4 Cursors are not closed on exceptions (`db/utils/SQLBaseTable.java`, `utils/CalendarSyncUtils.java`).
+- [x] 3.4 Cursors are not closed on exceptions (`db/utils/SQLBaseTable.java`, `utils/CalendarSyncUtils.java`).
 
 ## 4. Project health
 
-- [ ] 4.1 Tests: backup/restore/import, DB upgrade 2→3, `JournalImporter` parsing.
+- [x] 4.1 Tests: backup/restore/import, DB upgrade 2→3, `JournalImporter` parsing.
 - [ ] 4.2 Move secrets (keystores, `private_key.pepk`, `key.secret`, service-account JSON) out of the
       project folder; revoke the service-account key if unused.
-- [ ] 4.3 `app/build.gradle`: fails to configure without `secret/key.secret`; remove commented-out
+- [x] 4.3 `app/build.gradle`: fails to configure without `secret/key.secret`; remove commented-out
       flavors and dead dependency; consider Kotlin DSL + version catalog. `gradlew` is not executable.
-- [ ] 4.4 Cleanup: `PrefsActivity.isValidFragment` returns `true`; move `DebugUtils` to `src/debug/`;
-      hard-coded `"NaN"`; tracked `SJournal.iml`.
+- [x] 4.4 Cleanup: `PrefsActivity.isValidFragment` returns `true`; move `DebugUtils` to `src/debug/`
+      (it was all commented out, so it was deleted); hard-coded `"NaN"`; tracked `SJournal.iml`.
 - [ ] 4.5 Split `BlankFragment` (~1100 lines) and `Blank` (~970 lines); goes with 2.2.
 - [ ] 4.6 Accessibility: journal cells have no content descriptions; editing is long-press only.
-- [ ] 4.7 `lintFreeDebug` fails with 80 errors, all false positives: `NewApi` in `App.java` (the insets
+- [x] 4.7 `lintFreeDebug` fails with 80 errors, all false positives: `NewApi` in `App.java` (the insets
       callback is registered only on API 35+, add `@RequiresApi`) and `Range` on `getColumnIndex`
       (use `getColumnIndexOrThrow`). Fix them so lint can run in CI.
 

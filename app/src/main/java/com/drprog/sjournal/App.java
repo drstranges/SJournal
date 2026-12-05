@@ -1,5 +1,6 @@
 package com.drprog.sjournal;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.Application;
 import android.os.Build;
@@ -25,6 +26,7 @@ public class App extends Application {
      * Edge-to-edge is enforced since targetSdk 35, so content is drawn behind the action bar,
      * system bars and keyboard. Restore the old layout by padding the content frame.
      */
+    @TargetApi(Build.VERSION_CODES.VANILLA_ICE_CREAM) // registered only there, see onCreate()
     private static class EdgeToEdgeInsetsCallbacks implements ActivityLifecycleCallbacks {
         @Override
         public void onActivityPostCreated(Activity activity, Bundle savedInstanceState) {
