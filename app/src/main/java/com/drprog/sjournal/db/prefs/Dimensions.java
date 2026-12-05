@@ -150,7 +150,6 @@ public class Dimensions implements Parcelable {
 //        this.singleTextLine = singleTextLine;
 //    }
 
-
     public Integer getMaxLines() {
         return maxLines;
     }
@@ -303,24 +302,6 @@ public class Dimensions implements Parcelable {
 
     public int dipToPixels(int dp) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, displayMetrics);
-    }
-
-    public Dimensions setDimensionInDip(Integer viewWidthDip,                   //6
-            int marginsLeftDip,                     //10
-            int marginsTopDip,                      //11
-            int marginsRightDip,                    //12
-            int marginsBottomDip) {                 //13
-
-        if (viewWidthDip != null) {
-            this.viewWidth = dipToPixels(viewWidthDip);
-        } else {
-            this.viewWidth = null;
-        }
-        this.marginsLeft = dipToPixels(marginsLeftDip);
-        this.marginsTop = dipToPixels(marginsTopDip);
-        this.marginsRight = dipToPixels(marginsRightDip);
-        this.marginsBottom = dipToPixels(marginsBottomDip);
-        return this;
     }
 
     public void setStyle(TextView v) {

@@ -67,7 +67,6 @@ public class TableDimensions extends SQLBaseTable<Dimensions> {
             KEY_MARGINS_BOTTOM + " integer not null default 0, " +
             "primary key (" + KEY_ENTRY_KEY + ", " + KEY_PROFILE_NAME + "));";
 
-
     public static final String ENTRY_CURRENT_PROFILE = "CurrentProfile";
     public static final String KEY_VALUE = "Value";
     protected static final String SCRIPT_CREATE_UTILS_TABLE =
@@ -75,7 +74,6 @@ public class TableDimensions extends SQLBaseTable<Dimensions> {
                     KEY_ID + " integer primary key autoincrement, " +
                     KEY_ENTRY_KEY + " text not null, " +
                     KEY_VALUE + " blob not null);";
-
 
     private Context mainContext;
 
@@ -93,19 +91,6 @@ public class TableDimensions extends SQLBaseTable<Dimensions> {
     protected static void onCreateDb(SQLiteDatabase db) {
         db.execSQL(SCRIPT_CREATE_MAIN_TABLE);
         db.execSQL(SCRIPT_CREATE_UTILS_TABLE);
-    }
-
-    private String getNewProfileName() {
-        List<String> nameList = getStringList(KEY_PROFILE_NAME, null, null);
-        int i = 0;
-        StringBuffer sb = new StringBuffer(STR_USER_PROFILE);
-        int initLength = sb.length();
-        do {
-            i++;
-            sb.setLength(initLength);
-            sb.append(String.valueOf(i));
-        } while (nameList.contains(sb.toString()));
-        return sb.toString();
     }
 
     @Override
@@ -154,7 +139,6 @@ public class TableDimensions extends SQLBaseTable<Dimensions> {
         if (cur.isNull(columnIndex)) { item.setMaxLines(null); } else {
             item.setMaxLines(cur.getInt(columnIndex));
         }
-
 
         columnIndex = cur.getColumnIndexOrThrow(KEY_BACKGROUND_COLOR);
         if (cur.isNull(columnIndex)) { item.setBgColor(null); } else {
@@ -277,6 +261,4 @@ public class TableDimensions extends SQLBaseTable<Dimensions> {
         String[] selectionArgs = new String[]{item.getProfileName(), String.valueOf(item.getKey())};
         return super.update(selection, selectionArgs, item);
     }
-
-
 }

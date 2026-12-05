@@ -24,7 +24,7 @@ class BlankExport {
     private static final String KEY_EXPORT_KEY = "KEY_EXPORT_KEY";
     private static final String KEY_EXPORT_FILE_URI = "KEY_EXPORT_FILE_URI";
 
-    private enum ExportKey {NO_EXPORT, EXPORT_IMG, EXPORT_CSV}
+    private enum ExportKey {NO_EXPORT, EXPORT_IMG}
 
     private final BlankFragment fragment;
     private ExportKey exportKey = ExportKey.NO_EXPORT;
@@ -113,10 +113,6 @@ class BlankExport {
                 ExportUtils.exportToBitmap(fragment.getActivity(), exportFileUri, data);
 
                 exportKey = ExportKey.NO_EXPORT;
-                break;
-            case EXPORT_CSV:
-                ExportUtils.exportToCSV(fragment.getActivity(), exportFileUri, selection.groupId,
-                        selection.subjectId, selection.classTypeId, isSummary);
                 break;
         }
     }

@@ -206,7 +206,6 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         spinnerBgBlank.setOnItemSelectedListener(spinnerColorSelectedListener);
         spinnerBgTable.setOnItemSelectedListener(spinnerColorSelectedListener);
 
-
         AdapterView.OnItemSelectedListener profileSelectedListener =
                 new AdapterView.OnItemSelectedListener() {
                     @Override
@@ -262,7 +261,6 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                 dialog.show();
             }
         });
-
 
         btnTopText.setOnClickListener(btnClickListener);
         btnNumTop.setOnClickListener(btnClickListener);
@@ -431,30 +429,6 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         }
     }
 
-    private void showLoadDialog() {
-        final List<String> profileList = DimensionsContainer.getProfileNames(getActivity());
-        ArrayAdapter<String> listAdapter =
-                new ArrayAdapter<String>(getActivity(), R.layout.item_list,
-                                         profileList);
-        DialogInterface.OnClickListener listClickListener =
-                new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        DimensionsContainer
-                                .setCurrentProfile(getActivity(), profileList.get(which));
-                        dimensionsContainer.loadCurrentDimensionProfile();
-                        initCurrentProfileSpinner();
-                        refresh();
-                    }
-                };
-        AlertDialog dialog = RunUtils.getAlertDialog(getActivity(),
-                                                     android.R.drawable.ic_dialog_info,
-                                                     R.string.dialog_load_dimensions_title, null,
-                                                     false, false, null, listAdapter,
-                                                     listClickListener, null);
-        dialog.show();
-    }
-
     private void initCurrentProfileSpinner() {
         currentProfile = DimensionsContainer.getCurrentProfile(getActivity());
 //        if (currentProfile != null) viewCurrentProfile.setText(currentProfile);
@@ -473,7 +447,6 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         DimensionSetDialog.newInstance(this, CODE_DIMENSION_SET, dims)
                 .show(getActivity().getFragmentManager(), "dialog");
     }
-
 
     private void refresh() {
         BlankFragment blankFragment =

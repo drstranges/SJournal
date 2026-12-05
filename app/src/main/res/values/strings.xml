@@ -169,7 +169,6 @@
     <string name="bg_color_table">Table Background</string>
     <string name="bg_color_blank">Blank Background</string>
     <string name="current_profile">Current profile</string>
-    <string name="dialog_load_dimensions_title">Choice profile</string>
     <string name="dialog_save_dimensions_title">Save profile</string>
     <string name="dialog_save_dimensions_hint">Enter the profile name</string>
     <string name="dialog_profile_not_saved">Profile is not saved!</string>

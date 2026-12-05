@@ -175,7 +175,6 @@
     <string name="bg_color_table">Фон таблиці</string>
     <string name="bg_color_blank">Фон бланка</string>
     <string name="current_profile">Поточний профіль</string>
-    <string name="dialog_load_dimensions_title">Виберіть профіль</string>
     <string name="dialog_save_dimensions_title">Зберегти профіль</string>
     <string name="dialog_save_dimensions_hint">Введіть ім\'я профілю</string>
     <string name="dialog_profile_not_saved">Профіль не збережений!</string>

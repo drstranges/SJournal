@@ -5,7 +5,6 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -13,7 +12,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
 import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,33 +66,6 @@ public class IOFiles {
             }
         }
         return stringList;
-    }
-
-    public static void writeFileEx(Context context, Uri fileUri, String str) {
-        try (OutputStream out = context.getContentResolver().openOutputStream(fileUri)) {
-            BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(out));
-            bw.write(str);
-            bw.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static void copyTestDB(Context context, String dbName, String fileName) throws IOException {
-        InputStream myInput = context.getAssets().open(fileName);
-        File currentDB = context.getDatabasePath(dbName);
-        String outFileName = currentDB.getAbsolutePath();
-        if (currentDB.exists()) currentDB.delete();
-        currentDB.createNewFile();
-        OutputStream myOutput = new FileOutputStream(outFileName);
-        byte[] buffer = new byte[1024];
-        int length;
-        while ((length = myInput.read(buffer)) > 0) {
-            myOutput.write(buffer, 0, length);
-        }
-        myOutput.flush();
-        myOutput.close();
-        myInput.close();
     }
 
     public static File saveDbToInternalDir(Context context, String dbName, String fileName) {

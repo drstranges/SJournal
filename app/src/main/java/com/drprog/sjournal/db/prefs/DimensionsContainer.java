@@ -79,12 +79,6 @@ public class DimensionsContainer {
         this.dimensionsList = dimensionsList;
     }
 
-    public void addDimensions(Dimensions dims) {
-        if (dimensionsList == null) dimensionsList = new ArrayList<Dimensions>();
-        if (dimensionsList.contains(dims)) dimensionsList.remove(dims);
-        dimensionsList.add(dims);
-    }
-
     public Dimensions findDimensions(int key) {
         for (Dimensions dims : dimensionsList) {
             if (dims.getKey() == key) return dims;
@@ -175,5 +169,4 @@ public class DimensionsContainer {
         Dimensions dims = findDimensions(key);
         if (dims != null) dims.setStyle(view);
     }
-
 }

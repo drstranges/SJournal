@@ -8,7 +8,6 @@ import com.drprog.sjournal.db.entity.StudyClass;
 import com.drprog.sjournal.db.utils.SQLBaseTable;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.List;
 
 /**
@@ -118,23 +117,5 @@ public class TableClasses extends SQLBaseTable<StudyClass> {
 
     public boolean isClassContain(String key, long id) {
         return super.get(key + " = ?", new String[]{String.valueOf(id)}) != null;
-    }
-
-    public StudyClass getClassAtNow(long groupId, long subjectId, long classTypeId, int semester) {
-        List<StudyClass> list = super.getList(KEY_GROUP_ID + " = ? and " +
-                                                      KEY_SUBJECT_ID + " = ? and " +
-                                                      KEY_CLASS_TYPE_ID + " = ? and " +
-                                                      KEY_SEMESTER + " = ? and " +
-                                                      KEY_DATE + " = ?",
-                                              new String[]{String.valueOf(groupId),
-                                                      String.valueOf(subjectId),
-                                                      String.valueOf(classTypeId),
-                                                      String.valueOf(semester),
-                                                      dateFormat.format(Calendar.getInstance()
-                                                                                .getTime())},
-                                              KEY_ABBR
-        );
-        if (list == null || list.isEmpty()) return null;
-        return list.get(list.size() - 1);
     }
 }
