@@ -1,6 +1,7 @@
 package com.drprog.sjournal.usecase;
 
 import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.view.View;
@@ -22,10 +23,12 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -35,7 +38,8 @@ import static org.robolectric.Shadows.shadowOf;
 /**
  * A teacher makes the journal easier to read: bigger names, wider columns, other colours. The
  * blank shows each change at once; it is kept by saving it as a style profile, and profiles can
- * be switched and deleted. The built-in Default profile can't be overwritten.
+ * be switched and deleted. The built-in Default profile can't be overwritten. Leaving the editor
+ * with changes not saved, in any way, asks whether to save them.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 36)
@@ -43,6 +47,10 @@ public class BlankStyleUseCaseTest {
 
     /** The text style spinner: normal, bold, italic, bold italic. */
     private static final int BOLD = 1;
+    /** The buttons of "Save the style changes?". */
+    private static final int SAVE = DialogInterface.BUTTON_POSITIVE;
+    private static final int DISCARD = DialogInterface.BUTTON_NEGATIVE;
+    private static final int CANCEL = DialogInterface.BUTTON_NEUTRAL;
 
     private JournalApp app;
     private JournalApp.Journal journal;
@@ -69,8 +77,7 @@ public class BlankStyleUseCaseTest {
         app.tap(nameCell());
 
         assertTrue(app.fragment("dialog") instanceof DimensionSetDialog);
-        assertNull("no student menu", org.robolectric.shadows.ShadowAlertDialog
-                .getLatestAlertDialog());
+        assertNull("no student menu", ShadowAlertDialog.getLatestAlertDialog());
         assertEquals("the editor stays", true, app.isShown(BlankStyleFragment.TAG));
     }
 
@@ -84,17 +91,180 @@ public class BlankStyleUseCaseTest {
         assertEquals("the column header is as wide", 200, nameHeader().getMinWidth());
     }
 
+    //============================= Leaving with changes not saved ================================
+
     @Test
-    public void styleNotSaved_isNotKept() {
-        setNameStyle(20, 200, BOLD);
+    public void closedWithoutChanges_noQuestion() {
+        app.tap(styleView(R.id.blank_name_body));
+        app.form("dialog").ok(); // nothing changed
+
         app.tap(styleView(R.id.button_close));
-        assertTrue("closing keeps the preview", !app.isShown(BlankStyleFragment.TAG));
 
+        assertNull(ShadowAlertDialog.getLatestAlertDialog());
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+    }
+
+    @Test
+    public void closedWithChanges_onDefault_savedAsANewProfile() {
+        setNameStyle(20, 200, BOLD);
+
+        app.tap(styleView(R.id.button_close));
+        assertEquals(app.string(R.string.style_unsaved_title), app.alertTitle());
+        assertEquals(app.string(R.string.style_unsaved_new_profile),
+                     shadowOf(app.alert()).getMessage().toString());
+        answer(SAVE);
+        // Default stays as it is: a name for the new profile, one is offered
+        assertEquals(app.string(R.string.dialog_save_dimensions_title), app.alertTitle());
+        assertEquals("My style", findEdit(shadowOf(app.alert()).getView()).getText().toString());
+        app.confirm();
+
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+        assertEquals("My style", DimensionsContainer.getCurrentProfile(app.context));
         app.relaunch();
+        assertEquals(20f, nameCell().getTextSize(), 0.01);
+    }
 
+    @Test
+    public void closedWithChanges_onOwnProfile_savedToIt() {
+        setNameStyle(20, 200, BOLD);
+        saveProfile("Large");
+        setNameStyle(24, 200, BOLD);
+
+        app.tap(styleView(R.id.button_close));
+        assertEquals(app.string(R.string.style_unsaved_to_profile, "Large"),
+                     shadowOf(app.alert()).getMessage().toString());
+        answer(SAVE);
+
+        assertFalse("no name asked", app.isShown(BlankStyleFragment.TAG));
+        assertEquals(List.of(TableDimensions.STR_DEFAULT, "Large"),
+                     DimensionsContainer.getProfileNames(app.context));
+        app.relaunch();
+        assertEquals(24f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void closedWithChanges_discarded_blankBackToTheSavedStyle() {
+        setNameStyle(20, 200, BOLD);
+
+        app.tap(styleView(R.id.button_close));
+        answer(DISCARD);
+
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+        assertEquals(defaultNameSize, nameCell().getTextSize(), 0.01);
+        app.relaunch();
         assertEquals(defaultNameSize, nameCell().getTextSize(), 0.01);
         assertEquals(TableDimensions.STR_DEFAULT, DimensionsContainer.getCurrentProfile(app.context));
     }
+
+    @Test
+    public void closingCancelled_keepsEditing() {
+        setNameStyle(20, 200, BOLD);
+
+        app.tap(styleView(R.id.button_close));
+        answer(CANCEL);
+
+        assertTrue(app.isShown(BlankStyleFragment.TAG));
+        assertEquals("the changes stay", 20f, nameCell().getTextSize(), 0.01);
+        app.tap(styleView(R.id.button_close));
+        assertEquals("still not saved", app.string(R.string.style_unsaved_title), app.alertTitle());
+    }
+
+    @Test
+    public void newProfileNotNamed_keepsEditing() {
+        setNameStyle(20, 200, BOLD);
+
+        app.tap(styleView(R.id.button_close));
+        answer(SAVE);
+        app.alert().getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
+        app.settle();
+
+        assertTrue(app.isShown(BlankStyleFragment.TAG));
+        assertEquals(List.of(TableDimensions.STR_DEFAULT),
+                     DimensionsContainer.getProfileNames(app.context));
+    }
+
+    @Test
+    public void backWithChanges_asksToo() {
+        setNameStyle(20, 200, BOLD);
+
+        app.activity.onBackPressed();
+        app.settle();
+        assertEquals(app.string(R.string.style_unsaved_title), app.alertTitle());
+        answer(DISCARD);
+
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+        assertEquals(defaultNameSize, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void menuItemWithChanges_asksFirst_thenDoesIt() {
+        setNameStyle(20, 200, BOLD);
+
+        app.menu(R.id.menu_blank_type_select);
+        assertTrue("not yet", app.topic().endsWith("  |  Lab"));
+        answer(DISCARD);
+
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+        assertEquals("the summary", "IT-11  |  Math - Math", app.topic());
+    }
+
+    @Test
+    public void choicePanelWithChanges_cancelled_keepsEditing() {
+        setNameStyle(20, 200, BOLD);
+
+        app.tap(R.id.btn_group_choice);
+        answer(CANCEL);
+
+        assertTrue(app.isShown(BlankStyleFragment.TAG));
+        assertFalse(app.isShown(com.drprog.sjournal.blank.BlankFragment.KEY_DIALOG_CHOICE_GROUP));
+        assertEquals(20f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void otherProfileChosenWithChanges_asksFirst() {
+        setNameStyle(20, 200, BOLD);
+        saveProfile("Large");
+        setNameStyle(24, 200, BOLD);
+
+        selectProfile(TableDimensions.STR_DEFAULT);
+        answer(CANCEL);
+        assertEquals("stays on Large", "Large", profileSpinner().getSelectedItem());
+        assertEquals(24f, nameCell().getTextSize(), 0.01);
+
+        selectProfile(TableDimensions.STR_DEFAULT);
+        answer(SAVE);
+        assertEquals(TableDimensions.STR_DEFAULT,
+                     DimensionsContainer.getCurrentProfile(app.context));
+        assertEquals(defaultNameSize, nameCell().getTextSize(), 0.01);
+        selectProfile("Large");
+        assertEquals("saved before switching", 24f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void rotatedWhileEditing_changesStay() {
+        setNameStyle(20, 200, BOLD);
+
+        app.rotate();
+
+        assertTrue(app.isShown(BlankStyleFragment.TAG));
+        assertEquals(20f, nameCell().getTextSize(), 0.01);
+        app.tap(styleView(R.id.button_close));
+        assertEquals(app.string(R.string.style_unsaved_title), app.alertTitle());
+    }
+
+    @Test
+    public void newProfileName_offeredIsFree() {
+        setNameStyle(20, 200, BOLD);
+        saveProfile(null); // "My style"
+        selectProfile(TableDimensions.STR_DEFAULT);
+        setNameStyle(24, 200, BOLD);
+
+        app.tap(styleView(R.id.button_save));
+
+        assertEquals("My style 2", findEdit(shadowOf(app.alert()).getView()).getText().toString());
+    }
+
+    //============================= Profiles =======================================================
 
     @Test
     public void styleSavedAsAProfile_isKeptAndUsed() {
@@ -220,6 +390,15 @@ public class BlankStyleUseCaseTest {
     }
 
     //============================= Helpers ========================================================
+
+    /** Answers "Save the style changes?". */
+    private void answer(int button) {
+        assertEquals(app.string(R.string.style_unsaved_title), app.alertTitle());
+        AlertDialog dialog = app.alert();
+        ShadowAlertDialog.reset();
+        dialog.getButton(button).performClick();
+        app.settle();
+    }
 
     /** Styles the students' names from the editor's Name button. */
     private void setNameStyle(int textSize, int width, int textStyle) {

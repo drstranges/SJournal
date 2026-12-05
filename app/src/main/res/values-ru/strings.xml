@@ -180,6 +180,12 @@
     <string name="dialog_profile_save_success">Профиль успешно сохранен!</string>
     <string name="dialog_not_try_update_default_profile">Профиль не сохранен!\nВыберете другое имя!</string>
     <string name="dialog_delete_profile_title">Удалить профиль?</string>
+    <string name="style_unsaved_title">Сохранить изменения стиля?</string>
+    <string name="style_unsaved_to_profile">Они будут сохранены в профиль «%1$s».</string>
+    <string name="style_unsaved_new_profile">Профиль Default остаётся как есть: назовите для них новый профиль.</string>
+    <string name="save">Сохранить</string>
+    <string name="discard">Не сохранять</string>
+    <string name="style_new_profile_name">Мой стиль</string>
     <string name="dialog_profile_delete_success">Профиль удален!</string>
     <string name="dialog_dimension_style_set_title">Задайте стиль</string>
     <string name="save_changes">Сохранить изменения</string>

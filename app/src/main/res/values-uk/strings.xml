@@ -182,6 +182,12 @@
     <string name="dialog_profile_save_success">Профіль успішно збережений!</string>
     <string name="dialog_not_try_update_default_profile">Профіль не збережений!\nВиберіть інше ім\'я!</string>
     <string name="dialog_delete_profile_title">Видалити профіль?</string>
+    <string name="style_unsaved_title">Зберегти зміни стилю?</string>
+    <string name="style_unsaved_to_profile">Їх буде збережено в профіль «%1$s».</string>
+    <string name="style_unsaved_new_profile">Профіль Default лишається як є: назвіть для них новий профіль.</string>
+    <string name="save">Зберегти</string>
+    <string name="discard">Не зберігати</string>
+    <string name="style_new_profile_name">Мій стиль</string>
     <string name="dialog_profile_delete_success">Профіль видалено!</string>
     <string name="dialog_dimension_style_set_title">Задайте стиль</string>
     <string name="save_changes">Зберегти зміни</string>

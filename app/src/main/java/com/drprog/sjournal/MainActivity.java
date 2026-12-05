@@ -19,6 +19,7 @@ import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
 import com.drprog.sjournal.blank.BlankFragment;
+import com.drprog.sjournal.blank.BlankStyleFragment;
 import com.drprog.sjournal.db.SQLiteBackupHelper;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.exception.NotValidBackupDbException;
@@ -305,10 +306,14 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         FragmentManager fragmentManager = getFragmentManager();
-        if (fragmentManager.getBackStackEntryCount() > 0) {
-            // As Activity.onBackPressed() does
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !fragmentManager.isStateSaved()) {
-                fragmentManager.popBackStackImmediate();
+        int count = fragmentManager.getBackStackEntryCount();
+        if (count > 0) {
+            if (BlankFragment.KEY_FRAGMENT_BLANK_STYLE.equals(
+                    fragmentManager.getBackStackEntryAt(count - 1).getName())) {
+                // Asks first if the style has changes not saved
+                BlankStyleFragment.whenLeaving(fragmentManager, () -> popBackStack(fragmentManager));
+            } else {
+                popBackStack(fragmentManager);
             }
         } else if (isExitConfirmPending) {
             super.onBackPressed();
@@ -317,6 +322,13 @@ public class MainActivity extends Activity {
             RunUtils.showToast(getApplicationContext(), R.string.back_to_exit);
             handler.postDelayed(cancelExitConfirm, EXIT_CONFIRM_TIMEOUT_MS);
             updateBackCallback();
+        }
+    }
+
+    private static void popBackStack(FragmentManager fragmentManager) {
+        // As Activity.onBackPressed() does
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !fragmentManager.isStateSaved()) {
+            fragmentManager.popBackStackImmediate();
         }
     }
 

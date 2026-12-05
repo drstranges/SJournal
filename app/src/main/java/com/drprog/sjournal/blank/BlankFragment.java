@@ -314,19 +314,43 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        int itemId = item.getItemId();
-        if (itemId == R.id.menu_blank_group_select
-                || itemId == R.id.menu_blank_subject_select
-                || itemId == R.id.menu_blank_class_type_select) {
-            //do nothing
-        } else {
-            getFragmentManager()
-                    .popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        }
-
+        final int itemId = item.getItemId();
         if (itemId == R.id.menu_blank_panel_show) {
+            // Only shows or hides the choice bar: what is open stays
             showChoicePanel();
-        } else if (itemId == R.id.menu_blank_group_select) {
+            return true;
+        }
+        if (!BLANK_MENU_ITEMS.contains(itemId)) return super.onOptionsItemSelected(item);
+        // The choice panels and the style editor itself close it after asking
+        boolean closesStyle = itemId != R.id.menu_blank_group_select
+                && itemId != R.id.menu_blank_subject_select
+                && itemId != R.id.menu_blank_class_type_select
+                && itemId != R.id.menu_blank_style;
+        if (closesStyle) {
+            BlankStyleFragment.whenLeaving(getFragmentManager(), () -> {
+                if (getView() == null) return;
+                getFragmentManager()
+                        .popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+                onMenuItem(itemId);
+            });
+        } else {
+            onMenuItem(itemId);
+        }
+        return true;
+    }
+
+    private static final List<Integer> BLANK_MENU_ITEMS = java.util.Arrays.asList(
+            R.id.menu_blank_group_select, R.id.menu_blank_subject_select,
+            R.id.menu_blank_class_type_select, R.id.menu_blank_type_select,
+            R.id.menu_semester_select, R.id.menu_blank_add_class_absents_select,
+            R.id.menu_group_add, R.id.menu_group_update, R.id.menu_group_delete,
+            R.id.menu_subject_add, R.id.menu_subject_update, R.id.menu_subject_delete,
+            R.id.menu_class_type_add, R.id.menu_class_type_update, R.id.menu_class_type_delete,
+            R.id.menu_student_add, R.id.menu_student_update, R.id.menu_student_delete,
+            R.id.menu_student_import, R.id.menu_blank_style, R.id.menu_export_img);
+
+    private void onMenuItem(int itemId) {
+        if (itemId == R.id.menu_blank_group_select) {
             dialogs.showGroupChoiceDialog(null, null);
         } else if (itemId == R.id.menu_blank_subject_select) {
             dialogs.showSubjectChoiceDialog(null, null);
@@ -370,10 +394,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             if (!RunUtils.showMessageIfFree(getFragmentManager())) {
                 export.exportImg(selection, isBlankSummary);
             }
-        } else {
-            return super.onOptionsItemSelected(item);
         }
-        return true;
     }
 
     //============================= Refresh/Draw Blank =============================================
@@ -484,6 +505,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         LinearLayout blankLayout = clearBlank();
         showSetup(blankData);
         if (blankLayout == null || blankData == null) return;
+        // While the style editor has changes not saved, the blank shows them
+        if (dimensionsList == null) {
+            dimensionsList = BlankStyleFragment.editedStyle(getFragmentManager());
+        }
         LinearLayout data = blankData.draw(blank, dimensionsList);
         export.exportIfPicked(data, selection, isBlankSummary);
         blankLayout.addView(data);

@@ -179,6 +179,12 @@
     <string name="dialog_profile_save_success">Profile has been successfully saved!</string>
     <string name="dialog_not_try_update_default_profile">Profile is not saved!\nEnter another name!</string>
     <string name="dialog_delete_profile_title">Delete profile?</string>
+    <string name="style_unsaved_title">Save the style changes?</string>
+    <string name="style_unsaved_to_profile">They will be saved to the profile “%1$s”.</string>
+    <string name="style_unsaved_new_profile">The Default profile stays as it is: name a new profile for them.</string>
+    <string name="save">Save</string>
+    <string name="discard">Discard</string>
+    <string name="style_new_profile_name">My style</string>
     <string name="dialog_profile_delete_success">Profile has been deleted!</string>
     <string name="dialog_dimension_style_set_title">Specify the style</string>
     <string name="save_changes">Save changes</string>

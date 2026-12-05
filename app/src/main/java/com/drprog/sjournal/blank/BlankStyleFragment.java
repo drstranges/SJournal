@@ -27,7 +27,9 @@ import com.drprog.sjournal.dialogs.utils.DialogClickListener;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.RunUtils;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Created by Romka on 15.08.2014.
@@ -36,6 +38,34 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
     public static final String TAG = "BLANK_STYLE_FRAGMENT";
 
     private static final int CODE_DIMENSION_SET = 1;
+    private static final String KEY_EDITED_STYLE = "KEY_EDITED_STYLE";
+
+    /** Changes shown on the blank and not saved to the current profile yet. */
+    private boolean isEdited;
+
+    /**
+     * Runs {@code then} once the style editor's unsaved changes, if any, are saved or
+     * discarded; at once if there are none or the editor is not open. Call it before anything
+     * that closes the editor. Never runs {@code then} if the user cancels.
+     */
+    public static void whenLeaving(FragmentManager fm, Runnable then) {
+        Fragment fragment = fm != null ? fm.findFragmentByTag(TAG) : null;
+        if (fragment instanceof BlankStyleFragment && fragment.isAdded()
+                && !fragment.isRemoving()) {
+            ((BlankStyleFragment) fragment).settleEdits(then, null);
+        } else {
+            then.run();
+        }
+    }
+
+    /** The style being edited and not saved, to draw the blank with; null if none. */
+    static List<Dimensions> editedStyle(FragmentManager fm) {
+        Fragment fragment = fm != null ? fm.findFragmentByTag(TAG) : null;
+        if (fragment instanceof BlankStyleFragment && ((BlankStyleFragment) fragment).isEdited) {
+            return ((BlankStyleFragment) fragment).dimensionsContainer.getDimensionsList();
+        }
+        return null;
+    }
     public final View.OnClickListener btnClickListener = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
@@ -87,9 +117,10 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                     if (key == null) return;
                     int color = (int) id;
                     Dimensions dims = dimensionsContainer.findDimensions(key);
-                    if (color != dims.getBgColor()) {
+                    if (dims.getBgColor() == null || color != dims.getBgColor()) {
                         dims.setBgColor(color);
                         dimensionsContainer.updateDimensions(dims);
+                        isEdited = true;
                         refresh();
                     }
                 }
@@ -138,9 +169,12 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         buttonDelete = (Button) v.findViewById(R.id.button_delete);
         //buttonLoad = (Button) v.findViewById(R.id.button_load);
         spinnerProfiles = (Spinner) v.findViewById(R.id.spinner3);
-        v.findViewById(R.id.button_close).setOnClickListener(v1 -> getFragmentManager()
-                .popBackStackImmediate(KEY_FRAGMENT_BLANK_STYLE,
-                        FragmentManager.POP_BACK_STACK_INCLUSIVE));
+        v.findViewById(R.id.button_close).setOnClickListener(v1 -> settleEdits(() -> {
+            if (getFragmentManager() != null) {
+                getFragmentManager().popBackStackImmediate(KEY_FRAGMENT_BLANK_STYLE,
+                                                           FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            }
+        }, null));
         return v;
     }
 
@@ -148,7 +182,16 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         dimensionsContainer = new DimensionsContainer(getActivity());
-        dimensionsContainer.loadCurrentDimensionProfile();
+        List<Dimensions> edited = savedInstanceState != null
+                ? savedInstanceState.<Dimensions>getParcelableArrayList(KEY_EDITED_STYLE) : null;
+        if (edited != null) {
+            // Rotated while editing: the changes stay
+            for (Dimensions dims : edited) dims.setMainContext(getActivity());
+            dimensionsContainer.setDimensionsList(edited);
+            isEdited = true;
+        } else {
+            dimensionsContainer.loadCurrentDimensionProfile();
+        }
 
         final ColorAdapter colorAdapter =
                 new ColorAdapter(getActivity(), android.R.layout.simple_spinner_item);
@@ -169,12 +212,14 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view, int position,
                             long id) {
-                        String newProfile = (String) parent.getSelectedItem();
-                        if (newProfile != null && !newProfile
-                                .equals(DimensionsContainer.getCurrentProfile(getActivity()))) {
-                            DimensionsContainer.setCurrentProfile(getActivity(), newProfile);
-                            dimensionsContainer.loadCurrentDimensionProfile();
-                            refresh();
+                        final String newProfile = (String) parent.getSelectedItem();
+                        final String current =
+                                DimensionsContainer.getCurrentProfile(getActivity());
+                        if (newProfile != null && !newProfile.equals(current)) {
+                            settleEdits(() -> switchProfile(newProfile),
+                                        () -> spinnerProfiles.setSelection(
+                                                DimensionsContainer.getProfileNames(getActivity())
+                                                        .indexOf(current)));
                         }
                     }
 
@@ -200,6 +245,7 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                                                                .toString())) {
                                     initCurrentProfileSpinner();
                                     dimensionsContainer.loadCurrentDimensionProfile();
+                                    isEdited = false;
                                     refresh();
                                     RunUtils.showToast(getActivity(),
                                                        R.string.dialog_profile_delete_success);
@@ -236,7 +282,7 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         buttonSave.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showSaveDialog();
+                showSaveDialog(null, null);
             }
         });
     }
@@ -249,16 +295,21 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         }
     }
 
-    private void showSaveDialog() {
-
+    /**
+     * Asks for the name to save the style under: the current profile's, or a new one if the
+     * current profile is Default, which stays as it is.
+     *
+     * @param onSaved  run once it is saved, or null
+     * @param onCancel run if it is not, or null
+     */
+    private void showSaveDialog(final Runnable onSaved, final Runnable onCancel) {
         final List<String> profileList = DimensionsContainer.getProfileNames(getActivity());
         final EditText editText = new EditText(getActivity());
         editText.setInputType(EditorInfo.TYPE_CLASS_TEXT);
         editText.setHint(R.string.dialog_save_dimensions_hint);
-        editText.setText(currentProfile);
-
+        editText.setText(TableDimensions.STR_DEFAULT.equals(currentProfile)
+                                 ? freeProfileName(profileList) : currentProfile);
         DialogInterface.OnClickListener okClickListener = new DialogInterface.OnClickListener() {
-
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 String profileName = editText.getText().toString();
@@ -277,20 +328,107 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                 }
                 if (res > 0) {
                     RunUtils.showToast(getActivity(), R.string.dialog_profile_save_success);
-                    DimensionsContainer.setCurrentProfile(getActivity(), profileName);
-                    dimensionsContainer.loadCurrentDimensionProfile();
-                    initCurrentProfileSpinner();
-                    refresh();
+                    onSaved(profileName);
+                    if (onSaved != null) onSaved.run();
+                } else if (onCancel != null) {
+                    onCancel.run();
                 }
             }
         };
+        new AlertDialog.Builder(getActivity())
+                .setIcon(android.R.drawable.ic_dialog_info)
+                .setTitle(R.string.dialog_save_dimensions_title)
+                .setView(editText)
+                .setPositiveButton(android.R.string.ok, okClickListener)
+                .setNegativeButton(android.R.string.cancel, (d, w) -> {
+                    if (onCancel != null) onCancel.run();
+                })
+                .setOnCancelListener(d -> {
+                    if (onCancel != null) onCancel.run();
+                })
+                .show();
+    }
 
-        AlertDialog dialog = RunUtils.getAlertDialog(getActivity(),
-                                                     android.R.drawable.ic_dialog_info,
-                                                     R.string.dialog_save_dimensions_title, null,
-                                                     true, true, okClickListener, null, null,
-                                                     editText);
-        dialog.show();
+    /** "My style", or "My style 2", ... if that is taken. */
+    private String freeProfileName(List<String> profileList) {
+        String base = getString(R.string.style_new_profile_name);
+        String name = base;
+        for (int i = 2; profileList.contains(name); i++) name = base + " " + i;
+        return name;
+    }
+
+    private void onSaved(String profileName) {
+        isEdited = false;
+        DimensionsContainer.setCurrentProfile(getActivity(), profileName);
+        dimensionsContainer.loadCurrentDimensionProfile();
+        initCurrentProfileSpinner();
+        refresh();
+    }
+
+    //============================= Unsaved changes ================================================
+
+    /**
+     * Runs {@code then} once the changes, if any, are saved or discarded: asks which. Runs
+     * {@code onCancel} (if not null) instead if the user cancels, or doesn't name the new
+     * profile.
+     */
+    void settleEdits(final Runnable then, final Runnable onCancel) {
+        if (!isEdited || getActivity() == null) {
+            then.run();
+            return;
+        }
+        final String profile = DimensionsContainer.getCurrentProfile(getActivity());
+        final boolean isDefault = TableDimensions.STR_DEFAULT.equals(profile);
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.style_unsaved_title)
+                .setMessage(isDefault ? getString(R.string.style_unsaved_new_profile)
+                                    : getString(R.string.style_unsaved_to_profile, profile))
+                .setPositiveButton(R.string.save, (d, w) -> {
+                    if (isDefault) {
+                        showSaveDialog(then, onCancel);
+                    } else if (dimensionsContainer.updateDimensionProfile(profile) > 0) {
+                        onSaved(profile);
+                        then.run();
+                    } else {
+                        RunUtils.showToast(getActivity(), R.string.dialog_profile_not_saved);
+                        if (onCancel != null) onCancel.run();
+                    }
+                })
+                .setNegativeButton(R.string.discard, (d, w) -> {
+                    discardEdits();
+                    then.run();
+                })
+                .setNeutralButton(android.R.string.cancel, (d, w) -> {
+                    if (onCancel != null) onCancel.run();
+                })
+                .setOnCancelListener(d -> {
+                    if (onCancel != null) onCancel.run();
+                })
+                .show();
+    }
+
+    /** Back to the saved style of the current profile, on the blank too. */
+    private void discardEdits() {
+        isEdited = false;
+        dimensionsContainer.loadCurrentDimensionProfile();
+        refresh();
+    }
+
+    private void switchProfile(String profile) {
+        DimensionsContainer.setCurrentProfile(getActivity(), profile);
+        dimensionsContainer.loadCurrentDimensionProfile();
+        isEdited = false;
+        initCurrentProfileSpinner();
+        refresh();
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (isEdited && dimensionsContainer != null) {
+            outState.putParcelableArrayList(KEY_EDITED_STYLE, new ArrayList<Dimensions>(
+                    dimensionsContainer.getDimensionsList()));
+        }
     }
 
     private void showLoadDialog() {
@@ -353,11 +491,22 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                 Dimensions dims = bundle.getParcelable(DialogClickListener.KEY_CALLBACK_BUNDLE_TAG);
                 if (dims != null) {
                     dims.setMainContext(getActivity());
+                    if (sameStyle(dims, dimensionsContainer.findDimensions(dims.getKey()))) return;
                     updateDimensions(dims);
+                    isEdited = true;
                     refresh();
                 }
             }
         }
+    }
+
+    /** What the style dialog sets: OK without changing anything is no change. */
+    private static boolean sameStyle(Dimensions a, Dimensions b) {
+        return Objects.equals(a.getTextSize(), b.getTextSize())
+                && Objects.equals(a.getViewWidth(), b.getViewWidth())
+                && Objects.equals(a.getTextStyle(), b.getTextStyle())
+                && Objects.equals(a.getBgColor(), b.getBgColor())
+                && Objects.equals(a.getTextColor(), b.getTextColor());
     }
 
     private void updateDimensions(Dimensions dims) {

@@ -73,6 +73,11 @@ class BlankDialogs {
         return fragment.selection;
     }
 
+    /** Runs {@code action}, which closes the style editor, once its changes are settled. */
+    private void leavingStyle(Runnable action) {
+        BlankStyleFragment.whenLeaving(fm(), action);
+    }
+
     //============================= Menu ===========================================================
 
     void showGroupAUDDialog(int dialogType) {
@@ -112,19 +117,25 @@ class BlankDialogs {
     }
 
     void showAbsentsSelectDialog() {
-        fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        BlankSelection selection = selection();
-        if (!selection.isComplete()) {
-            RunUtils.showToast(activity(), R.string.toast_blank_not_selected);
-            return;
-        }
-        AddClassWithAbsentDialog
-                .newInstance(fragment, CODE_ADD_CLASS_WITH_ABSENT, selection.groupId,
-                             selection.subjectId, selection.classTypeId)
-                .show(fm(), AddClassWithAbsentDialog.TAG);
+        leavingStyle(() -> {
+            fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            BlankSelection selection = selection();
+            if (!selection.isComplete()) {
+                RunUtils.showToast(activity(), R.string.toast_blank_not_selected);
+                return;
+            }
+            AddClassWithAbsentDialog
+                    .newInstance(fragment, CODE_ADD_CLASS_WITH_ABSENT, selection.groupId,
+                                 selection.subjectId, selection.classTypeId)
+                    .show(fm(), AddClassWithAbsentDialog.TAG);
+        });
     }
 
     void showBlankStyleFragment() {
+        leavingStyle(this::openBlankStyleFragment);
+    }
+
+    private void openBlankStyleFragment() {
         fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
 
         FragmentTransaction transaction = activity().getFragmentManager().beginTransaction();
@@ -169,6 +180,10 @@ class BlankDialogs {
 
     /** Shows the choice panel, or closes it if it's shown. */
     private void showChoicePanel(String tag, PanelFactory panel) {
+        leavingStyle(() -> toggleChoicePanel(tag, panel));
+    }
+
+    private void toggleChoicePanel(String tag, PanelFactory panel) {
         FragmentManager fm = fm();
         fm.popBackStackImmediate(KEY_DIALOG_AUD, FragmentManager.POP_BACK_STACK_INCLUSIVE);
         fm.popBackStackImmediate(KEY_FRAGMENT_BLANK_STYLE,
@@ -205,6 +220,12 @@ class BlankDialogs {
 
     private void showClassAUDDialog(int dialogType, Long classId, Long subjectId, Long groupId,
             Long classTypeId) {
+        leavingStyle(() -> openClassAUDDialog(dialogType, classId, subjectId, groupId,
+                                              classTypeId));
+    }
+
+    private void openClassAUDDialog(int dialogType, Long classId, Long subjectId, Long groupId,
+            Long classTypeId) {
         //TODO: popBackStack (null)
         FragmentManager fm = fm();
         fm.popBackStackImmediate(KEY_DIALOG_CHOICE, FragmentManager.POP_BACK_STACK_INCLUSIVE);
@@ -222,26 +243,32 @@ class BlankDialogs {
     }
 
     void showSumEntryAUDDialog(int dialogType, Long entryId) {
-        fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        SumEntryAUDDialog
-                .newInstance(fragment, CODE_DIALOG_SUM_ENTRY_AUD, dialogType, entryId,
-                             selection().groupId, selection().subjectId)
-                .show(fm(), SumEntryAUDDialog.TAG);
+        leavingStyle(() -> {
+            fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            SumEntryAUDDialog
+                    .newInstance(fragment, CODE_DIALOG_SUM_ENTRY_AUD, dialogType, entryId,
+                                 selection().groupId, selection().subjectId)
+                    .show(fm(), SumEntryAUDDialog.TAG);
+        });
     }
 
     void showMarkAUDDialog(int dialogType, BlankTagHandler tagHandler) {
-        fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        MarkAUDDialog
-                .newInstance(fragment, CODE_DIALOG_MARK_AUD, dialogType, tagHandler)
-                .show(fm(), KEY_DIALOG_MARK_AUD);
+        leavingStyle(() -> {
+            fm().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            MarkAUDDialog
+                    .newInstance(fragment, CODE_DIALOG_MARK_AUD, dialogType, tagHandler)
+                    .show(fm(), KEY_DIALOG_MARK_AUD);
+        });
     }
 
     void showStudentAUDDialog(int dialogType, Long studentId, Long groupId) {
-        fm().popBackStackImmediate(KEY_FRAGMENT_BLANK_STYLE,
-                                   FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        StudentAUDDialog.newInstance(fragment, CODE_DIALOG_STUDENT_AUD, dialogType, studentId,
-                                     groupId)
-                .show(fm(), KEY_DIALOG_AUD);
+        leavingStyle(() -> {
+            fm().popBackStackImmediate(KEY_FRAGMENT_BLANK_STYLE,
+                                       FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            StudentAUDDialog.newInstance(fragment, CODE_DIALOG_STUDENT_AUD, dialogType,
+                                         studentId, groupId)
+                    .show(fm(), KEY_DIALOG_AUD);
+        });
     }
 
     //============================= Context menus ==================================================
