@@ -1,0 +1,167 @@
+package com.drprog.sjournal.blank;
+
+import android.content.Context;
+import android.widget.LinearLayout;
+
+import com.drprog.sjournal.R;
+import com.drprog.sjournal.db.SQLiteJournalHelper;
+import com.drprog.sjournal.db.entity.Student;
+import com.drprog.sjournal.db.entity.StudyClass;
+import com.drprog.sjournal.db.entity.StudyClassType;
+import com.drprog.sjournal.db.entity.StudyGroup;
+import com.drprog.sjournal.db.entity.StudyMark;
+import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.db.entity.SummaryEntry;
+import com.drprog.sjournal.db.prefs.Dimensions;
+import com.drprog.sjournal.db.prefs.DimensionsContainer;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Everything needed to draw a blank, loaded from the DB in the background.
+ * <p>
+ * Holds no Views and no Activity: the views are built from it on the main thread
+ * by {@link #draw(Blank)}.
+ */
+public class BlankData {
+    public static final String TAG = "BLANK_DATA";
+
+    final boolean isSummary;
+    final List<Dimensions> dimensionsList;
+    String topText;
+    List<StudyClass> classList;
+    List<Student> studentList;
+    List<StudyMark> markList;
+    List<SummaryEntry> summaryEntryList;
+    List<BlankTagHandler> tagHandlerList;
+
+    private BlankData(boolean isSummary, List<Dimensions> dimensionsList) {
+        this.isSummary = isSummary;
+        this.dimensionsList = dimensionsList;
+    }
+
+    /**
+     * Loads a blank of classes, or the summary blank if {@code isSummary}. Call it off the main
+     * thread.
+     *
+     * @return null if the blank is not selected or doesn't exist anymore
+     */
+    public static BlankData load(Context context, Long groupId, Long subjectId, Long classTypeId,
+            boolean isSummary) {
+        context = context.getApplicationContext();
+        List<Dimensions> dimensionsList =
+                new DimensionsContainer(context).loadCurrentDimensionProfile();
+        BlankData data = new BlankData(isSummary, dimensionsList);
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
+        dbHelper.setFrozenOn(TAG);
+        try {
+            boolean loaded = isSummary ? data.loadSummary(context, dbHelper, groupId, subjectId)
+                    : data.loadClasses(dbHelper, groupId, subjectId, classTypeId);
+            return loaded ? data : null;
+        } finally {
+            dbHelper.setFrozenOff(TAG);
+        }
+    }
+
+    private boolean loadClasses(SQLiteJournalHelper dbHelper, Long groupId, Long subjectId,
+            Long classTypeId) {
+        if (groupId == null || subjectId == null || classTypeId == null) return false;
+        StudyGroup studyGroup = dbHelper.groups.get(groupId);
+        StudySubject studySubject = dbHelper.subjects.get(subjectId);
+        StudyClassType studyClassType = dbHelper.classTypes.get(classTypeId);
+        if (studyGroup == null || studySubject == null || studyClassType == null) return false;
+        topText = studyGroup.getCode() + "  |  " +
+                studySubject.toString() + "  |  " +
+                studyClassType.getAbbr();
+        classList = dbHelper.classes.getClasses(groupId, subjectId, classTypeId,
+                                                studyGroup.getSemester());
+        studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        markList = dbHelper.marks.getMarks(groupId, subjectId, classTypeId,
+                                           studyGroup.getSemester());
+        return true;
+    }
+
+    private boolean loadSummary(Context context, SQLiteJournalHelper dbHelper, Long groupId,
+            Long subjectId) {
+        if (groupId == null || subjectId == null) return false;
+        StudyGroup studyGroup = dbHelper.groups.get(groupId);
+        StudySubject studySubject = dbHelper.subjects.get(subjectId);
+        if (studyGroup == null || studySubject == null) return false;
+
+        studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        summaryEntryList = dbHelper.summaryEntries
+                .getEntries(groupId, subjectId, studyGroup.getSemester());
+        tagHandlerList = new ArrayList<BlankTagHandler>();
+
+        for (SummaryEntry entry : summaryEntryList) {
+            entry.ruleList = dbHelper.rules.getRules(entry.getId());
+            if (entry.getClassId() != null) {
+                StudyClass studyClass = dbHelper.classes.get(entry.getClassId());
+                if (studyClass != null) {
+                    entry.setText(studyClass.getAbbr());
+                } else {
+                    entry.setText("NaN");
+                }
+
+                List<StudyMark> studyMarkList =
+                        dbHelper.marks.getMarks(groupId, entry.getClassId());
+                for (StudyMark mark : studyMarkList) {
+                    BlankTagHandler tagHandler =
+                            new BlankTagHandler(BlankTagHandler.CeilType.MARK,
+                                                R.id.blank_class_body);
+                    tagHandler.setClassId(entry.getId());
+                    tagHandler.setStudentId(mark.getStudentId());
+                    tagHandler.setValue(entry.applyRules(context, mark));
+                    tagHandlerList.add(tagHandler);
+                }
+            } else {
+                String text = "";
+                if (entry.getClassTypeId() != null) {
+                    StudyClassType classType = dbHelper.classTypes.get(entry.getClassTypeId());
+                    if (classType != null) {
+                        text = classType.getAbbr() + "\n";
+                    } else {
+                        entry.setText("NaN");
+                    }
+                }
+                text = text + context.getResources().getString(R.string.absent_num);
+                entry.setText(text);
+
+                for (Student student : studentList) {
+                    BlankTagHandler tagHandler =
+                            new BlankTagHandler(BlankTagHandler.CeilType.MARK,
+                                                R.id.blank_class_body);
+                    tagHandler.setClassId(entry.getId());
+                    tagHandler.setStudentId(student.getId());
+                    int absentNum = dbHelper.marks.getAbsentNumInSemester(groupId,
+                                                                          student.getId(),
+                                                                          entry.getSubjectId(),
+                                                                          entry.getClassTypeId(),
+                                                                          studyGroup.getSemester());
+                    tagHandler.setValue(entry.applyRules(absentNum));
+                    tagHandlerList.add(tagHandler);
+                }
+            }
+        }
+        topText = studyGroup.getCode() + "  |  " + studySubject.toString();
+        return true;
+    }
+
+    /**
+     * Builds the views of this blank with {@code blank}. Call it on the main thread.
+     *
+     * @param styleOverride a style to use instead of the saved one (while it's being edited),
+     *                      or null
+     */
+    public LinearLayout draw(Blank blank, List<Dimensions> styleOverride) {
+        blank.setDimensionsList(styleOverride != null ? styleOverride : dimensionsList);
+        if (isSummary) {
+            blank.setDataSum(topText, summaryEntryList, studentList, tagHandlerList);
+            return blank.drawSummaryBlank();
+        } else {
+            blank.setData(topText, classList, studentList, markList);
+            return blank.drawBlank();
+        }
+    }
+}

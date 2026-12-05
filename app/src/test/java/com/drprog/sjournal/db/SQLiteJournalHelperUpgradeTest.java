@@ -5,7 +5,6 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.widget.LinearLayout;
 
-import com.drprog.sjournal.blank.BlankLoader;
 import com.drprog.sjournal.db.entity.StudyClass;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
@@ -120,10 +119,9 @@ public class SQLiteJournalHelperUpgradeTest {
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
 
         for (StudyClass studyClass : dbHelper.classes.getAll(null)) {
-            LinearLayout blank = new BlankLoader(context, studyClass.getGroupId(),
-                                                 studyClass.getSubjectId(),
-                                                 studyClass.getClassTypeId(), false, null,
-                                                 false).loadInBackground();
+            LinearLayout blank = TestDb.renderBlank(context, studyClass.getGroupId(),
+                                                     studyClass.getSubjectId(),
+                                                     studyClass.getClassTypeId(), false);
             assertNotNull("class " + studyClass.getId(), blank);
         }
     }

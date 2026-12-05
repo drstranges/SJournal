@@ -42,7 +42,7 @@ public class MainActivityDbLifecycleTest {
     public void recreatingActivity_keepsDbOpenForRunningLoaders() {
         ActivityController<MainActivity> controller =
                 Robolectric.buildActivity(MainActivity.class).setup();
-        // The connection a BlankLoader is using on its background thread during a rotation
+        // The connection a blank load may be using on its background thread during a rotation
         SQLiteDatabase journalDb = SQLiteJournalHelper.getInstance(context).getWritableDatabase();
         SQLiteDatabase profileDb = SQLiteProfileHelper.getInstance(context).getWritableDatabase();
 

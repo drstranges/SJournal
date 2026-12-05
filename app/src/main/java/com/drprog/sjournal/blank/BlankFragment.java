@@ -6,11 +6,9 @@ import android.app.AlertDialog;
 import android.app.Fragment;
 import android.app.FragmentManager;
 import android.app.FragmentTransaction;
-import android.app.LoaderManager;
-import android.content.ContextWrapper;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.Loader;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -51,6 +49,7 @@ import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.DialogClickListener;
 import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.utils.BackgroundTasks;
 import com.drprog.sjournal.utils.CalendarSyncUtils;
 import com.drprog.sjournal.utils.Constants;
 import com.drprog.sjournal.utils.IOFiles;
@@ -62,8 +61,7 @@ import java.util.List;
 /**
  * Created by Romka on 17.07.2014.
  */
-public class BlankFragment extends Fragment implements DialogClickListener,
-        LoaderManager.LoaderCallbacks<LinearLayout> {
+public class BlankFragment extends Fragment implements DialogClickListener {
     public static final String TAG = "TAG_BLANK_FRAGMENT";
     public static final int CODE_DIALOG_CHOICE_GROUP = 1;
     public static final int CODE_DIALOG_CHOICE_SUBJECT = 2;
@@ -75,8 +73,6 @@ public class BlankFragment extends Fragment implements DialogClickListener,
     public static final int CODE_DIALOG_STUDENT_AUD = 8;
     public static final int CODE_DIALOG_MARK_AUD = 9;
     public static final int CODE_DIALOG_IMPORT = 10;
-    public static final int LOADER_BLANK_REFRESH = 1;
-    public static final String LOADER_KEY_RELOAD_STYLE = "LOADER_KEY_RELOAD_STYLE";
     public static final int CODE_FRAGMENT_BLANK_STYLE = 11;
     public static final int CODE_DIALOG_SUM_ENTRY_AUD = 12;
     public static final int CODE_ADD_CLASS_WITH_ABSENT = 13;
@@ -194,7 +190,12 @@ public class BlankFragment extends Fragment implements DialogClickListener,
 
 
     private boolean isBlankSummary = false;
-    private List<Dimensions> dimensionsList;
+
+    // Built with the current Activity; the data is loaded in the background, see loadBlank()
+    private Blank blank;
+    private BlankData blankData;
+    private int loadGeneration;
+    private boolean isLoading;
 
     //============================= Create Fragment ================================================
     private Menu menu;
@@ -233,8 +234,7 @@ public class BlankFragment extends Fragment implements DialogClickListener,
                 // The request was interrupted (e.g. by a configuration change), not denied.
                 // It is requested again in onResume().
             } else if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                boolean isSynced = calendarSync();
-                if (isSynced) refreshBlank();
+                calendarSync();
             } else {
                 PrefsManager.getInstance(getActivity()).getPrefs()
                         .edit().putBoolean(PrefsManager.PREFS_CALENDAR_SYNC, false).apply();
@@ -243,42 +243,47 @@ public class BlankFragment extends Fragment implements DialogClickListener,
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
-    private boolean calendarSync() {
+    /**
+     * Looks for a calendar event happening now in the background, and switches to its blank.
+     */
+    private void calendarSync() {
         Boolean isSync = PrefsManager.getInstance(getActivity()).getPrefs()
                                                 .getBoolean(PrefsManager.PREFS_CALENDAR_SYNC, false);
-        if (! isSync) return false;
+        if (! isSync) return;
 
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (getContext().checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_DENIED) {
                 requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQUEST_CODE_CHECK_CALENDAR_PERMISSION);
-                return false;
+                return;
             }
         }
 
         Boolean isWindow = PrefsManager.getInstance(getActivity()).getPrefs()
                 .getBoolean(PrefsManager.PREFS_CALENDAR_SYNC_WINDOW,
                             true);
-        long window = 0;
-        if (isWindow){
-            window = 5*60*1000; //5 minutes in milliseconds
-        }
-        dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        List<StudyGroup> groupList = dbHelper.groups.getAll(null);
-        List<StudySubject> subjectList = dbHelper.subjects.getAll(null);
-        List<StudyClassType> classTypeList = dbHelper.classTypes.getAll(null);
-        CalendarSyncUtils.GSTHandler gstHandler = CalendarSyncUtils.syncCalendarEvents(getActivity(),window,groupList,subjectList,classTypeList);
+        final long window = isWindow ? 5 * 60 * 1000 : 0; //5 minutes in milliseconds
+        final Context context = getActivity().getApplicationContext();
+        BackgroundTasks.execute(() -> {
+            SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
+            List<StudyGroup> groupList = dbHelper.groups.getAll(null);
+            List<StudySubject> subjectList = dbHelper.subjects.getAll(null);
+            List<StudyClassType> classTypeList = dbHelper.classTypes.getAll(null);
+            return CalendarSyncUtils.syncCalendarEvents(context, window, groupList, subjectList,
+                                                        classTypeList);
+        }, gstHandler -> {
+            if (getView() == null) return;
+            if (selectCalendarEventBlank(gstHandler)) refreshBlank();
+        }, null);
+    }
+
+    /** @return true if the blank of the event is selected now, and was not before */
+    private boolean selectCalendarEventBlank(CalendarSyncUtils.GSTHandler gstHandler) {
         if (gstHandler != null && gstHandler.eventTitle != null && (lastGstHandlerTitle == null || !gstHandler.eventTitle.equals(lastGstHandlerTitle))){
             if (selectedGroupId == null || selectedSubjectId == null || selectedClassTypeId == null
                     || !selectedGroupId.equals(gstHandler.groupId)
                     || !selectedSubjectId.equals(gstHandler.subjectId)
                     || !selectedClassTypeId.equals(gstHandler.classTypeId)){
-
-
-//                RunUtils.getAlertDialog(getActivity(),android.R.drawable.ic_dialog_info,
-//                                        R.string.calendar_sync_query_title,
-//                                        R.string.calendar_sync_query_message,
-//                                        true,true,okClickListener, null,null,null);
                 lastGstHandlerTitle = gstHandler.eventTitle;
                 selectedGroupId = gstHandler.groupId;
                 selectedSubjectId = gstHandler.subjectId;
@@ -286,8 +291,6 @@ public class BlankFragment extends Fragment implements DialogClickListener,
                 RunUtils.showToast(getActivity(), String.format(getString(R.string.calendar_sync_with_event_complete),gstHandler.eventTitle));
                 return true;
             }
-//            RunUtils.showToast(getActivity(), String.format(getString(R.string.calendar_sync_with_event_complete),gstHandler.eventTitle)
-//            + "\n Group: " + dbHelper.groups.get(selectedGroupId).getCode() );
         }
         return false;
     }
@@ -296,12 +299,8 @@ public class BlankFragment extends Fragment implements DialogClickListener,
     public void onResume() {
         super.onResume();
         //progressBar.setVisibility(View.VISIBLE);
-        boolean isSynced = calendarSync();
-//        if (getLoaderManager().getLoader(LOADER_BLANK_REFRESH) == null){
-            getLoaderManager().initLoader(LOADER_BLANK_REFRESH, null, this);
-//        }else{
-            if (isSynced) refreshBlank();
-//        }
+        calendarSync();
+        if (blankData == null && !isLoading) refreshBlank();
 
     }
 
@@ -342,10 +341,21 @@ public class BlankFragment extends Fragment implements DialogClickListener,
 
         progressBar = (ProgressBar) rootView.findViewById(R.id.progressBar);
         topChoiceBar = (LinearLayout) rootView.findViewById(R.id.topChoiceBar);
+        blank = new Blank(getActivity(), null, R.string.fio);
 
 
         //Log.d(DebugUtils.TAG_DEBUG, "-----BlankFragmen.onCreateView-----");
         return rootView;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        blank = null;
+        blankData = null;
+        // A load still running is for the destroyed views
+        loadGeneration++;
+        isLoading = false;
     }
 
     @Override
@@ -558,20 +568,78 @@ public class BlankFragment extends Fragment implements DialogClickListener,
                                                   .getAbsentNumInClass(selectedGroupId,tagHandler.getClassId())));
     }
 
+    /** Reloads the blank from the DB in the background, then draws it. */
     public void refreshBlank() {
-        refreshBlank(false, true);
+        if (getView() == null) return;
+        clearBlank();
+        progressBar.setVisibility(View.VISIBLE);
+        final int generation = ++loadGeneration;
+        isLoading = true;
+        final Context context = getActivity().getApplicationContext();
+        final Long groupId = selectedGroupId;
+        final Long subjectId = selectedSubjectId;
+        final Long classTypeId = selectedClassTypeId;
+        final boolean isSummary = isBlankSummary;
+        BackgroundTasks.execute(
+                () -> BlankData.load(context, groupId, subjectId, classTypeId, isSummary),
+                data -> {
+                    if (generation != loadGeneration) return; // a newer load or no views
+                    isLoading = false;
+                    blankData = data;
+                    showBlank(null);
+                },
+                e -> {
+                    if (generation != loadGeneration) return;
+                    isLoading = false;
+                    progressBar.setVisibility(View.GONE);
+                    RunUtils.showToast(getActivity(), R.string.error);
+                });
     }
 
-    public void refreshBlank(boolean reloadStyle, boolean clearBlank) {
-        if (clearBlank) clearBlank();
-        Bundle bundle = new Bundle();
-        bundle.putBoolean(LOADER_KEY_RELOAD_STYLE, reloadStyle);
-        getLoaderManager().restartLoader(LOADER_BLANK_REFRESH, bundle, this);
-    }
-
+    /** Redraws the loaded blank with a style being edited, without reloading it. */
     public void refreshBlank(List<Dimensions> dimensionsList) {
-        this.dimensionsList = dimensionsList;
-        refreshBlank(false, false);
+        if (blankData == null) return;
+        showBlank(dimensionsList);
+    }
+
+    /**
+     * Builds the views of the loaded blank on the main thread.
+     *
+     * @param dimensionsList a style to use instead of the saved one, or null
+     */
+    private void showBlank(List<Dimensions> dimensionsList) {
+        progressBar.setVisibility(View.GONE);
+        LinearLayout blankLayout = clearBlank();
+        if (blankLayout == null || blankData == null) return;
+        blank.setBlankLayout(new LinearLayout(getActivity()));
+        LinearLayout data = blankData.draw(blank, dimensionsList);
+        exportBlank(exportKey, exportFileUri, data);
+        blankLayout.addView(data);
+        data.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                BlankStyleFragment frag = (BlankStyleFragment) getFragmentManager()
+                        .findFragmentByTag(BlankStyleFragment.TAG);
+                if (frag != null && frag.isVisible()) {
+                    frag.btnClickListener.onClick(v);
+                } else {
+                    blankClickListener.onBlankClick(v);
+                }
+            }
+        });
+        data.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                Fragment frag = getFragmentManager().findFragmentByTag(BlankStyleFragment.TAG);
+                if (frag != null && frag.isVisible()) {
+                    //
+                } else {
+                    blankClickListener.onBlankLongClick(v);
+                }
+                return false;
+            }
+        });
+        refreshSemester(null);
     }
 
 
@@ -967,69 +1035,6 @@ public class BlankFragment extends Fragment implements DialogClickListener,
         }
     }
 
-    @Override
-    public Loader<LinearLayout> onCreateLoader(int id, Bundle args) {
-
-        Loader<LinearLayout> loader = null;
-        switch (id) {
-            case LOADER_BLANK_REFRESH:
-                boolean reloadStyle = false;
-                if (args != null) {
-                    if (args.containsKey(LOADER_KEY_RELOAD_STYLE)) {
-                        reloadStyle = args.getBoolean(LOADER_KEY_RELOAD_STYLE, false);
-                    }
-                }
-                if (dimensionsList == null) progressBar.setVisibility(View.VISIBLE);
-                loader = new BlankLoader(getActivity(), selectedGroupId, selectedSubjectId,
-                                         selectedClassTypeId, reloadStyle, dimensionsList,
-                                         isBlankSummary);
-                dimensionsList = null;
-                break;
-            default:
-
-        }
-        return loader;
-    }
-
-    @Override
-    public void onLoadFinished(Loader<LinearLayout> loader, LinearLayout data) {
-        progressBar.setVisibility(View.GONE);
-        LinearLayout blankLayout = clearBlank();
-        if (blankLayout != null && data != null) {
-            exportBlank(exportKey, exportFileUri, data);
-            ViewGroup parent = (ViewGroup) data.getParent();
-            if (parent != null) parent.removeView(data);
-            blankLayout.addView(data);
-            data.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    BlankStyleFragment frag = (BlankStyleFragment) getFragmentManager()
-                            .findFragmentByTag(BlankStyleFragment.TAG);
-                    if (frag != null && frag.isVisible()) {
-                        frag.btnClickListener.onClick(v);
-                    } else {
-                        blankClickListener.onBlankClick(v);
-                    }
-                }
-            });
-            data.setOnLongClickListener(new View.OnLongClickListener() {
-                @Override
-                public boolean onLongClick(View v) {
-                    Fragment frag = getFragmentManager().findFragmentByTag(BlankStyleFragment.TAG);
-                    if (frag != null && frag.isVisible()) {
-                        //
-                    } else {
-                        blankClickListener.onBlankLongClick(v);
-                    }
-                    return false;
-                }
-            });
-            refreshSemester(null);
-
-        }
-
-    }
-
     private void doExportImg() {
         if (selectedGroupId == null || selectedSubjectId == null ||
                 (selectedClassTypeId == null && !isBlankSummary)) {
@@ -1072,7 +1077,7 @@ public class BlankFragment extends Fragment implements DialogClickListener,
             exportFileUri = data.getData();
             if (exportFileUri != null) {
                 exportKey = ExportKey.EXPORT_IMG;
-                refreshBlank(true, true);
+                refreshBlank();
             } else {
                 exportKey = ExportKey.NO_EXPORT;
             }
@@ -1102,9 +1107,5 @@ public class BlankFragment extends Fragment implements DialogClickListener,
     }
 
 
-    @Override
-    public void onLoaderReset(Loader<LinearLayout> loader) {
-        progressBar.setVisibility(View.GONE);
-    }
 
 }

@@ -28,7 +28,9 @@ import com.drprog.sjournal.utils.RunUtils;
 import java.text.ParseException;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Created by Romka on 01.02.14.
@@ -101,6 +103,7 @@ public class Blank {
     private List<StudyClass> classList;
     private List<Student> studentList;
     private List<StudyMark> markList;
+    private Map<String, StudyMark> markMap;
     private List<SummaryEntry> summaryEntryList;
     private List<BlankTagHandler> tagHandlerListMark;
 //    List<BlankTagHandler> tagHandlerListOther;
@@ -117,9 +120,8 @@ public class Blank {
         this.blankLayout = blankLayout;
         if (nameTopTextResId != null) this.nameTopTextResId = nameTopTextResId;
 
+        // The style profile comes with the data, see BlankData
         dimensionsContainer = new DimensionsContainer(mainContext);
-        dimensionsContainer.loadCurrentDimensionProfile();
-
     }
 
     public static void setTextByPrefs(TextView markView, Integer viewWidth, Integer iPref,
@@ -185,6 +187,14 @@ public class Blank {
         this.classList = classList;
         this.studentList = studentList;
         this.markList = markList;
+        markMap = new HashMap<String, StudyMark>();
+        if (markList != null) {
+            for (StudyMark mark : markList) {
+                // Keep the first one, as the lookup by list did
+                String key = markKey(mark.getStudentId(), mark.getClassId());
+                if (!markMap.containsKey(key)) markMap.put(key, mark);
+            }
+        }
 
         this.summaryEntryList = null;
         this.tagHandlerListMark = null;
@@ -199,16 +209,16 @@ public class Blank {
 
         this.classList = null;
         this.markList = null;
+        this.markMap = null;
     }
 
-    //TODO: Optimize
+    private static String markKey(long studentId, long classId) {
+        return studentId + ":" + classId;
+    }
+
     private StudyMark findMark(long studentId, long classId) {
-        if (markList == null) return new StudyMark(studentId, classId, StudyMark.TYPE_NO_MARK);
-        for (StudyMark mark : markList) {
-            if ((mark.getStudentId() == studentId) && (mark.getClassId() == classId)) {
-                return mark;
-            }
-        }
+        StudyMark mark = markMap != null ? markMap.get(markKey(studentId, classId)) : null;
+        if (mark != null) return mark;
         return new StudyMark(studentId, classId, StudyMark.TYPE_NO_MARK);
     }
 

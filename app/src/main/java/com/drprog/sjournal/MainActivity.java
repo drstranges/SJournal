@@ -3,7 +3,9 @@ package com.drprog.sjournal;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DialogFragment;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -19,6 +21,8 @@ import com.drprog.sjournal.db.exception.NotValidBackupDbException;
 import com.drprog.sjournal.db.prefs.SQLiteProfileHelper;
 import com.drprog.sjournal.dialogs.AboutDialog;
 import com.drprog.sjournal.dialogs.HelpDialog;
+import com.drprog.sjournal.dialogs.ProgressDialogFragment;
+import com.drprog.sjournal.utils.BackgroundTasks;
 import com.drprog.sjournal.utils.RunUtils;
 
 import java.io.IOException;
@@ -27,9 +31,16 @@ import java.io.IOException;
 
 public class MainActivity extends Activity {
 
-    private static final int REQUEST_CODE_PICK_DB_EXPORT_LOCATION = 305;
-    private static final int REQUEST_CODE_PICK_DB_SOURCE_TO_RESTORE_LOCATION = 306;
+    static final int REQUEST_CODE_PICK_DB_EXPORT_LOCATION = 305;
+    static final int REQUEST_CODE_PICK_DB_SOURCE_TO_RESTORE_LOCATION = 306;
     private int backPressCount = 0;
+
+    // A backup or restore outlives the Activity (rotation): its result is shown by the Activity
+    // resumed when it finishes, or by the next one. Main thread only.
+    private static boolean isDbOperationRunning;
+    private static Integer dbOperationResultMessage;
+    private static boolean refreshBlankAfterDbOperation;
+    private static MainActivity resumedActivity;
 
 
     @Override
@@ -77,6 +88,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumedActivity = this;
+        showDbOperationResult();
         //SQLiteJournalHelper.getInstance(getApplicationContext(), true);
         //Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onResume-----");
         //Log.d(DebugUtils.TAG_DEBUG, "" + sqLiteDatabase);
@@ -85,6 +98,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (resumedActivity == this) resumedActivity = null;
 
        // Log.d(DebugUtils.TAG_DEBUG, "-----MainActivity.onPause-----");
 
@@ -219,28 +233,72 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void backupDb(Uri destinationUri) {
-        try {
-            SQLiteBackupHelper.backupDB(this, destinationUri);
-            RunUtils.showToast(this, R.string.db_save_ok);
-        } catch (IOException e) {
-            e.printStackTrace();
-            RunUtils.showToast(this, R.string.error);
-        }
+    private void backupDb(final Uri destinationUri) {
+        final Context context = getApplicationContext();
+        runDbOperation(R.string.progress_db_backup, false, () -> {
+            try {
+                SQLiteBackupHelper.backupDB(context, destinationUri);
+                return R.string.db_save_ok;
+            } catch (IOException e) {
+                e.printStackTrace();
+                return R.string.error;
+            }
+        });
     }
 
-    private void restoreDb(Uri sourceFileUri) {
+    private void restoreDb(final Uri sourceFileUri) {
         BlankFragment blankFragment = (BlankFragment)
                 getFragmentManager().findFragmentByTag(BlankFragment.TAG);
         if (blankFragment != null) blankFragment.clearBlank();
-        try {
-            SQLiteBackupHelper.restoreDB(this, sourceFileUri);
-            RunUtils.showToast(this, R.string.toast_db_restored_successfully);
-        } catch (NotValidBackupDbException e) {
-            e.printStackTrace();
-            RunUtils.showToast(this, R.string.toast_db_restore_error);
+        final Context context = getApplicationContext();
+        runDbOperation(R.string.progress_db_restore, true, () -> {
+            try {
+                SQLiteBackupHelper.restoreDB(context, sourceFileUri);
+                return R.string.toast_db_restored_successfully;
+            } catch (NotValidBackupDbException e) {
+                e.printStackTrace();
+                return R.string.toast_db_restore_error;
+            }
+        });
+    }
+
+    /**
+     * Runs a backup or restore on the background thread, behind a progress dialog.
+     *
+     * @param operation returns the message to show when it's done
+     */
+    private void runDbOperation(int progressMessage, boolean refreshBlank,
+            BackgroundTasks.Task<Integer> operation) {
+        if (isDbOperationRunning) return;
+        isDbOperationRunning = true;
+        refreshBlankAfterDbOperation = refreshBlank;
+        ProgressDialogFragment.newInstance(progressMessage)
+                .show(getFragmentManager(), ProgressDialogFragment.TAG);
+        BackgroundTasks.execute(operation, MainActivity::onDbOperationFinished,
+                                e -> onDbOperationFinished(R.string.error));
+    }
+
+    private static void onDbOperationFinished(int resultMessage) {
+        isDbOperationRunning = false;
+        dbOperationResultMessage = resultMessage;
+        if (resumedActivity != null) resumedActivity.showDbOperationResult();
+    }
+
+    private void showDbOperationResult() {
+        if (isDbOperationRunning) return;
+        // Also a dialog restored after the process was killed during the operation
+        DialogFragment progress = (DialogFragment)
+                getFragmentManager().findFragmentByTag(ProgressDialogFragment.TAG);
+        if (progress != null) progress.dismiss();
+        if (dbOperationResultMessage == null) return;
+        RunUtils.showToast(this, dbOperationResultMessage);
+        dbOperationResultMessage = null;
+        if (refreshBlankAfterDbOperation) {
+            refreshBlankAfterDbOperation = false;
+            BlankFragment blankFragment = (BlankFragment)
+                    getFragmentManager().findFragmentByTag(BlankFragment.TAG);
+            if (blankFragment != null) blankFragment.refreshBlank();
         }
-        if (blankFragment != null) blankFragment.refreshBlank();
     }
 
     @SuppressLint("GestureBackNavigation") // dispatched via OnBackInvokedCallback on API 33+

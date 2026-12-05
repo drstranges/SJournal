@@ -1,0 +1,183 @@
+package com.drprog.sjournal.dialogs;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Looper;
+import android.view.View;
+import android.widget.ListView;
+
+import com.drprog.sjournal.MainActivity;
+import com.drprog.sjournal.R;
+import com.drprog.sjournal.db.SQLiteJournalHelper;
+import com.drprog.sjournal.db.entity.StudyGroup;
+import com.drprog.sjournal.testutil.TestDb;
+import com.drprog.sjournal.utils.BackgroundTasks;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 36)
+public class ImportDialogTest {
+
+    private static final int STUDENTS_IN_FILE = 25;
+
+    /** Background tasks, run by the test when it wants. */
+    private final List<Runnable> tasks = new ArrayList<Runnable>();
+    private Context context;
+    private ActivityController<MainActivity> controller;
+    private long groupId;
+    private Uri file;
+
+    @Before
+    public void setUp() throws Exception {
+        context = RuntimeEnvironment.getApplication();
+        TestDb.resetHelpers();
+        TestDb.installSampleDb(context);
+        groupId = SQLiteJournalHelper.getWritableInstance(context).groups
+                .insert(new StudyGroup(null, "Нова група"));
+        file = Uri.fromFile(writeStudentsFile());
+        BackgroundTasks.setExecutor(tasks::add);
+        controller = Robolectric.buildActivity(MainActivity.class).setup();
+        runAllTasks();
+        ImportDialog.newInstance(null, null, groupId)
+                .show(controller.get().getFragmentManager(), "import");
+        idle();
+    }
+
+    @After
+    public void tearDown() {
+        BackgroundTasks.setExecutor(null);
+        TestDb.resetHelpers();
+    }
+
+    @Test
+    public void fileIsParsedInBackground() {
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+
+        assertEquals("the file is read on the background thread", 0, listedStudents());
+        runAllTasks();
+        assertEquals(STUDENTS_IN_FILE, listedStudents());
+    }
+
+    @Test
+    public void importAddsStudentsAndShowsResult() {
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+        runAllTasks();
+
+        dialog().getView().findViewById(R.id.button_ok).performClick();
+        assertEquals("the import waits for the background thread",
+                     0, studentsInGroup());
+        runAllTasks();
+
+        assertEquals(STUDENTS_IN_FILE, studentsInGroup());
+        assertNull("the dialog is closed", dialog());
+        assertResultShown();
+    }
+
+    @Test
+    public void importFinishingAfterRotation_showsResultInNewActivity() {
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+        runAllTasks();
+        dialog().getView().findViewById(R.id.button_ok).performClick();
+
+        controller.recreate();
+        idle();
+        assertNotNull("the dialog is retained", dialog());
+        assertEquals(View.GONE, dialog().getView().findViewById(R.id.button_ok).getVisibility());
+        runAllTasks();
+
+        assertEquals(STUDENTS_IN_FILE, studentsInGroup());
+        assertNull(dialog());
+        assertResultShown();
+    }
+
+    @Test
+    public void importFinishingWhileAppInBackground_showsResultWhenBack() {
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+        runAllTasks();
+        dialog().getView().findViewById(R.id.button_ok).performClick();
+        // Android 9+ saves the state after onStop
+        controller.pause().stop().saveInstanceState(new Bundle());
+
+        runAllTasks();
+        assertEquals(STUDENTS_IN_FILE, studentsInGroup());
+        controller.restart().resume();
+        idle();
+
+        assertNull(dialog());
+        assertResultShown();
+    }
+
+    private void assertResultShown() {
+        AlertDialog result = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(result);
+        assertTrue(result.isShowing());
+        assertEquals(String.format(context.getString(R.string.dialog_result_format),
+                                   STUDENTS_IN_FILE, STUDENTS_IN_FILE, STUDENTS_IN_FILE),
+                     String.valueOf(shadowOf(result).getMessage()));
+    }
+
+    private ImportDialog dialog() {
+        controller.get().getFragmentManager().executePendingTransactions();
+        return (ImportDialog) controller.get().getFragmentManager().findFragmentByTag("import");
+    }
+
+    private int listedStudents() {
+        ListView list = (ListView) dialog().getView().findViewById(R.id.listView);
+        return list.getAdapter() == null ? 0 : list.getAdapter().getCount();
+    }
+
+    private int studentsInGroup() {
+        return SQLiteJournalHelper.getInstance(context).students.getStudentsByGroupId(groupId)
+                .size();
+    }
+
+    private File writeStudentsFile() throws Exception {
+        // Windows-1251 is the default encoding in the dialog
+        File csv = new File(context.getCacheDir(), "students.csv");
+        try (Writer out = new OutputStreamWriter(new FileOutputStream(csv), "windows-1251")) {
+            for (int i = 0; i < STUDENTS_IN_FILE; i++) {
+                out.write("Прізвище" + i + ";Ім'я" + i + ";По батькові;;;;Примітка\r\n");
+            }
+        }
+        return csv;
+    }
+
+    private void runAllTasks() {
+        idle();
+        while (!tasks.isEmpty()) {
+            tasks.remove(0).run();
+            idle();
+        }
+    }
+
+    private static void idle() {
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+}

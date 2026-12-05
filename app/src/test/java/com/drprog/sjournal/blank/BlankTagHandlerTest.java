@@ -75,9 +75,8 @@ public class BlankTagHandlerTest {
         StudySubject subject = dbHelper.subjects.getAllByFilter(group.getId(), null).get(0);
         StudyClassType classType =
                 dbHelper.classTypes.getAllByFilter(subject.getId(), group.getId()).get(0);
-        LinearLayout blank = new BlankLoader(context, group.getId(), subject.getId(),
-                                             classType.getId(), false, null, false)
-                .loadInBackground();
+        LinearLayout blank = TestDb.renderBlank(context, group.getId(), subject.getId(),
+                                                classType.getId(), false);
 
         List<TextView> markCells = new ArrayList<TextView>();
         collectMarkCells(blank, markCells);

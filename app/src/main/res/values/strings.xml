@@ -273,4 +273,7 @@
     <string name="close">Close</string>
     <string name="toast_use_long_click_to_edit">Use Long Click to edit</string>
 
+    <string name="progress_db_backup">Saving the database…</string>
+    <string name="progress_db_restore">Restoring the database…</string>
+    <string name="toast_blank_export_too_big">The blank is too big to save as an image</string>
 </resources>
