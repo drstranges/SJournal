@@ -158,6 +158,25 @@ public class BlankFragmentDialogsTest {
     }
 
     @Test
+    public void markSavedAfterOpeningItsCell_updatesCell() {
+        View cell = cell(BlankTagHandler.CeilType.NO_MARK);
+        BlankTagHandler handler = (BlankTagHandler) cell.getTag();
+        // Opening the cell leaves its tag on the blank layout too
+        longClick(cell);
+        assertShown(MarkAUDDialog.class, BlankFragment.KEY_DIALOG_MARK_AUD);
+        BlankTagHandler result = new BlankTagHandler(BlankTagHandler.CeilType.MARK,
+                                                     handler.getClassId(),
+                                                     handler.getStudentId(), "9");
+        Bundle bundle = new Bundle();
+        bundle.putSerializable(BlankFragment.KEY_CALLBACK_BUNDLE_TAG, result);
+
+        fragment().onDialogResult(BlankFragment.CODE_DIALOG_MARK_AUD, DialogResultCode.RESULT_OK,
+                                  bundle);
+
+        assertEquals("9", ((TextView) cell).getText().toString());
+    }
+
+    @Test
     public void summaryCells_openEntryDialogs() {
         shadowOf(activity).clickMenuItem(R.id.menu_blank_type_select);
         runAllTasks();

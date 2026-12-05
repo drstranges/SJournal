@@ -384,7 +384,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (blankLayout == null) return;
         // Look the cell up in the current layout: the handler may come from a restored dialog
         // state (no view) or hold a view of the Activity destroyed on rotation
-        TextView targetView = (TextView) blankLayout.findViewWithTag(tagHandler);
+        TextView targetView = findCell(blankLayout, tagHandler);
         if (targetView == null) {
             refreshBlank();
             return;
@@ -397,11 +397,27 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             Blank.setTextByPrefs(targetView, targetView.getWidth(), iPref, tagHandler.getText());
         } else { targetView.setText(tagHandler.getText()); }
         targetView.setTag(tagHandler);
-        targetView = (TextView) blankLayout.findViewWithTag(new BlankTagHandler(
+        targetView = findCell(blankLayout, new BlankTagHandler(
                 BlankTagHandler.CeilType.ABSENT_ROW_CEIL, tagHandler.getClassId(), -1L, null));
         if (targetView == null) return;
         targetView.setText(String.valueOf(SQLiteJournalHelper.getWritableInstance(getActivity()).marks
                                                   .getAbsentNumInClass(selection.groupId,tagHandler.getClassId())));
+    }
+
+    /**
+     * The cell with this tag. Not findViewWithTag: a tap copies the cell's tag to the blank
+     * layout itself, which findViewWithTag would return first.
+     */
+    private static TextView findCell(ViewGroup parent, BlankTagHandler tag) {
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            if (child instanceof TextView && tag.equals(child.getTag())) return (TextView) child;
+            if (child instanceof ViewGroup) {
+                TextView cell = findCell((ViewGroup) child, tag);
+                if (cell != null) return cell;
+            }
+        }
+        return null;
     }
 
     /** Reloads the blank from the DB in the background, then draws it. */
