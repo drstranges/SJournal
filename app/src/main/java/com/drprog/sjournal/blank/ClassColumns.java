@@ -106,9 +106,6 @@ class ClassColumns implements BlankColumns {
                 if (studyClass.getTextColor() != null) {
                     classView.setTextColor(studyClass.getTextColor());
                 }
-                if (studyClass.getRowWidth() != null) {
-                    classView.setWidth(studyClass.getRowWidth());
-                }
 
                 //Add tagHandler
                 tagHandler =
@@ -175,10 +172,6 @@ class ClassColumns implements BlankColumns {
                     if (studyClass.getTextColor() != null) {
                         markView.setTextColor(studyClass.getTextColor());
                     }
-                    if (studyClass.getRowWidth() != null) {
-                        markView.setWidth(studyClass.getRowWidth());
-
-                    }
                     //Add tagHandler and setText
                     if (hasMarks) {
                         StudyMark mark = findMark(student.getId(), studyClass.getId());
@@ -197,11 +190,8 @@ class ClassColumns implements BlankColumns {
                                 break;
                             case StudyMark.TYPE_SYMBOL:
                                 tagHandler.setCeilType(BlankTagHandler.CeilType.SYMBOL);
-                                Blank.setTextByPrefs(markView, studyClass.getRowWidth() != null ?
-                                                             studyClass.getRowWidth() :
-                                                             dims.getViewWidth(),
-                                                     iPref, mark.toString()
-                                );
+                                Blank.setTextByPrefs(markView, dims.getViewWidth(), iPref,
+                                                     mark.toString());
                                 break;
                         }
                     }
@@ -233,9 +223,6 @@ class ClassColumns implements BlankColumns {
                 //Add markView
                 TextView markView = new TextView(context);
                 dims.setStyle(markView);
-                if (studyClass.getRowWidth() != null) {
-                    markView.setWidth(studyClass.getRowWidth());
-                }
                 tagHandler = new BlankTagHandler();
                 tagHandler.setViewId(R.id.blank_absent_row);
                 tagHandler.setCeilType(BlankTagHandler.CeilType.ABSENT_ROW_CEIL);

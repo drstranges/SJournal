@@ -10,6 +10,8 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
+
 /**
  * Created by Romka on 02.02.14.
  */
@@ -360,6 +362,7 @@ public class Dimensions implements Parcelable {
         v.setEllipsize(TextUtils.TruncateAt.END);
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -371,6 +374,7 @@ public class Dimensions implements Parcelable {
 
     }
 
+    @ExcludeFromJacocoGeneratedReport("boilerplate")
     @Override
     public int hashCode() {
         return key != null ? key.hashCode() : 0;

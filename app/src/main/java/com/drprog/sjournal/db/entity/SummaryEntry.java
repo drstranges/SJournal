@@ -21,7 +21,6 @@ public class SummaryEntry extends BaseJournalEntity {
     private long subjectId;
     private Long classTypeId;
     private Long classId;
-    private Integer rowWidth;
     private Integer rowColor;
     private Integer textColor;
     private boolean isCounted = true;
@@ -64,13 +63,6 @@ public class SummaryEntry extends BaseJournalEntity {
     }
 
 
-    public Integer getRowWidth() {
-        return rowWidth;
-    }
-
-    public void setRowWidth(Integer rowWidth) {
-        this.rowWidth = rowWidth;
-    }
 
     public Integer getRowColor() {
         return rowColor;

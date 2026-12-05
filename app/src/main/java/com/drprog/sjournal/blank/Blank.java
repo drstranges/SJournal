@@ -288,10 +288,8 @@ public class Blank {
 
 //Add Scroll Listeners
         ScrollManager scrollManager = new ScrollManager();
-        scrollManager.setScrollDirection(ScrollManager.SCROLL_HORIZONTAL);
         scrollManager.addScrollClient(topHScrollView);
         scrollManager.addScrollClient(bodyHScrollView);
-        //TODO: disallowParentScroll(bodyHScrollView, Dimensions.dipToPixels(mainContext, 50));
     }
 
     //============================= Students =======================================================

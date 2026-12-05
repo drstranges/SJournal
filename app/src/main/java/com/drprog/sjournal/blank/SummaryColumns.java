@@ -56,9 +56,6 @@ class SummaryColumns implements BlankColumns {
                 if (entry.getTextColor() != null) {
                     entryView.setTextColor(entry.getTextColor());
                 }
-                if (entry.getRowWidth() != null) {
-                    entryView.setWidth(entry.getRowWidth());
-                }
 
                 //Add tagHandler
                 tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.SUM_ENTRY,
@@ -141,9 +138,6 @@ class SummaryColumns implements BlankColumns {
                     }
                     if (entry.getTextColor() != null) {
                         markView.setTextColor(entry.getTextColor());
-                    }
-                    if (entry.getRowWidth() != null) {
-                        markView.setWidth(entry.getRowWidth());
                     }
                     //Add tagHandler and setText
                     tagHandler = findSumTag(student.getId(), entry.getId());

@@ -190,7 +190,7 @@ final class JournalApp {
         long addClass(String abbr, String date, long typeId) {
             int semester = db().groups.get(groupId).getSemester();
             return db().classes.insert(new StudyClass(null, semester, groupId, subjectId, typeId,
-                                                      date, null, abbr, null, null, null, null));
+                                                      date, null, abbr, null, null, null));
         }
 
         void mark(long studentId, long classId, int mark) {

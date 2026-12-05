@@ -138,7 +138,7 @@ public class ClassAUDDialog extends BaseAUDDialog implements DatePickerDialog.On
                 String date = TableClasses.dateFormat.format(calendar.getTime());
                 StudyClass studyClass =
                         new StudyClass(null, semester, argGroupId, argSubjectId, argClassTypeId,
-                                       date, title, abbr, null, bgColor, textColor, note);
+                                       date, title, abbr, bgColor, textColor, note);
                 long res = dbHelper.classes.insert(studyClass);
                 if (res < 0) {
                     showNotify(null, R.string.error);
