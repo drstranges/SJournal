@@ -111,6 +111,13 @@ final class JournalApp {
         return launch();
     }
 
+    /** The app goes to the background and comes back. */
+    JournalApp backgroundAndBack() {
+        controller.pause().stop().restart().start().resume();
+        settle();
+        return this;
+    }
+
     /** The screen is rotated. */
     JournalApp rotate() {
         controller.recreate();

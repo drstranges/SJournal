@@ -351,7 +351,9 @@ public class BlankStyleUseCaseTest {
     @Test
     public void profileWithoutAName_isNotSaved() {
         saveProfile("  ");
+        assertEquals(app.string(R.string.dialog_profile_not_saved), app.toast());
 
+        saveProfile("");
         assertEquals(app.string(R.string.dialog_profile_not_saved), app.toast());
         assertEquals(List.of(TableDimensions.STR_DEFAULT),
                      DimensionsContainer.getProfileNames(app.context));
@@ -387,6 +389,32 @@ public class BlankStyleUseCaseTest {
 
         View blank = app.blankLayout().getChildAt(0);
         assertEquals(red, ((ColorDrawable) blank.getBackground()).getColor());
+    }
+
+    @Test
+    public void elementColoursAndTextStyle_shownAtOnce_andOfferedAgain() {
+        int[] colors = app.context.getResources().getIntArray(R.array.colors_value);
+        String[] colorNames = app.context.getResources().getStringArray(R.array.colors_name);
+        String italic = app.context.getResources().getStringArray(R.array.text_style)[2];
+
+        app.tap(styleView(R.id.blank_name_body));
+        app.form("dialog").select(R.id.spinner1, colorNames[3]).select(R.id.spinner2, colorNames[1])
+                .select(R.id.spinner3, italic).ok();
+
+        TextView name = nameCell();
+        // A pressed / normal state list: the normal state is the colour
+        assertEquals(colors[3], ((android.graphics.drawable.GradientDrawable)
+                name.getBackground().getCurrent()).getColor().getDefaultColor());
+        assertEquals(colors[1], name.getCurrentTextColor());
+        assertEquals(android.graphics.Typeface.ITALIC, name.getTypeface().getStyle());
+
+        // Opened again, the dialog shows them
+        app.tap(styleView(R.id.blank_name_body));
+        JournalApp.Form form = app.form("dialog");
+        assertEquals(3, ((Spinner) form.view(R.id.spinner1)).getSelectedItemPosition());
+        assertEquals(1, ((Spinner) form.view(R.id.spinner2)).getSelectedItemPosition());
+        assertEquals(2, ((Spinner) form.view(R.id.spinner3)).getSelectedItemPosition());
+        form.cancel();
     }
 
     //============================= What goes with what ===========================================
