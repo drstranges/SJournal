@@ -53,8 +53,8 @@ Findings from the code review of 2026-12-04. Paths are relative to
       project folder; revoke the service-account key if unused.
 - [x] 4.3 `app/build.gradle`: fails to configure without `secret/key.secret`; remove commented-out
       flavors and dead dependency; consider Kotlin DSL + version catalog. `gradlew` is not executable.
-- [ ] 4.4 Cleanup: `PrefsActivity.isValidFragment` returns `true`; move `DebugUtils` to `src/debug/`;
-      hard-coded `"NaN"`; tracked `SJournal.iml`.
+- [x] 4.4 Cleanup: `PrefsActivity.isValidFragment` returns `true`; move `DebugUtils` to `src/debug/`
+      (it was all commented out, so it was deleted); hard-coded `"NaN"`; tracked `SJournal.iml`.
 - [ ] 4.5 Split `BlankFragment` (~1100 lines) and `Blank` (~970 lines); goes with 2.2.
 - [ ] 4.6 Accessibility: journal cells have no content descriptions; editing is long-press only.
 - [x] 4.7 `lintFreeDebug` fails with 80 errors, all false positives: `NewApi` in `App.java` (the insets
