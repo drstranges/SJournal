@@ -24,6 +24,7 @@ import com.drprog.sjournal.dialogs.utils.SubjectChoiceAdapter;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.Constants;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -83,13 +84,15 @@ public class SubjectChoiceFragment extends DialogFragment {
         final GridView gridView = (GridView) v.findViewById(R.id.grid1);
         registerForContextMenu(gridView);
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        // The subjects the group has this semester; all of them until it has classes.
+        // More is there only if it shows more.
+        List<StudySubject> allSubjects = dbHelper.subjects.getAll(TableSubjects.KEY_ABBR);
+        List<StudySubject> current = groupId == null && classTypeId == null ? allSubjects
+                : dbHelper.subjects.getAllWithCurrentClasses(groupId, classTypeId);
         final List<StudySubject> subjectList =
-                dbHelper.subjects.getAllByFilter(groupId, classTypeId);
-        SubjectChoiceAdapter adapter =
-                new SubjectChoiceAdapter(getActivity(), subjectList,
-                                         (groupId != null || classTypeId != null ||
-                                                 subjectList.isEmpty()), true
-                );
+                new ArrayList<StudySubject>(current.isEmpty() ? allSubjects : current);
+        SubjectChoiceAdapter adapter = new SubjectChoiceAdapter(
+                getActivity(), subjectList, subjectList.size() < allSubjects.size(), true);
         gridView.setAdapter(adapter);
 
 

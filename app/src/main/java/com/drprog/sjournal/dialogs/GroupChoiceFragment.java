@@ -24,6 +24,7 @@ import com.drprog.sjournal.dialogs.utils.GroupChoiceAdapter;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.Constants;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -92,12 +93,15 @@ public class GroupChoiceFragment extends DialogFragment {
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        final List<StudyGroup> groupList = dbHelper.groups.getAllByFilter(subjectId, classTypeId);
-        GroupChoiceAdapter adapter =
-                new GroupChoiceAdapter(getActivity(), groupList,
-                                       (subjectId != null || classTypeId != null ||
-                                               groupList.isEmpty()), true
-                );
+        // The groups that have this subject and class type this semester; all of them until
+        // there are such classes. More is there only if it shows more.
+        List<StudyGroup> allGroups = dbHelper.groups.getAll(TableGroups.KEY_CODE);
+        List<StudyGroup> current = subjectId == null && classTypeId == null ? allGroups
+                : dbHelper.groups.getAllWithCurrentClasses(subjectId, classTypeId);
+        final List<StudyGroup> groupList =
+                new ArrayList<StudyGroup>(current.isEmpty() ? allGroups : current);
+        GroupChoiceAdapter adapter = new GroupChoiceAdapter(
+                getActivity(), groupList, groupList.size() < allGroups.size(), true);
         gridView.setAdapter(adapter);
         registerForContextMenu(gridView);
         gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {

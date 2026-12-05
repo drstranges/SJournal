@@ -15,6 +15,7 @@ import android.widget.GridView;
 
 import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
+import com.drprog.sjournal.db.TableClassTypes;
 import com.drprog.sjournal.db.TableClasses;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
@@ -24,6 +25,7 @@ import com.drprog.sjournal.dialogs.utils.DialogClickListener;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.Constants;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -80,13 +82,16 @@ public class ClassTypeChoiceFragment extends DialogFragment {
 
         final GridView gridView = (GridView) v.findViewById(R.id.grid1);
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        // The class types of this group and subject this semester; all of them until they
+        // have classes. More is there only if it shows more.
+        List<StudyClassType> allClassTypes =
+                dbHelper.classTypes.getAll(TableClassTypes.KEY_ABBR);
+        List<StudyClassType> current = subjectId == null && groupId == null ? allClassTypes
+                : dbHelper.classTypes.getAllWithCurrentClasses(subjectId, groupId);
         final List<StudyClassType> classTypeList =
-                dbHelper.classTypes.getAllByFilter(subjectId, groupId);
-        ClassTypeChoiceAdapter adapter =
-                new ClassTypeChoiceAdapter(getActivity(), classTypeList,
-                                           (subjectId != null || groupId != null ||
-                                                   classTypeList.isEmpty()), true
-                );
+                new ArrayList<StudyClassType>(current.isEmpty() ? allClassTypes : current);
+        ClassTypeChoiceAdapter adapter = new ClassTypeChoiceAdapter(
+                getActivity(), classTypeList, classTypeList.size() < allClassTypes.size(), true);
         gridView.setAdapter(adapter);
         registerForContextMenu(gridView);
 
