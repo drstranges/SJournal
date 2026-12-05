@@ -88,6 +88,20 @@ public class StudentAUDDialog extends BaseAUDDialog {
         return newInstance(clickListener, requestCode, dialogType, studentId, null);
     }
 
+    /**
+     * The student ID typed in the dialog: a whole number from 1 up to {@link Long#MAX_VALUE},
+     * or null if the text is not one, e.g. "12.5", "." or more digits than fit in a long.
+     */
+    static Long parseStudentId(String text) {
+        if (text == null || !text.matches("[0-9]+")) { return null; }
+        try {
+            long id = Long.parseLong(text);
+            return id > 0 ? id : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -149,7 +163,11 @@ public class StudentAUDDialog extends BaseAUDDialog {
                     if (!checkEntry(viewId, studentIdString, null, null)) {
                         return;
                     } else {
-                        id = Long.valueOf(studentIdString);
+                        id = parseStudentId(studentIdString);
+                        if (id == null) {
+                            showNotify(viewId, R.string.error_student_id_invalid);
+                            return;
+                        }
                         if (dbHelper.students.get(id) != null) {
                             showNotify(viewId, R.string.error_student_id_exist);
                             return;
@@ -262,9 +280,13 @@ public class StudentAUDDialog extends BaseAUDDialog {
                     if (!checkEntry(viewId, studentIdString, null, null)) {
                         return;
                     } else {
-                        id = Long.valueOf(studentIdString);
+                        id = parseStudentId(studentIdString);
+                        if (id == null) {
+                            showNotify(viewId, R.string.error_student_id_invalid);
+                            return;
+                        }
                         if (dbHelper.students.get(id) != null) {
-                            if (!studentIdString.equals(argStudentId.toString())) {
+                            if (!id.equals(argStudentId)) {
                                 showNotify(viewId, R.string.error_student_id_exist);
                                 return;
                             }

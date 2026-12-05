@@ -42,7 +42,7 @@
                     android:layout_height="wrap_content"
                     android:ems="10"
                     android:gravity="center_horizontal"
-                    android:inputType="numberDecimal"
+                    android:inputType="number"
                     android:hint="@string/student_id_hint"
                     android:textAppearance="?android:attr/textAppearanceMedium"/>
 

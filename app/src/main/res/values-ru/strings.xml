@@ -72,6 +72,7 @@
     <string name="preferences_header_general_title">Общие</string>
     <string name="preferences_header_general_summary">Общие настройки</string>
     <string name="error_student_id_exist">ID уже использован! Введите другое значение!</string>
+    <string name="error_student_id_invalid">ID должен быть целым числом больше 0!</string>
     <string name="dialog_student_add_group_not_selected">Укажите группу студента!</string>
     <string name="dialog_student_select_groups_title">Группы студента</string>
     <string name="dialog_student_update_title">Изменить студента</string>
