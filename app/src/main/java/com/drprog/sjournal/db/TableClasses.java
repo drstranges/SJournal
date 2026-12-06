@@ -8,7 +8,10 @@ import com.drprog.sjournal.db.entity.StudyClass;
 import com.drprog.sjournal.db.utils.SQLBaseTable;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Created by Romka on 01.02.14.
@@ -113,6 +116,40 @@ public class TableClasses extends SQLBaseTable<StudyClass> {
                                      String.valueOf(semester)},
                              "date(" + KEY_DATE + "), " + KEY_ABBR
         );
+    }
+
+    /**
+     * The journals that have classes, the one with the latest class first: one per group and
+     * subject, with the class type of its latest class. Classes whose group, subject or class
+     * type no longer exists are left out.
+     *
+     * @return {group id, subject id, class type id} of each, at most {@code limit}
+     */
+    public List<long[]> getLatestJournals(int limit) {
+        List<long[]> journals = new ArrayList<long[]>();
+        Set<String> seen = new HashSet<String>();
+        Cursor cur = sqlDatabase.rawQuery(
+                "SELECT c." + KEY_GROUP_ID + ", c." + KEY_SUBJECT_ID + ", c." + KEY_CLASS_TYPE_ID
+                        + " FROM " + TABLE_NAME + " c"
+                        + " JOIN " + TableGroups.TABLE_NAME + " g ON g." + KEY_ID + " = c."
+                        + KEY_GROUP_ID
+                        + " JOIN " + TableSubjects.TABLE_NAME + " s ON s." + KEY_ID + " = c."
+                        + KEY_SUBJECT_ID
+                        + " JOIN " + TableClassTypes.TABLE_NAME + " t ON t." + KEY_ID + " = c."
+                        + KEY_CLASS_TYPE_ID
+                        + " ORDER BY date(c." + KEY_DATE + ") DESC, c." + KEY_ID + " DESC",
+                null);
+        try {
+            while (journals.size() < limit && cur.moveToNext()) {
+                long groupId = cur.getLong(0), subjectId = cur.getLong(1);
+                if (seen.add(groupId + ":" + subjectId)) {
+                    journals.add(new long[]{groupId, subjectId, cur.getLong(2)});
+                }
+            }
+        } finally {
+            cur.close();
+        }
+        return journals;
     }
 
     public boolean isClassContain(String key, long id) {

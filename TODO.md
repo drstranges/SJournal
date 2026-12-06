@@ -12,8 +12,6 @@ Priorities:
 
 ## P1
 
-- [ ] 7.2 List of journals. Users get stuck at "Choose a journal" and don't know how. Show
-      recent journals (group + subject + class type) to open with one tap.
 - [ ] 7.3 Make the averages easy to find. Asked for since 2013; the averages exist only in
       the summary (rating) view. Add a visible way to get there from the journal.
 - [ ] 7.4 Empty cells and absences ("Н") lower the average, e.g. 5 and Н gives 2.5. Reported
@@ -169,3 +167,7 @@ Probably done already; check and close.
       menu item showed one annotated 2014 screenshot (long clicks, old toolbar); it now shows
       "How it works" in six steps, from opening a journal to averages and backups, with a link
       to the video (`dialogs/HelpDialog.java`).
+- [x] 7.2 List of journals. Users got stuck at "Choose a journal" and didn't know how. A row of
+      tabs under the choice bar lists the recent journals, one per group and subject (the class
+      type of its latest class opens), to switch with one tap; it can be hidden, and ⋮ → Recent
+      journals shows it again (`blank/RecentJournals.java`).

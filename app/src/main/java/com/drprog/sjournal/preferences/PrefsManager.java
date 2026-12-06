@@ -18,6 +18,8 @@ public class PrefsManager {
             "PREFS_LAST_SELECTED_CLASS_TYPE_ID";
     public static final String PREFS_TOP_CHOICE_PANEL_VISIBILITY =
             "PREFS_TOP_CHOICE_PANEL_VISIBILITY";
+    /** Whether the strip of recent journals is shown under the choice bar (default true) */
+    public static final String PREFS_RECENT_JOURNALS_SHOWN = "PREFS_RECENT_JOURNALS_SHOWN";
 //    public static final String PREFS_MARK_SCALE_SET = "PREFS_MARK_SCALE_SET";
 
     //==============================================================================================

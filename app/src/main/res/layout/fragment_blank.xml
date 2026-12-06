@@ -45,6 +45,52 @@
 
     </LinearLayout>
 
+    <!-- Recent journals, one tab per group and subject: see RecentJournals -->
+    <LinearLayout
+        android:id="@+id/recentJournals"
+        android:orientation="horizontal"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_recent_strip"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:src="@drawable/ic_recent"
+            android:importantForAccessibility="no"/>
+
+        <HorizontalScrollView
+            android:id="@+id/recentJournalsScroll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:scrollbars="none"
+            android:requiresFadingEdge="horizontal"
+            android:fadingEdgeLength="36dp">
+
+            <LinearLayout
+                android:id="@+id/recentJournalsTabs"
+                android:orientation="horizontal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:paddingStart="8dp"
+                android:contentDescription="@string/recent_journals"/>
+        </HorizontalScrollView>
+
+        <ImageButton
+            android:id="@+id/recentJournalsClose"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:src="@drawable/ic_close"
+            android:contentDescription="@string/recent_journals_hide"/>
+    </LinearLayout>
+
     <LinearLayout
         android:orientation="vertical"
         android:layout_width="fill_parent"
@@ -186,6 +232,44 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/padding_top_8dp"/>
             </LinearLayout>
+        </LinearLayout>
+
+        <!-- Says where the recent journals are after they are hidden, see RecentJournals -->
+        <LinearLayout
+            android:id="@+id/recentJournalsMessage"
+            android:orientation="horizontal"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_margin="@dimen/padding_top_8dp"
+            android:gravity="center_vertical"
+            android:background="#FF323232"
+            android:elevation="6dp"
+            android:paddingStart="@dimen/margin_16dp"
+            android:paddingEnd="@dimen/padding_top_8dp"
+            android:accessibilityLiveRegion="polite"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:text="@string/recent_journals_hidden"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15sp"/>
+
+            <Button
+                android:id="@+id/recentJournalsUndo"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touched_view_min_height"
+                android:text="@string/undo"
+                android:textAllCaps="true"
+                android:textColor="#FF8C9EFF"
+                android:textSize="15sp"/>
         </LinearLayout>
 
         <ProgressBar

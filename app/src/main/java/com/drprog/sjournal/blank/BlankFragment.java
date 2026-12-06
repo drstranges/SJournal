@@ -94,6 +94,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     private final BlankCellClicks cellClicks = new BlankCellClicks(this, dialogs);
     private final BlankExport export = new BlankExport(this);
     private final BlankSetup setup = new BlankSetup(this, dialogs);
+    private final RecentJournals recent = new RecentJournals(this);
 
     // Built with the current Activity; the data is loaded in the background, see refreshBlank()
     private Blank blank;
@@ -268,6 +269,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         progressBar = (ProgressBar) rootView.findViewById(R.id.progressBar);
         topChoiceBar = (LinearLayout) rootView.findViewById(R.id.topChoiceBar);
         setup.bind(rootView);
+        recent.bind(rootView);
         blank = new Blank(getActivity(), R.string.fio);
 
 
@@ -280,6 +282,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         blank = null;
         blankData = null;
         setup.unbind();
+        recent.unbind();
         // A load still running is for the destroyed views
         loadGeneration++;
         isLoading = false;
@@ -334,6 +337,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         this.menu = menu;
         updateBlankTypeMenuItem();
         updateChoiceMenuItems();
+        menu.findItem(R.id.menu_recent_journals).setChecked(recent.isShown());
     }
 
     /**
@@ -355,6 +359,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (itemId == R.id.menu_blank_panel_show) {
             // Only shows or hides the choice bar: what is open stays
             showChoicePanel();
+            return true;
+        }
+        if (itemId == R.id.menu_recent_journals) {
+            recent.setShown(!recent.isShown());
             return true;
         }
         if (!BLANK_MENU_ITEMS.contains(itemId)) return super.onOptionsItemSelected(item);
@@ -604,8 +612,21 @@ public class BlankFragment extends Fragment implements DialogClickListener {
      */
     private void showSetup(BlankData data) {
         setup.show(data);
+        recent.show(data != null);
         topChoiceBar.setVisibility(data == null ? View.VISIBLE : topChoiceBarVisibility);
         updateChoiceMenuItems();
+    }
+
+    /** Opens a journal, as a tab of the recent journals does. */
+    void openJournal(final long groupId, final long subjectId, final long classTypeId) {
+        BlankStyleFragment.whenLeaving(getFragmentManager(), () -> {
+            if (getView() == null) return;
+            // The choice panels and dialogs are for the journal left
+            getFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            selection.set(groupId, subjectId, classTypeId);
+            setup.clearPending();
+            refreshBlank();
+        });
     }
 
     //============================= Blank type and semester ========================================
