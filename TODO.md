@@ -12,10 +12,6 @@ Priorities:
 
 ## P1
 
-- [ ] 7.1 In-app help. About half of the 2025–26 reviews say the app can't be figured out.
-      0.11.0 shows setup steps. The only help now is the Help menu item (`dialogs/HelpDialog.java`),
-      one annotated screenshot that few users find. Replace it with a short "How it works" page
-      (create a journal, add students, give marks, find averages) with a link to the video.
 - [ ] 7.2 List of journals. Users get stuck at "Choose a journal" and don't know how. Show
       recent journals (group + subject + class type) to open with one tap.
 - [ ] 7.3 Make the averages easy to find. Asked for since 2013; the averages exist only in
@@ -165,3 +161,10 @@ Probably done already; check and close.
       reviews). The "+" row stays under the students after the first one is added.
 - [x] 5.13 Student names start with a capital letter: the name fields use `textCapWords`
       (`res/layout/dialog_student.xml`).
+
+### 7. Google Play reviews
+
+- [x] 7.1 In-app help. About half of the 2025–26 reviews say the app can't be figured out. The Help
+      menu item showed one annotated 2014 screenshot (long clicks, old toolbar); it now shows
+      "How it works" in six steps, from opening a journal to averages and backups, with a link
+      to the video (`dialogs/HelpDialog.java`).

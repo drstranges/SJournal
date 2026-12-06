@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
     }
 
     private void showHelpDialog() {
-        HelpDialog.newInstance(HelpDialog.HelpId.GENERAL)
+        HelpDialog.newInstance()
                 .show(getFragmentManager(), "dialog");
     }
 

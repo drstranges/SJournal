@@ -316,4 +316,8 @@
     <string name="blank_no_classes_title">No classes yet</string>
     <string name="blank_no_classes_text">Add the first class to start marking. Later you can also tap “+” at the end of the header row.</string>
     <plurals name="blank_setup_students"><item quantity="one">%1$s · %2$d student</item><item quantity="other">%1$s · %2$d students</item></plurals>
+    <!-- The Help dialog, see HelpDialog -->
+    <string name="help_title">How it works</string>
+    <string name="help_video">Watch the video</string>
+    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or import the whole list from a file: ⋮ → Students → Import from File.<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
 </resources>
