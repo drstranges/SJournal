@@ -90,6 +90,15 @@ final class JournalApp {
         return this;
     }
 
+    /**
+     * The action bar makes the menu again, as it does after invalidateOptionsMenu(), or on a
+     * device where the blank was loaded before the menu was first made.
+     */
+    void rebuildMenu() {
+        attachMenu();
+        settle();
+    }
+
     /** Robolectric builds no options menu for a framework Activity: build it as Android does. */
     private void attachMenu() {
         // A real menu, which finds the items of submenus too

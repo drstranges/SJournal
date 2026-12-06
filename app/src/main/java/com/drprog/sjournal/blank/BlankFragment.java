@@ -338,6 +338,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         updateBlankTypeMenuItem();
         updateChoiceMenuItems();
         menu.findItem(R.id.menu_recent_journals).setChecked(recent.isShown());
+        // The blank may have loaded before the menu was made, or the menu is made again
+        if (blankData != null) refreshSemester(null);
     }
 
     /**

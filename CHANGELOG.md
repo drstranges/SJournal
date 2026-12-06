@@ -33,6 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   item there, instead of choosing it and moving to the next panel.
 
 ### Fixed
+- The Semester item was missing from the menu after the app started, until the blank was
+  switched to the rating and back.
 - Crash when a student ID was not a whole number, e.g. `12.5`. The ID field takes digits only
   and asks for a whole number greater than 0.
 - Editing a student rejected an ID written with leading zeros, e.g. `007` for 7, as already in use.
