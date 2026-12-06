@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -312,6 +313,35 @@ public class BlankStyleUseCaseTest {
     }
 
     @Test
+    public void profileSaved_offTheMainThread() { // writing it on the main thread was an ANR
+        setNameStyle(20, 200, BOLD);
+
+        pressSaveOk("Large");
+        assertFalse("not written by the click", DimensionsContainer.getProfileNames(app.context)
+                .contains("Large"));
+        app.settle(); // the background work runs
+
+        assertEquals(List.of(TableDimensions.STR_DEFAULT, "Large"),
+                     DimensionsContainer.getProfileNames(app.context));
+        assertEquals("Large", DimensionsContainer.getCurrentProfile(app.context));
+        assertEquals(app.string(R.string.dialog_profile_save_success), app.toast());
+    }
+
+    @Test
+    public void editorClosedWhileSaving_theProfileIsSavedAllTheSame() {
+        setNameStyle(20, 200, BOLD);
+
+        pressSaveOk("Large");
+        app.fm().popBackStackImmediate(); // the editor goes before the save ends
+        app.settle();
+
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+        assertEquals("Large", DimensionsContainer.getCurrentProfile(app.context));
+        app.relaunch();
+        assertEquals(20f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
     public void profileChanged_andSavedUnderItsName() {
         setNameStyle(20, 200, BOLD);
         saveProfile("Large");
@@ -572,6 +602,15 @@ public class BlankStyleUseCaseTest {
         assertEquals(app.string(R.string.dialog_save_dimensions_title), app.alertTitle());
         if (name != null) findEdit(shadowOf(dialog).getView()).setText(name);
         app.confirm();
+    }
+
+    /** Names the style in the Save dialog and presses OK, without running background work. */
+    private void pressSaveOk(String name) {
+        app.tap(styleView(R.id.button_save));
+        AlertDialog dialog = app.alert();
+        findEdit(shadowOf(dialog).getView()).setText(name);
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
     }
 
     private void selectProfile(String name) {

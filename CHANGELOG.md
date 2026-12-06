@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and asks for a whole number greater than 0.
 - Editing a student rejected an ID written with leading zeros, e.g. `007` for 7, as already in use.
 - Crash when the style editor was closed while its size dialog stayed open, then OK was pressed.
+- The app could stop responding when a style was saved on a device with slow storage. The
+  style is saved in the background, in one write.
 
 ## [0.11.0] - 2026-12-06
 
