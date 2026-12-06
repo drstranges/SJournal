@@ -694,13 +694,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (bundle.containsKey(Constants.KEY_CLASS_TYPE_ID)) {
             classTypeId = bundle.getLong(Constants.KEY_CLASS_TYPE_ID);
         }
-        // A class type tile comes with the group and subject its panel is for, one just added
-        // comes alone. Outside the setup that panel is for the journal shown: add them as its
-        // tile would, so the new class type opens at once instead of starting over at the group
-        if (classTypeId != null && setup.pending.isEmpty() && selection.isComplete()) {
-            if (groupId == null) groupId = selection.groupId;
-            if (subjectId == null) subjectId = selection.subjectId;
-        }
         // Steps done one at a time add up, e.g. a subject chosen after the group
         setup.addPending(groupId, subjectId, classTypeId);
         BlankSelection chosen = setup.pending;

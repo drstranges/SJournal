@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- Adding a group, subject or class type from its panel keeps the panel open and shows the new
+  item there, instead of choosing it and moving to the next panel.
+
 ### Fixed
 - Crash when a student ID was not a whole number, e.g. `12.5`. The ID field takes digits only
   and asks for a whole number greater than 0.

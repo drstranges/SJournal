@@ -19,6 +19,7 @@ import com.drprog.sjournal.db.TableGroups;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
+import com.drprog.sjournal.dialogs.utils.ChoicePanels;
 import com.drprog.sjournal.dialogs.utils.DialogClickListener;
 import com.drprog.sjournal.dialogs.utils.GroupChoiceAdapter;
 import com.drprog.sjournal.R;
@@ -30,9 +31,10 @@ import java.util.List;
 /**
  * Created by Romka on 17.07.2014.
  */
-public class GroupChoiceFragment extends DialogFragment {
+public class GroupChoiceFragment extends DialogFragment implements DialogClickListener {
 
     private GridView gridView;
+    private boolean showAll;
 
     private DialogClickListener callback;
     private int requestCode;
@@ -89,20 +91,49 @@ public class GroupChoiceFragment extends DialogFragment {
         return v;
     }
 
+    /**
+     * The groups that have this subject and class type this semester; all of them until there
+     * are such classes, or when asked. More is there only if it shows more.
+     */
+    private void showList() {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        List<StudyGroup> allGroups = dbHelper.groups.getAll(TableGroups.KEY_CODE);
+        List<StudyGroup> current = showAll || (subjectId == null && classTypeId == null)
+                ? allGroups : dbHelper.groups.getAllWithCurrentClasses(subjectId, classTypeId);
+        List<StudyGroup> groupList =
+                new ArrayList<StudyGroup>(current.isEmpty() ? allGroups : current);
+        gridView.setAdapter(new GroupChoiceAdapter(
+                getActivity(), groupList, groupList.size() < allGroups.size(), true));
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(ChoicePanels.KEY_SHOW_ALL, showAll);
+    }
+
+    /** A group was added: show it here, to be chosen like the others. */
+    @Override
+    public void onDialogResult(int requestCode, DialogClickListener.DialogResultCode resultCode,
+            Bundle bundle) {
+        Long added = ChoicePanels.addedId(requestCode, resultCode, bundle,
+                                          Constants.KEY_GROUP_ID);
+        if (added == null || gridView == null) return;
+        showList();
+        if (!ChoicePanels.contains(gridView, added)) {
+            showAll = true;
+            showList();
+        }
+        ChoicePanels.showItem(gridView, added);
+    }
+
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        // The groups that have this subject and class type this semester; all of them until
-        // there are such classes. More is there only if it shows more.
-        List<StudyGroup> allGroups = dbHelper.groups.getAll(TableGroups.KEY_CODE);
-        List<StudyGroup> current = subjectId == null && classTypeId == null ? allGroups
-                : dbHelper.groups.getAllWithCurrentClasses(subjectId, classTypeId);
-        final List<StudyGroup> groupList =
-                new ArrayList<StudyGroup>(current.isEmpty() ? allGroups : current);
-        GroupChoiceAdapter adapter = new GroupChoiceAdapter(
-                getActivity(), groupList, groupList.size() < allGroups.size(), true);
-        gridView.setAdapter(adapter);
+        if (savedInstanceState != null) {
+            showAll = savedInstanceState.getBoolean(ChoicePanels.KEY_SHOW_ALL);
+        }
+        showList();
         registerForContextMenu(gridView);
         gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -124,23 +155,11 @@ public class GroupChoiceFragment extends DialogFragment {
                                             bundle);
                     dismiss();
                 } else if (id == BaseChoiceAdapter.TYPE_MORE) {
-                    SQLiteJournalHelper dbHelper =
-                            SQLiteJournalHelper.getWritableInstance(getActivity());
-                    groupList.clear();
-                    groupList.addAll(dbHelper.groups.getAll(TableGroups.KEY_CODE));
-                    GroupChoiceAdapter adapter =
-                            new GroupChoiceAdapter(getActivity(), groupList, false, true);
-                    gridView.setAdapter(adapter);
-//                    callback.onDialogResult(requestCode,
-//                                            DialogClickListener.DialogResultCode.RESULT_MORE,
-//                                            null);
+                    showAll = true;
+                    showList();
                 } else if (id == BaseChoiceAdapter.TYPE_ADD) {
-                    callback.onDialogResult(requestCode,
-                                            DialogClickListener.DialogResultCode.RESULT_NO,
-                                            null);
-                    // What is added is chosen, as if its tile was tapped
-                    GroupAUDDialog.newInstance((Fragment) callback, requestCode,
-                                                BaseAUDDialog.DIALOG_ADD, null)
+                    GroupAUDDialog.newInstance(GroupChoiceFragment.this, ChoicePanels.CODE_ADD,
+                                               BaseAUDDialog.DIALOG_ADD, null)
                             .show(getFragmentManager(), "dialog");
                 }
             }
