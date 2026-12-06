@@ -12,8 +12,6 @@ Priorities:
 
 ## P1
 
-- [ ] 4.2 Move secrets (keystores, `private_key.pepk`, `key.secret`, service-account JSON) out of the
-      project folder; revoke the service-account key if unused.
 - [ ] 7.1 In-app help. About half of the 2025–26 reviews say the app can't be figured out.
       0.11.0 shows setup steps. The only help now is the Help menu item (`dialogs/HelpDialog.java`),
       one annotated screenshot that few users find. Replace it with a short "How it works" page

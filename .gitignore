@@ -27,9 +27,7 @@
 .externalNativeBuild
 .cxx
 local.properties
-secret/
-Documents/
+/secrets
+/Documents
 *.apk
 *.json
-# Local scripts (Google Play API tools): not published
-local-tools/

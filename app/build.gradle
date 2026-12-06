@@ -3,7 +3,7 @@ apply plugin: 'jacoco'
 apply plugin: 'com.github.triplet.play'
 
 def secretProps = new Properties()
-def secretPropsFile = rootProject.file('secret/key.secret')
+def secretPropsFile = rootProject.file('secrets/key.secret')
 if (secretPropsFile.exists()) {
     secretPropsFile.withReader('UTF-8') { reader ->
         secretProps.load(reader)
@@ -22,7 +22,7 @@ android {
         versionName = "0.11.0"
     }
 
-    // Without secret/key.secret (CI, a fresh clone) release builds are unsigned
+    // Without secrets/key.secret (CI, a fresh clone) release builds are unsigned
     if (secretPropsFile.exists()) {
         signingConfigs {
             playstore {
@@ -95,7 +95,7 @@ android {
 // Gradle Play Publisher: ./gradlew publishFreeReleaseBundle publishProReleaseBundle
 // uploads signed bundles to the internal track. Without the service account key
 // (CI, a fresh clone) the publishing tasks are switched off.
-def playCredentials = rootProject.file('secret/play-service-account.json')
+def playCredentials = rootProject.file('secrets/play-service-account.json')
 play {
     enabled.set(playCredentials.exists())
     serviceAccountCredentials.set(playCredentials)
