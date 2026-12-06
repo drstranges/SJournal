@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Crash when the style editor was closed while its size dialog stayed open, then OK was pressed.
 - The app could stop responding when a style was saved on a device with slow storage. The
   style is saved in the background, in one write.
+- Crash when the mark dialog was opened again, e.g. after the app came back from the
+  background, for a class or student that had been deleted. The dialog closes instead.
 
 ## [0.11.0] - 2026-12-06
 

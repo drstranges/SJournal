@@ -43,6 +43,9 @@ public class MarkAUDDialog extends BaseAUDDialog {
 
     private Long argClassId;
     private Long argStudentId;
+    /** The student and the class marked; null if either is gone, and the dialog closes. */
+    private Student student;
+    private StudyClass studyClass;
 
     private TabHost tabHost;
     private GridView gridViewSymbols;
@@ -74,6 +77,17 @@ public class MarkAUDDialog extends BaseAUDDialog {
             argClassId = tagHandler.getClassId();
             argStudentId = tagHandler.getStudentId();
         }
+        // The student or the class can be gone when the dialog is made again, e.g. after the
+        // app comes back from the background: nothing to mark then (this was a crash)
+        if (argStudentId != null && argClassId != null) {
+            SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+            student = dbHelper.students.get(argStudentId);
+            studyClass = dbHelper.classes.get(argClassId);
+        }
+        if (student == null || studyClass == null) {
+            setShowsDialog(false);
+            dismissAllowingStateLoss();
+        }
 //        if (getArguments().containsKey(ARG_CLASS_ID)) {
 //            argClassId = getArguments().getLong(ARG_CLASS_ID);
 //        }
@@ -83,6 +97,13 @@ public class MarkAUDDialog extends BaseAUDDialog {
 
     }
 
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+            Bundle savedInstanceState) {
+        if (student == null || studyClass == null) return null; // closing, see onCreate
+        return super.onCreateView(inflater, container, savedInstanceState);
+    }
 
     @Override
     protected View dlgAdd(View rootView, LayoutInflater inflater, ViewGroup container,
@@ -163,10 +184,6 @@ public class MarkAUDDialog extends BaseAUDDialog {
     protected View dlgAUD(int dialogType, LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
 
-        if (argStudentId == null || argClassId == null) return null;
-        final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        Student student = dbHelper.students.get(argStudentId);
-        StudyClass studyClass = dbHelper.classes.get(argClassId);
         if (getDialog() != null) {
             final StringBuilder sb = new StringBuilder(student.getLastName());
             sb.append(' ');

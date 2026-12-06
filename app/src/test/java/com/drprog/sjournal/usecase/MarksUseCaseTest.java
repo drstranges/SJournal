@@ -135,6 +135,27 @@ public class MarksUseCaseTest {
     }
 
     @Test
+    public void classGoneWhileTheMarkDialogIsOpen_theDialogCloses() { // was a crash (Play vitals)
+        tapCell(ann);
+        app.db().classes.delete(lab1);
+
+        app.rotate(); // the dialog is made again, as when the app comes back from the background
+
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_MARK_AUD));
+        assertNull(app.db().marks.get(ann, lab1));
+    }
+
+    @Test
+    public void studentGoneWhileTheMarkDialogIsOpen_theDialogCloses() {
+        tapCell(ann);
+        app.db().students.delete(ann);
+
+        app.rotate();
+
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_MARK_AUD));
+    }
+
+    @Test
     public void ownScaleAndAbsenceSymbol_fromSettings() {
         app.givenPref(PrefsManager.PREFS_MARK_SCALE_USER_SET, "A,B,C");
         app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "n/a");
