@@ -1,6 +1,7 @@
 package com.drprog.sjournal.db.utils;
 
 import android.net.Uri;
+import android.text.TextUtils;
 
 import com.drprog.sjournal.App;
 import com.drprog.sjournal.db.entity.Student;
@@ -8,7 +9,9 @@ import com.drprog.sjournal.utils.IOFiles;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Created by Romka on 11.08.2014.
@@ -23,6 +26,14 @@ public class JournalImporter {
     public static final int FIELD_PHONE = 6;
     public static final int FIELD_NOTE = 7;
 
+    /** "1. " or "12) " at the start of a line of a numbered list. */
+    private static final Pattern LIST_NUMBER = Pattern.compile("^\\s*\\d+[.)]\\s+");
+
+    /** The lines of a text file, joined with line breaks. */
+    public static String readText(Uri fileUri, String charsetName) throws IOException {
+        return TextUtils.join("\n", IOFiles.readFileEx(App.sInstance, fileUri, charsetName));
+    }
+
     public static List<Student> importStudentsFromFile(Uri fileUri, String charsetName) {
         List<String> stringList;
         try {
@@ -33,10 +44,18 @@ public class JournalImporter {
         return parseStudents(stringList);
     }
 
+    /** {@link #parseStudents(List)} of a text, e.g. one pasted from the clipboard. */
+    public static List<Student> parseStudents(String text) {
+        return parseStudents(Arrays.asList(text.split("\\r?\\n|\\r", -1)));
+    }
+
     /**
      * One student per line: [id;]last name;first name;middle name;email;mobile;phone;note,
-     * separated by ';' or ','. Leading empty columns are skipped. A field can be quoted as in
-     * CSV ("a;b", "a ""b"""), and a quoted field can go on over several lines.
+     * separated by ';', ',' or tabs (rows copied from a spreadsheet). Leading empty columns are
+     * skipped. A field can be quoted as in CSV ("a;b", "a ""b"""), and a quoted field can go on
+     * over several lines. A line with no separator, e.g. "Potter Harry James" from a document,
+     * is split at spaces: [id] last name, first name, and the rest is the middle name. Numbering
+     * as in a list, "1." or "1)", is dropped.
      */
     public static List<Student> parseStudents(List<String> stringList) {
         List<Student> studentList = new ArrayList<Student>();
@@ -45,8 +64,13 @@ public class JournalImporter {
         String numStr;
         String pending = null;
         for (int line = 0; line < stringList.size(); line++) {
-            String string = stringList.get(line).replaceAll("\\p{C}", "");
-            if (pending != null) string = pending + " " + string;
+            // Tabs separate the columns of a spreadsheet; other control characters are noise
+            String string = stringList.get(line).replaceAll("[\\p{C}&&[^\\t]]", "");
+            if (pending != null) {
+                string = pending + " " + string;
+            } else {
+                string = LIST_NUMBER.matcher(string).replaceFirst("");
+            }
             splitStrings = splitFields(string, line == stringList.size() - 1);
             if (splitStrings == null) {
                 // A quoted field goes on in the next line
@@ -99,8 +123,9 @@ public class JournalImporter {
     }
 
     /**
-     * The trimmed fields of a line, separated by ';' if there is one outside quoted fields, or by
-     * ','. Trailing empty fields are dropped. Null if a quoted field is not closed at the end of
+     * The trimmed fields of a line, separated by ';' if there is one outside quoted fields, else
+     * by tabs, else by ','; with none of them, by spaces (see {@link #parseStudents(List)}).
+     * Trailing empty fields are dropped. Null if a quoted field is not closed at the end of
      * the line, unless it is the last line: then the field takes the rest of it.
      */
     static String[] splitFields(String line, boolean isLastLine) {
@@ -110,6 +135,12 @@ public class JournalImporter {
         if (unquoted.indexOf(";") >= 0) {
             fields.clear();
             closed = splitFields(line, ';', fields, null);
+        } else if (unquoted.toString().trim().indexOf('\t') >= 0) {
+            // Between columns, not only trailing: a spreadsheet row, where a ',' is text
+            fields.clear();
+            closed = splitFields(line, '\t', fields, null);
+        } else if (closed && fields.size() == 1 && unquoted.toString().equals(line)) {
+            fields = splitWords(fields.get(0));
         }
         if (!closed && !isLastLine) return null;
         int size = fields.size();
@@ -152,6 +183,31 @@ public class JournalImporter {
         }
         fields.add(field.toString().trim());
         return !inQuotes;
+    }
+
+    /** [id] last name, first name, then the rest as the middle name. */
+    private static List<String> splitWords(String text) {
+        List<String> fields = new ArrayList<String>();
+        if (text.isEmpty()) return fields;
+        int max = 3;
+        String rest = text;
+        while (true) {
+            int space = indexOfSpace(rest);
+            if (space < 0 || fields.size() == max - 1) break;
+            String word = rest.substring(0, space);
+            if (fields.isEmpty() && isNumeric(word)) max = 4;
+            fields.add(word);
+            rest = rest.substring(space).trim();
+        }
+        fields.add(rest);
+        return fields;
+    }
+
+    private static int indexOfSpace(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (Character.isWhitespace(text.charAt(i))) return i;
+        }
+        return -1;
     }
 
     public static boolean isNumeric(String str) {

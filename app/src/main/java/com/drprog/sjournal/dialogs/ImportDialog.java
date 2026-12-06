@@ -3,18 +3,24 @@ package com.drprog.sjournal.dialogs;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Fragment;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.ListAdapter;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
@@ -31,8 +37,12 @@ import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.BackgroundTasks;
 import com.drprog.sjournal.utils.RunUtils;
 
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Created by Romka on 11.08.2014.
@@ -42,20 +52,35 @@ public class ImportDialog extends BaseDialogFragment {
     private static final String ARG_GROUP_ID = "ARG_GROUP_ID";
 
     private static final int PICK_FILE = 301;
-    private List<Student> studentList;
-    private SQLiteJournalHelper dbHelper;
-    private StudentImportListAdapter adapterListView;
+    /** How long typing pauses before the list is read again. */
+    static final long EDIT_DELAY_MS = 400;
+
+    // The dialog is retained: these outlive its views, e.g. on rotation
+    private List<Student> studentList = new ArrayList<Student>();
+    private int[] statuses = new int[0];
     private Long argGroupId;
-    private Button openFileButton;
-    private Spinner spinnerEncoding;
-    private Spinner spinnerGroup;
-    private ListView listView;
-    private Button btnOk;
-    // The dialog is retained: an import goes on across rotation
+    private Long selectedGroupId;
+    private Uri fileUri;
+    private int encodingPos;
+    /** Only the latest reading of the list is shown. */
+    private int readingNumber;
     private boolean isImporting;
     private volatile boolean isImportCancelled;
     private String pendingImportResult;
+
+    private StudentImportListAdapter adapterListView;
+    private Button pasteButton;
+    private Button openFileButton;
+    private EditText importText;
+    private View encodingRow;
+    private Spinner spinnerEncoding;
+    private Spinner spinnerGroup;
+    private TextView summary;
+    private ListView listView;
+    private Button btnOk;
     private ProgressBar progressBar;
+    private final Runnable readEditedText = this::readText;
+    private boolean settingText;
 
 
     public static ImportDialog newInstance(Fragment callback, Integer requestCode, Long groupId) {
@@ -79,7 +104,7 @@ public class ImportDialog extends BaseDialogFragment {
                 argGroupId = getArguments().getLong(ARG_GROUP_ID);
             }
         }
-
+        selectedGroupId = argGroupId;
     }
 
     @Override
@@ -90,10 +115,15 @@ public class ImportDialog extends BaseDialogFragment {
             getDialog().setTitle(R.string.dialog_import_students_title);
         }
         final View v = inflater.inflate(R.layout.dialog_import, container);
+        pasteButton = (Button) v.findViewById(R.id.pasteButton);
+        pasteButton.setOnClickListener(view -> paste());
         openFileButton = (Button) v.findViewById(R.id.openFileButton);
         openFileButton.setOnClickListener(view -> pickFile());
+        importText = (EditText) v.findViewById(R.id.importText);
+        encodingRow = v.findViewById(R.id.encodingRow);
         spinnerEncoding = (Spinner) v.findViewById(R.id.spinner2);
         spinnerGroup = (Spinner) v.findViewById(R.id.spinner3);
+        summary = (TextView) v.findViewById(R.id.importSummary);
         listView = (ListView) v.findViewById(R.id.listView);
         btnOk = (Button) v.findViewById(R.id.button_ok);
         TextView emptyViewList = (TextView) v.findViewById(R.id.emptyList);
@@ -106,6 +136,7 @@ public class ImportDialog extends BaseDialogFragment {
 
     @Override
     public void onActivityCreated(Bundle savedInstanceState) {
+        // Restores the text before the listener below is there
         super.onActivityCreated(savedInstanceState);
         setRetainInstance(true);
 
@@ -115,44 +146,70 @@ public class ImportDialog extends BaseDialogFragment {
                                                  .getStringArray(R.array.encoding));
         adapterEncoding.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerEncoding.setAdapter(adapterEncoding);
+        spinnerEncoding.setSelection(encodingPos);
+        spinnerEncoding.setOnItemSelectedListener(new OnSelected(position -> {
+            // Another encoding: read the file again
+            if (position == encodingPos) return;
+            encodingPos = position;
+            if (fileUri != null) readFile();
+        }));
+        encodingRow.setVisibility(fileUri != null ? View.VISIBLE : View.GONE);
 
-        dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        List<StudyGroup> groupList = dbHelper.groups.getAll(TableGroups.KEY_CODE);
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        final List<StudyGroup> groupList = dbHelper.groups.getAll(TableGroups.KEY_CODE);
         ArrayAdapter<StudyGroup> adapterGroup =
                 new ArrayAdapter<StudyGroup>(getActivity(), android.R.layout.simple_spinner_item,
                                              groupList);
         adapterGroup.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerGroup.setAdapter(adapterGroup);
-        int pos = getJournalItemPos(argGroupId, groupList);
+        int pos = getJournalItemPos(selectedGroupId, groupList);
         if (pos >= 0) spinnerGroup.setSelection(pos);
+        spinnerGroup.setOnItemSelectedListener(new OnSelected(position -> {
+            // Who is already in the group changes
+            Long groupId = groupList.get(position).getId();
+            if (groupId.equals(selectedGroupId)) return;
+            selectedGroupId = groupId;
+            if (importText.length() > 0) readText();
+        }));
 
-        if (studentList == null) { studentList = new ArrayList<Student>(); }
         adapterListView = new StudentImportListAdapter(getActivity(), studentList);
+        adapterListView.setStudentList(studentList, statuses);
         listView.setAdapter(adapterListView);
+        showSummary();
 
-        btnOk.setOnClickListener(new View.OnClickListener() {
+        importText.addTextChangedListener(new TextWatcher() {
             @Override
-            public void onClick(View v) {
-                asyncDoImport();
-                //showImportAlertDialog();
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (settingText) return;
+                // Not the list being imported any more
+                readingNumber++;
+                btnOk.setEnabled(false);
+                importText.removeCallbacks(readEditedText);
+                importText.postDelayed(readEditedText, EDIT_DELAY_MS);
             }
         });
 
-        if (studentList != null && !studentList.isEmpty()) {
-            btnOk.setEnabled(true);
-            if (isImporting) {
-                preImportExecute();
-            }
-        }
+        btnOk.setOnClickListener(v -> asyncDoImport());
 
+        if (isImporting) {
+            preImportExecute();
+        }
     }
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == PICK_FILE && resultCode == Activity.RESULT_OK) {
-            if (data != null) {
-                Uri uri = data.getData();
-                analyzeFileForImport(uri);
+            if (data != null && data.getData() != null) {
+                fileUri = data.getData();
+                readFile();
             }
         }
     }
@@ -165,63 +222,187 @@ public class ImportDialog extends BaseDialogFragment {
         startActivityForResult(intent, PICK_FILE);
     }
 
-    private void analyzeFileForImport(Uri fileUri) {
-        clearLists();
+    /** Puts the clipboard's text where the cursor is, on a line of its own. */
+    private void paste() {
+        ClipboardManager clipboard =
+                (ClipboardManager) getActivity().getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = clipboard != null ? clipboard.getPrimaryClip() : null;
+        CharSequence text = clip != null && clip.getItemCount() > 0
+                ? clip.getItemAt(0).coerceToText(getActivity()) : null;
+        if (text == null || text.toString().trim().isEmpty()) {
+            RunUtils.showToast(getActivity(), R.string.import_clipboard_empty);
+            return;
+        }
+        // The text is not the file's any more
+        fileUri = null;
+        encodingRow.setVisibility(View.GONE);
 
+        Editable editable = importText.getText();
+        int start = Math.max(0, Math.min(importText.getSelectionStart(),
+                                         importText.getSelectionEnd()));
+        int end = Math.max(start, Math.max(importText.getSelectionStart(),
+                                           importText.getSelectionEnd()));
+        String insert = text.toString();
+        if (start > 0 && editable.charAt(start - 1) != '\n') insert = "\n" + insert;
+        editable.replace(start, end, insert);
+        readText();
+    }
+
+    /** Reads the file into the text box and lists its students. */
+    private void readFile() {
+        clearLists();
+        encodingRow.setVisibility(View.VISIBLE);
         String charsetName = (String) spinnerEncoding.getSelectedItem();
         if (charsetName == null) charsetName = "UTF-8";
 
         progressBar.setIndeterminate(true);
+        final int number = ++readingNumber;
         final String charset = charsetName;
-        BackgroundTasks.execute(
-                () -> JournalImporter.importStudentsFromFile(fileUri, charset),
-                students -> {
-                    if (getView() == null) return;
-                    progressBar.setIndeterminate(false);
-                    refreshListView(students);
-                }, null);
+        final Uri uri = fileUri;
+        final Long groupId = selectedGroupId;
+        final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        BackgroundTasks.execute(() -> {
+            String text;
+            try {
+                text = JournalImporter.readText(uri, charset);
+            } catch (IOException e) {
+                text = "";
+            }
+            return new Preview(text, dbHelper, groupId);
+        }, preview -> {
+            if (getView() == null || number != readingNumber) return;
+            progressBar.setIndeterminate(false);
+            settingText = true;
+            importText.setText(preview.text);
+            settingText = false;
+            showPreview(preview);
+            if (preview.students.isEmpty()) {
+                RunUtils.showToast(getActivity(), R.string.dialog_import_data_empty);
+            }
+        }, null);
+    }
+
+    /** Lists the students of the text box. */
+    private void readText() {
+        if (getView() == null || isImporting) return;
+        importText.removeCallbacks(readEditedText);
+        final int number = ++readingNumber;
+        final String text = importText.getText().toString();
+        final Long groupId = selectedGroupId;
+        final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        BackgroundTasks.execute(() -> new Preview(text, dbHelper, groupId), preview -> {
+            if (getView() == null || number != readingNumber || isImporting) return;
+            showPreview(preview);
+        }, null);
     }
 
     private void clearLists() {
-        if (studentList != null) {
-            studentList.clear();
-        }
-        ListAdapter oldAdapter = listView.getAdapter();
-        if (oldAdapter != null) {
-            ((StudentImportListAdapter) oldAdapter).clear();
-        }
-        btnOk.setEnabled(false);
+        studentList = new ArrayList<Student>();
+        statuses = new int[0];
+        adapterListView.setStudentList(studentList, statuses);
+        showSummary();
     }
 
-    private void refreshListView(List<Student> studentList) {
-        this.studentList = studentList;
+    private void showPreview(Preview preview) {
+        studentList = preview.students;
+        statuses = preview.statuses;
+        adapterListView.setStudentList(studentList, statuses);
+        showSummary();
+    }
 
-        if (listView.getAdapter() == null) {
-            adapterListView = new StudentImportListAdapter(getActivity(), this.studentList);
-        } else {
-            adapterListView = ((StudentImportListAdapter) listView.getAdapter());
+    private int toImport() {
+        int toImport = 0;
+        for (int status : statuses) {
+            if (status == StudentImportListAdapter.STATUS_OK) toImport++;
         }
-        adapterListView.setStudentList(this.studentList);
-        adapterListView.notifyDataSetChanged();
+        return toImport;
+    }
 
-        if (studentList.isEmpty()) {
-            btnOk.setEnabled(false);
-            RunUtils.showToast(getActivity(), R.string.dialog_import_data_empty);
-        } else {
-            btnOk.setEnabled(true);
+    /** How many will be imported, and if any, the Import button. */
+    private void showSummary() {
+        int toImport = toImport();
+        summary.setVisibility(studentList.isEmpty() ? View.GONE : View.VISIBLE);
+        summary.setText(getString(R.string.import_summary, toImport,
+                                  studentList.size() - toImport));
+        btnOk.setEnabled(toImport > 0);
+    }
+
+    /** The students of a text, and whether each will be imported, read off the main thread. */
+    static class Preview {
+        final String text;
+        final List<Student> students;
+        final int[] statuses;
+
+        Preview(String text, SQLiteJournalHelper dbHelper, Long groupId) {
+            this.text = text;
+            students = JournalImporter.parseStudents(text);
+            statuses = statuses(dbHelper, students, groupId);
         }
     }
 
-//    private void showImportAlertDialog() {
-//        AlertDialog.Builder adb = new AlertDialog.Builder(getActivity());
-//        adb.setIcon(android.R.drawable.ic_dialog_info);
-//        adb.setTitle(R.string.dialog_import_students_request_title);
-//        adb.setMessage(R.string.dialog_import_students_request_message);
-//        adb.setPositiveButton(android.R.string.ok,this);
-//        adb.setNegativeButton(android.R.string.cancel,null);
-//        adb.show();
-//    }
+    /**
+     * A STATUS_ of {@link StudentImportListAdapter} for each student: invalid; with the ID of a
+     * student in the DB; already in the group, by name; listed before, by name or ID; or OK.
+     */
+    static int[] statuses(SQLiteJournalHelper dbHelper, List<Student> students, Long groupId) {
+        Set<String> inGroup = new HashSet<String>();
+        if (groupId != null) {
+            for (Student student : dbHelper.students.getStudentsByGroupId(groupId)) {
+                inGroup.add(nameKey(student));
+            }
+        }
+        Set<String> listed = new HashSet<String>();
+        Set<Long> listedIds = new HashSet<Long>();
+        int[] statuses = new int[students.size()];
+        for (int i = 0; i < students.size(); i++) {
+            Student student = students.get(i);
+            String key = nameKey(student);
+            Long id = student.getId();
+            if (student.isValid() != Student.CODE_VALID) {
+                statuses[i] = StudentImportListAdapter.STATUS_INVALID;
+            } else if (id != null && dbHelper.students.exists(id)) {
+                statuses[i] = StudentImportListAdapter.STATUS_ID_USED;
+            } else if (inGroup.contains(key)) {
+                statuses[i] = StudentImportListAdapter.STATUS_IN_GROUP;
+            } else if (!listed.add(key) || (id != null && !listedIds.add(id))) {
+                statuses[i] = StudentImportListAdapter.STATUS_LISTED_TWICE;
+            } else {
+                statuses[i] = StudentImportListAdapter.STATUS_OK;
+            }
+        }
+        return statuses;
+    }
 
+    private static String nameKey(Student student) {
+        return (part(student.getLastName()) + '\n' + part(student.getFirstName()) + '\n'
+                + part(student.getMiddleName())).toLowerCase(Locale.ROOT);
+    }
+
+    private static String part(String name) {
+        return name != null ? name.trim().replaceAll("\\s+", " ") : "";
+    }
+
+    /** An item listener that skips "nothing selected". */
+    private static class OnSelected implements AdapterView.OnItemSelectedListener {
+        interface Listener {
+            void onSelected(int position);
+        }
+
+        private final Listener listener;
+
+        OnSelected(Listener listener) {
+            this.listener = listener;
+        }
+
+        @Override
+        public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+            listener.onSelected(position);
+        }
+
+        @Override
+        public void onNothingSelected(AdapterView<?> parent) {
+        }
+    }
 
     private void asyncDoImport() {
         Object o = spinnerGroup.getSelectedItem();
@@ -236,7 +417,11 @@ public class ImportDialog extends BaseDialogFragment {
         preImportExecute();
 
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        final List<Student> students = studentList;
+        final List<Student> students = new ArrayList<Student>();
+        for (int i = 0; i < studentList.size(); i++) {
+            if (statuses[i] == StudentImportListAdapter.STATUS_OK) students.add(studentList.get(i));
+        }
+        final int listed = studentList.size();
         final String resultFormat = getString(R.string.dialog_result_format);
         final String errorText = getString(R.string.error);
         BackgroundTasks.execute(() -> {
@@ -255,7 +440,7 @@ public class ImportDialog extends BaseDialogFragment {
                         });
                     }
                 });
-                return String.format(resultFormat, result.numImported, students.size(),
+                return String.format(resultFormat, result.numImported, listed,
                                      result.numGeneratedId);
             } catch (SQLException e) {
                 e.printStackTrace();
@@ -268,9 +453,6 @@ public class ImportDialog extends BaseDialogFragment {
         isImporting = false;
         if (isImportCancelled) return;
         if (isResumed()) {
-            spinnerGroup.setEnabled(true);
-            spinnerEncoding.setEnabled(true);
-            openFileButton.setEnabled(true);
             postImportExecute(result);
         } else {
             // Rotating or in background: show it when the dialog is back
@@ -290,10 +472,12 @@ public class ImportDialog extends BaseDialogFragment {
 
     private void preImportExecute() {
         progressBar.setIndeterminate(false);
-        progressBar.setMax(studentList.size());
+        progressBar.setMax(toImport());
         spinnerGroup.setEnabled(false);
         spinnerEncoding.setEnabled(false);
+        pasteButton.setEnabled(false);
         openFileButton.setEnabled(false);
+        importText.setEnabled(false);
         listView.setVisibility(View.GONE);
         btnOk.setVisibility(View.GONE);
         if (getDialog() != null) { getDialog().setCanceledOnTouchOutside(false); }
@@ -316,6 +500,7 @@ public class ImportDialog extends BaseDialogFragment {
 
     @Override
     public void onDestroyView() {
+        importText.removeCallbacks(readEditedText);
         if (getDialog() != null && getRetainInstance()) { getDialog().setDismissMessage(null); }
         super.onDestroyView();
     }

@@ -230,6 +230,68 @@ public class JournalImporterTest {
         assertTrue(JournalImporter.importStudentsFromFile(missing, "UTF-8").isEmpty());
     }
 
+    @Test
+    public void tabSeparated_asCopiedFromASpreadsheet() {
+        Student student = parseOne("12\tШевченко\tТарас\tГригорович\t\t\t\tПоет, художник");
+
+        assertEquals(Long.valueOf(12), student.getId());
+        assertEquals("Шевченко", student.getLastName());
+        assertEquals("Тарас", student.getFirstName());
+        assertEquals("Григорович", student.getMiddleName());
+        assertEquals("a ',' in a cell is text", "Поет, художник", student.getNote());
+    }
+
+    @Test
+    public void namesSeparatedBySpaces_asInADocument() {
+        Student student = parseOne("  Шевченко  Тарас Григорович ");
+        assertNull(student.getId());
+        assertEquals("Шевченко", student.getLastName());
+        assertEquals("Тарас", student.getFirstName());
+        assertEquals("Григорович", student.getMiddleName());
+
+        Student twoNames = parseOne("Українка Леся");
+        assertEquals("Леся", twoNames.getFirstName());
+        assertNull(twoNames.getMiddleName());
+
+        Student longMiddleName = parseOne("Garcia Gabriel Jose de la Concordia");
+        assertEquals("Jose de la Concordia", longMiddleName.getMiddleName());
+
+        Student withId = parseOne("12 Шевченко Тарас Григорович");
+        assertEquals(Long.valueOf(12), withId.getId());
+        assertEquals("Шевченко", withId.getLastName());
+        assertEquals("Григорович", withId.getMiddleName());
+    }
+
+    @Test
+    public void listNumbersAreDropped() {
+        List<Student> students = JournalImporter.parseStudents(Arrays.asList(
+                "1. Шевченко Тарас", "2) Українка Леся", "10.\tФранко\tІван"));
+
+        assertEquals(3, students.size());
+        assertNull(students.get(0).getId());
+        assertEquals("Шевченко", students.get(0).getLastName());
+        assertEquals("Українка", students.get(1).getLastName());
+        assertEquals("Франко", students.get(2).getLastName());
+        assertEquals("Іван", students.get(2).getFirstName());
+    }
+
+    @Test
+    public void quotedNameWithSpaces_staysOneField() {
+        Student student = parseOne("\"Шевченко Тарас\"");
+
+        assertEquals("Шевченко Тарас", student.getLastName());
+        assertNull(student.getFirstName());
+    }
+
+    @Test
+    public void text_isSplitIntoLines() {
+        List<Student> students =
+                JournalImporter.parseStudents("Шевченко Тарас\r\nУкраїнка Леся\n\nФранко Іван\r");
+
+        assertEquals(3, students.size());
+        assertEquals("Франко", students.get(2).getLastName());
+    }
+
     private static Student parseOne(String line) {
         List<Student> students = JournalImporter.parseStudents(Arrays.asList(line));
         assertEquals(1, students.size());

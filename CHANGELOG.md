@@ -5,7 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Paste a list of students: ⋮ → Students → Import… (and "Import a list" on an empty journal)
+  has Paste next to From a file. Rows copied from a spreadsheet keep their columns, and lines
+  like "Potter Harry James" or "1. Potter Harry" from a document work too. The list can be
+  edited before the import; students already in the group, or listed twice, are skipped.
+- "Save & next" in the new student dialog adds the student and clears the form for the next one.
+
 ### Changed
+- A file to import is shown as text, can be edited, and is read again when another encoding is
+  chosen. Each student takes one line in the list, with the reason if they are skipped.
 - Adding a group, subject or class type from its panel keeps the panel open and shows the new
   item there, instead of choosing it and moving to the next panel.
 

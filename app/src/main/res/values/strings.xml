@@ -140,8 +140,7 @@
     <string name="dialog_database_restore_title">Caution!</string>
     <string name="dialog_database_restore_message">You are going to restore DB from file. Your current data will be lost and replaced by selected DB file! Continue?</string>
     <string name="dialog_database_backup_list_empty">Backup files not found…</string>
-    <string name="dialog_import_students_pick_file_button">Click to pick a file"</string>
-    <string name="menu_import">Import from File</string>
+    <string name="menu_import">Import…</string>
     <string name="do_import">Import</string>
     <string name="error_iofile">Error file system access!\nProbably is no external drive (External SD)</string>
     <string name="dialog_import_students_title">Import students</string>
@@ -149,13 +148,11 @@
     <string name="error_file_size_limit">Error! The File is too large!\nThe maximum file size is 50 KB (!)</string>
 
     <string name="dialog_encode">Encode:</string>
-    <string name="dialog_file">File:</string>
     <string name="dialog_group_list_empty">List is empty…</string>
     <string name="dialog_import_group_not_selected">The Group is not selected!\nImport not available!</string>
     <string name="dialog_result_format">Imported %1$d of %2$d.\nGenerated new id for %3$d student(s)!\n\nThe right of imports:\n- Records that contain errors will be not imported!\n- in coincidence with the student id available in the database, the record will not be added!\n-for records without id, it will be automatically generated from a random number!</string>
     <string name="dialog_import_successful">Import successfully completed!</string>
     <string name="dialog_import_data_empty">Data not recognized…\nCheck the file structure!</string>
-    <string name="import_rule">File format: csv, where each line is info about a student in format:\n{id; (may be missing)}[Last Name];[First Name];[Middle Name];[note1];[note2];[note3];[note]. Example:\n=====================\nFile name: Group1.csv\nPotter;Harry;;gp@gmail.com;;;The Boy Who Lived\n=====================\n*. In the .csv format can be easily imported any list of students from Excel or other text editor.</string>
     <string name="menu_blank_style">Table style</string>
     <string name="fragment_blank_style_topic">Title</string>
     <string name="study_class">Class</string>
@@ -307,7 +304,20 @@
     <string name="blank_setup_change">Change</string>
     <string name="blank_setup_restore">Restore a backup</string>
     <string name="blank_no_students_title">No students in %1$s yet</string>
-    <string name="blank_no_students_text">Add them one by one, or import the whole list from a file.</string>
+    <string name="blank_no_students_text">Add them one by one, or paste or import the whole list.</string>
+    <string name="import_paste">Paste</string>
+    <string name="import_from_file">From a file</string>
+    <string name="import_text_hint">One student per line: last name, first name, middle name. Rows copied from a spreadsheet keep their columns.</string>
+    <string name="import_empty_list">Paste a list copied from a spreadsheet or a document, or pick a CSV file.\n\nColumns: ID (optional), last name, first name, middle name, e-mail, mobile, phone, note. Separated by tabs, “;” or “,”.</string>
+    <string name="import_clipboard_empty">Nothing to paste: copy the list first.</string>
+    <string name="import_summary">To import: %1$d. Skipped: %2$d.</string>
+    <string name="import_status_in_group">Already in this group</string>
+    <string name="import_status_listed_twice">Listed twice</string>
+    <string name="import_status_id_used">This ID is already in use</string>
+    <string name="import_status_id_invalid">The ID must be a whole number greater than 0</string>
+    <string name="import_status_no_name">Needs a last and a first name</string>
+    <string name="student_save_and_next">Save &amp; next</string>
+    <string name="student_added">Added: %1$s</string>
     <string name="blank_no_students_import">Import a list</string>
     <string name="blank_no_students_add">Add a student</string>
     <string name="blank_no_classes_title">No classes yet</string>
@@ -316,5 +326,5 @@
     <!-- The Help dialog, see HelpDialog -->
     <string name="help_title">How it works</string>
     <string name="help_video">Watch the video</string>
-    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or import the whole list from a file: ⋮ → Students → Import from File.<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
+    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or paste the whole list, copied from a spreadsheet or a document: ⋮ → Students → Import…<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
 </resources>

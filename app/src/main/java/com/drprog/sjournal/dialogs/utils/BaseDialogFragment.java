@@ -57,6 +57,15 @@ public abstract class BaseDialogFragment extends DialogFragment {
         sendCallbackOk((Serializable) null);
     }
 
+    /** Reports a change, e.g. a student added, and stays open for the next one. */
+    protected void notifyCallbackOk() {
+        if (callback != null) {
+            callback.onDialogResult(requestCode,
+                                    DialogClickListener.DialogResultCode.RESULT_OK,
+                                    new Bundle());
+        }
+    }
+
     protected void sendCallbackOk(Serializable tag) {
         if (callback != null) {
             Bundle bundle = new Bundle();

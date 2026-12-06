@@ -2,17 +2,22 @@ package com.drprog.sjournal.dialogs;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
 import android.view.View;
+import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.ListView;
 
 import com.drprog.sjournal.MainActivity;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
+import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.testutil.TestDb;
 import com.drprog.sjournal.utils.BackgroundTasks;
@@ -32,6 +37,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -189,6 +195,113 @@ public class ImportDialogTest {
 
         assertEquals(0, studentsInGroup());
         assertNull("no result", ShadowAlertDialog.getLatestAlertDialog());
+    }
+
+    @Test
+    public void pastedList_isListedInBackground() {
+        copy("1. Шевченко Тарас Григорович\n2. Українка Леся");
+
+        dialog().getView().findViewById(R.id.pasteButton).performClick();
+        assertEquals("1. Шевченко Тарас Григорович\n2. Українка Леся", text());
+        assertEquals(0, listedStudents());
+        runAllTasks();
+
+        assertEquals(2, listedStudents());
+        assertTrue(dialog().getView().findViewById(R.id.button_ok).isEnabled());
+        assertEquals(context.getString(R.string.import_summary, 2, 0), summary());
+    }
+
+    @Test
+    public void pasteAgain_addsTheTextOnANewLine() {
+        copy("Шевченко Тарас");
+        dialog().getView().findViewById(R.id.pasteButton).performClick();
+        copy("Українка Леся");
+        dialog().getView().findViewById(R.id.pasteButton).performClick();
+        runAllTasks();
+
+        assertEquals("Шевченко Тарас\nУкраїнка Леся", text());
+        assertEquals(2, listedStudents());
+    }
+
+    @Test
+    public void emptyClipboard_saysSo() {
+        dialog().getView().findViewById(R.id.pasteButton).performClick();
+        runAllTasks();
+
+        assertEquals(context.getString(R.string.import_clipboard_empty),
+                     org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+        assertEquals(0, listedStudents());
+    }
+
+    @Test
+    public void editedText_isListedAgainWhenTypingPauses() {
+        EditText box = (EditText) dialog().getView().findViewById(R.id.importText);
+        box.setText("Шевченко Тарас");
+        runAllTasks();
+        assertEquals("waits for typing to pause", 0, listedStudents());
+
+        shadowOf(Looper.getMainLooper()).idleFor(
+                Duration.ofMillis(ImportDialog.EDIT_DELAY_MS));
+        runAllTasks();
+        assertEquals(1, listedStudents());
+
+        box.append("\nУкраїнка Леся");
+        assertFalse("the old list is not imported",
+                    dialog().getView().findViewById(R.id.button_ok).isEnabled());
+        shadowOf(Looper.getMainLooper()).idleFor(
+                Duration.ofMillis(ImportDialog.EDIT_DELAY_MS));
+        runAllTasks();
+        assertEquals(2, listedStudents());
+    }
+
+    @Test
+    public void studentsAlreadyInGroupOrListedTwice_areSkipped() {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
+        long id = dbHelper.students.insert(
+                new Student(null, "Шевченко", "Тарас", null, null, null, null, null));
+        dbHelper.students.insertStudentInGroup(id, groupId);
+        copy("шевченко тарас\nУкраїнка Леся\nУкраїнка Леся\nФранко");
+        dialog().getView().findViewById(R.id.pasteButton).performClick();
+        runAllTasks();
+        assertEquals(4, listedStudents());
+        assertEquals(context.getString(R.string.import_summary, 1, 3), summary());
+
+        dialog().getView().findViewById(R.id.button_ok).performClick();
+        runAllTasks();
+
+        assertEquals("Шевченко and Українка Леся once", 2, studentsInGroup());
+        AlertDialog result = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals(String.format(context.getString(R.string.dialog_result_format), 1, 4, 1),
+                     String.valueOf(shadowOf(result).getMessage()));
+    }
+
+    @Test
+    public void file_isShownInTheTextBox() {
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+        runAllTasks();
+
+        assertTrue(text().startsWith("Прізвище0;Ім'я0;"));
+        assertEquals(View.VISIBLE,
+                     dialog().getView().findViewById(R.id.encodingRow).getVisibility());
+        shadowOf(Looper.getMainLooper()).idleFor(
+                Duration.ofMillis(ImportDialog.EDIT_DELAY_MS));
+        assertTrue("not read again", tasks.isEmpty());
+    }
+
+    private void copy(String text) {
+        ClipboardManager clipboard =
+                (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        clipboard.setPrimaryClip(ClipData.newPlainText(null, text));
+    }
+
+    private String text() {
+        return ((EditText) dialog().getView().findViewById(R.id.importText)).getText()
+                .toString();
+    }
+
+    private String summary() {
+        return ((TextView) dialog().getView().findViewById(R.id.importSummary)).getText()
+                .toString();
     }
 
     private void assertResultShown() {

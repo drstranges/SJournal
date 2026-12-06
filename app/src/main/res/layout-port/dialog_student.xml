@@ -266,6 +266,16 @@
                 android:text="@android:string/cancel"/>
 
             <Button
+                android:id="@+id/button_save_next"
+                style="?android:buttonBarButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:focusable="true"
+                android:text="@string/student_save_and_next"
+                android:visibility="gone"/>
+
+            <Button
                 android:id="@+id/button_ok"
                 style="?android:buttonBarButtonStyle"
                 android:layout_width="wrap_content"
