@@ -449,8 +449,9 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
     }
 
     private void refresh() {
-        BlankFragment blankFragment =
-                (BlankFragment) getFragmentManager().findFragmentByTag(BlankFragment.TAG);
+        FragmentManager fm = getFragmentManager();
+        if (fm == null) return;
+        BlankFragment blankFragment = (BlankFragment) fm.findFragmentByTag(BlankFragment.TAG);
         if (blankFragment != null) {
             blankFragment.refreshBlank(dimensionsContainer.getDimensionsList());
         }
@@ -459,6 +460,8 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
     @Override
     public void onDialogResult(int requestCode, DialogResultCode resultCode,
             Bundle bundle) {
+        // The editor can be closed while its size dialog stays open: nothing left to apply it to
+        if (!isAdded()) return;
         if (requestCode == CODE_DIMENSION_SET && resultCode == DialogResultCode.RESULT_OK) {
             if (bundle != null && bundle.containsKey(DialogClickListener.KEY_CALLBACK_BUNDLE_TAG)) {
                 Dimensions dims = bundle.getParcelable(DialogClickListener.KEY_CALLBACK_BUNDLE_TAG);

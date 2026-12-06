@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Crash when a student ID was not a whole number, e.g. `12.5`. The ID field takes digits only
   and asks for a whole number greater than 0.
 - Editing a student rejected an ID written with leading zeros, e.g. `007` for 7, as already in use.
+- Crash when the style editor was closed while its size dialog stayed open, then OK was pressed.
 
 ## [0.11.0] - 2026-12-06
 

@@ -82,6 +82,19 @@ public class BlankStyleUseCaseTest {
     }
 
     @Test
+    public void editorClosedUnderTheSizeDialog_okDoesNotCrash_andChangesNothing() {
+        app.tap(nameCell());
+        JournalApp.Form sizeDialog = app.form("dialog").select(R.id.spinner4, 20);
+        app.fm().popBackStackImmediate(); // the editor goes, the dialog stays (Play vitals crash)
+        app.settle();
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+
+        sizeDialog.ok();
+
+        assertEquals(defaultNameSize, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
     public void namesMadeBiggerAndBold_shownAtOnce_withTheHeaderAsWide() {
         setNameStyle(20, 200, BOLD);
 
