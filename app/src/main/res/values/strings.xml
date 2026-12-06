@@ -100,7 +100,7 @@
     <string name="menu_student">Students</string>
     <string name="dialog_student_select_title">Choose a student</string>
     <string name="theme_abbr">Title</string>
-    <string name="theme_abbr_hint">Enter the short title of class</string>
+    <string name="theme_abbr_hint">Short title (optional)</string>
     <string name="theme">Theme</string>
     <string name="theme_hint">Enter the topic name</string>
     <string name="color">Color</string>

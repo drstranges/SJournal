@@ -102,7 +102,7 @@
     <string name="menu_student">Студенти</string>
     <string name="dialog_student_select_title">Виберіть студента</string>
     <string name="theme_abbr">Назва</string>
-    <string name="theme_abbr_hint">Введіть скорочену назву теми заняття</string>
+    <string name="theme_abbr_hint">Скорочена назва (необовʼязково)</string>
     <string name="theme">Тема</string>
     <string name="theme_hint">Введіть назву теми</string>
     <string name="color">Колір</string>

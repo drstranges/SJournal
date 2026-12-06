@@ -19,9 +19,6 @@ Priorities:
 - [ ] 7.4 Empty cells and absences ("Н") lower the average, e.g. 5 and Н gives 2.5. Reported
       since 2015. `blank/SummaryColumns.java` divides by the counted summary entries; check how
       each entry's value is computed from the cells.
-- [ ] 5.7 Make the class short title optional, or fill it from the title: typing a short title
-      for every class topic is tedious (also asked in Play reviews). It is optional when a class
-      is created but required when it is edited (`dialogs/ClassAUDDialog.java`).
 - [ ] 5.9 Saving a style asks for the profile name every time. Save to the current profile
       directly and ask for a name only for "Save as" (`blank/BlankStyleFragment.java`).
 
@@ -159,6 +156,10 @@ Probably done already; check and close.
 
 - [x] 5.1 Quick entry of a group's students, "add next student" button (also asked in Play
       reviews). The "+" row stays under the students after the first one is added.
+- [x] 5.7 The class short title is optional: typing one for every class topic was tedious (also
+      asked in Play reviews), and it was required when a class was edited. Left empty, it is the
+      start of the theme (`db/entity/StudyClass.shortTitle`); "Only short title" headers show
+      the date for a class without one.
 - [x] 5.13 Student names start with a capital letter: the name fields use `textCapWords`
       (`res/layout/dialog_student.xml`).
 

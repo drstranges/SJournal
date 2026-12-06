@@ -127,18 +127,20 @@ public class ClassesUseCaseTest {
     }
 
     @Test
-    public void classWithoutName_isNotSaved() {
+    public void classWithoutName_takesItFromTheTheme() {
         long lab = journal.addClass("L1", "2026-09-01");
         app.launch();
 
         app.tap(app.classCell(lab));
         app.menuItem(UPDATE);
-        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_CLASS_AUD);
-        form.type(R.id.editAbbr, "").ok();
+        app.form(BlankFragment.KEY_DIALOG_CLASS_AUD)
+                .type(R.id.editAbbr, "")
+                .type(R.id.editTheme, "Graphs and trees")
+                .ok();
 
-        assertNotNull(form.error(R.id.editAbbr));
-        assertTrue(app.isShown(BlankFragment.KEY_DIALOG_CLASS_AUD));
-        assertEquals("L1", app.db().classes.get(lab).getAbbr());
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_CLASS_AUD));
+        assertEquals("Graphs and…", app.db().classes.get(lab).getAbbr());
+        assertTrue(app.classCell(lab).getText().toString().contains("Graphs and…"));
     }
 
     @Test

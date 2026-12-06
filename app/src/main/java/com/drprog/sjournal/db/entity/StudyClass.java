@@ -104,6 +104,24 @@ public class StudyClass extends BaseJournalEntity {
         this.abbr = abbr;
     }
 
+    /** The longest short title made from the theme, so it fits a column header. */
+    static final int SHORT_TITLE_LENGTH = 12;
+
+    /**
+     * The short title as typed, or, if there is none, the start of the theme: up to
+     * {@link #SHORT_TITLE_LENGTH} characters, cut after a whole word if there is one, with "…".
+     * Empty if both are empty.
+     */
+    public static String shortTitle(String abbr, String theme) {
+        if (abbr != null && !abbr.trim().isEmpty()) return abbr.trim();
+        if (theme == null) return "";
+        String text = theme.trim().replaceAll("\\s+", " ");
+        if (text.length() <= SHORT_TITLE_LENGTH) return text;
+        int end = text.lastIndexOf(' ', SHORT_TITLE_LENGTH);
+        if (end <= 0) end = SHORT_TITLE_LENGTH - 1;
+        return text.substring(0, end).trim() + "…";
+    }
+
 
     public Integer getRowColor() {
         return rowColor;

@@ -87,12 +87,16 @@ class ClassColumns implements BlankColumns {
                 TextView classView = new TextView(context);
                 switch (iPref) {
                     case 0:
-                        str = studyClass.getAbbr();
+                        str = studyClass.getAbbr() != null ? studyClass.getAbbr() : "";
                         if (!str.isEmpty()) str += "\n";
                         str += formatDate(context, studyClass.getDate());
                         break;
                     case 1:
                         str = studyClass.getAbbr();
+                        // A class with no short title: the date, not an empty header
+                        if (str == null || str.isEmpty()) {
+                            str = formatDate(context, studyClass.getDate());
+                        }
                         break;
                     case 2:
                         str = formatDate(context, studyClass.getDate());

@@ -21,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   line was split.
 - The Import dialog has a new look: outlined Paste and From a file buttons, a boxed text field,
   and Cancel and Import at the bottom, always on the screen however long the list.
+- The short title of a class is optional, when it is edited too. Left empty, it is the start
+  of the theme, e.g. "Quadratic…" for "Quadratic equations". With "Only short title" for the
+  class headers, a class with no short title shows its date instead of nothing.
 - Adding a group, subject or class type from its panel keeps the panel open and shows the new
   item there, instead of choosing it and moving to the next panel.
 
