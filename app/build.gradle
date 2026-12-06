@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "com.drprog.sjournal"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 37
         versionCode = 35
         versionName = "0.11.0"

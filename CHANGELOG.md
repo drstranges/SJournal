@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "Save & next" in the new student dialog adds the student and clears the form for the next one.
 
 ### Changed
+- The app now needs Android 7.0 or newer (was 5.0). Older devices keep the version they have.
 - A file to import is shown as text, can be edited, and is read again when another encoding is
   chosen. Each student takes one line in the list, with the reason if they are skipped. The
   last name is bold, the first name plain and the middle name grey italic, so it shows how a

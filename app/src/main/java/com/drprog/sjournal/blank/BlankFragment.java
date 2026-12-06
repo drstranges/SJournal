@@ -9,7 +9,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.LayoutInflater;
@@ -141,8 +140,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                 PrefsManager.getInstance(getActivity()).getPrefs()
                         .edit().putBoolean(PrefsManager.PREFS_CALENDAR_SYNC, false).apply();
                 // Not silently: the user turned it on, and should know why it is off now
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M
-                        || shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) {
+                if (shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) {
                     RunUtils.showToast(getActivity(), getString(R.string.calendar_sync_permission_denied));
                 } else {
                     // Android asks no more (denied twice, or "Don't ask again"): only the
@@ -187,11 +185,9 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (! isSync) return;
 
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (getContext().checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_DENIED) {
-                requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQUEST_CODE_CHECK_CALENDAR_PERMISSION);
-                return;
-            }
+        if (getContext().checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_DENIED) {
+            requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQUEST_CODE_CHECK_CALENDAR_PERMISSION);
+            return;
         }
 
         Boolean isWindow = PrefsManager.getInstance(getActivity()).getPrefs()

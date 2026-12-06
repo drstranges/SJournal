@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
-import android.os.Build;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -196,12 +195,7 @@ public class Blank {
             gd_normal.setColor(bgColor);
             states.addState(new int[]{}, gd_normal);
 
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN) {
-                //noinspection deprecation
-                view.setBackgroundDrawable(states);
-            } else {
-                view.setBackground(states);
-            }
+            view.setBackground(states);
         }
         view.setClickable(true);
         view.setOnClickListener(generalClickListener);

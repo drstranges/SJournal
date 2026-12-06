@@ -9,7 +9,6 @@ import android.content.Intent;
 import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.Html;
 import android.util.TypedValue;
@@ -50,11 +49,7 @@ public class HelpDialog extends DialogFragment {
             icon.setBounds(0, 0, size, size);
             return icon;
         };
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            return Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY, icons, null);
-        }
-        //noinspection deprecation
-        return Html.fromHtml(html, icons, null);
+        return Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY, icons, null);
     }
 
     private static int iconRes(String source) {

@@ -311,13 +311,6 @@ public class Dimensions implements Parcelable {
         if (textColor != null) v.setTextColor(textColor);                                  //3
         if (textStyle != null) v.setTypeface(null, textStyle);                             //4
 
-//        if (bgColor != null) {
-//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-//                v.setBackground(states);
-//            }else v.setBackgroundDrawable(states);
-//            v.setClickable(true);
-//        }
-
         if (bgColor != null) v.setBackgroundColor(bgColor);                                //5
         if (viewWidth != null) v.setWidth(viewWidth);                                      //6
         if (gravity != null) v.setGravity(gravity);                                        //7

@@ -6,7 +6,6 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteException;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.net.Uri;
-import android.os.Build;
 
 import com.drprog.sjournal.db.entity.StudyMark;
 import com.drprog.sjournal.R;
@@ -113,28 +112,17 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         //Log.d(TAG_DEBUG, "-----SQLiteJournalHelper.onUpgrade-----");
     }
 
-    //@TargetApi(Build.VERSION_CODES.JELLY_BEAN)
     @Override
     public void onConfigure(SQLiteDatabase db) {
         if (!db.isReadOnly()) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-                db.setForeignKeyConstraintsEnabled(true);
-            } else {
-                db.execSQL("PRAGMA foreign_keys=ON;");
-            }
+            db.setForeignKeyConstraintsEnabled(true);
         }
-
-        //TODO: Check working on API 14 and above!
     }
 
     @Override
     public void onOpen(SQLiteDatabase db) {
         if (!db.isReadOnly()) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-                db.setForeignKeyConstraintsEnabled(true);
-            } else {
-                db.execSQL("PRAGMA foreign_keys=ON;");
-            }
+            db.setForeignKeyConstraintsEnabled(true);
         }
 //        super.onOpen(db);
 //        if (!db.isReadOnly()) {
