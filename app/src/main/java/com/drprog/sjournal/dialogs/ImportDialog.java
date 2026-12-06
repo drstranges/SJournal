@@ -131,6 +131,10 @@ public class ImportDialog extends BaseDialogFragment {
         TextView emptyViewGroup = (TextView) v.findViewById(R.id.emptyGroup);
         spinnerGroup.setEmptyView(emptyViewGroup);
         progressBar = (ProgressBar) v.findViewById(R.id.progressBar);
+        // As Back: an import going on stops
+        v.findViewById(R.id.button_cancel).setOnClickListener(view -> {
+            if (getDialog() != null) getDialog().cancel();
+        });
         return v;
     }
 
@@ -141,10 +145,10 @@ public class ImportDialog extends BaseDialogFragment {
         setRetainInstance(true);
 
         ArrayAdapter<String> adapterEncoding =
-                new ArrayAdapter<String>(getActivity(), android.R.layout.simple_spinner_item,
+                new ArrayAdapter<String>(getActivity(), R.layout.item_spinner_plain,
                                          getActivity().getResources()
                                                  .getStringArray(R.array.encoding));
-        adapterEncoding.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        adapterEncoding.setDropDownViewResource(R.layout.item_spinner_plain);
         spinnerEncoding.setAdapter(adapterEncoding);
         spinnerEncoding.setSelection(encodingPos);
         spinnerEncoding.setOnItemSelectedListener(new OnSelected(position -> {
@@ -158,9 +162,9 @@ public class ImportDialog extends BaseDialogFragment {
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         final List<StudyGroup> groupList = dbHelper.groups.getAll(TableGroups.KEY_CODE);
         ArrayAdapter<StudyGroup> adapterGroup =
-                new ArrayAdapter<StudyGroup>(getActivity(), android.R.layout.simple_spinner_item,
+                new ArrayAdapter<StudyGroup>(getActivity(), R.layout.item_spinner_plain,
                                              groupList);
-        adapterGroup.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        adapterGroup.setDropDownViewResource(R.layout.item_spinner_plain);
         spinnerGroup.setAdapter(adapterGroup);
         int pos = getJournalItemPos(selectedGroupId, groupList);
         if (pos >= 0) spinnerGroup.setSelection(pos);
@@ -256,6 +260,7 @@ public class ImportDialog extends BaseDialogFragment {
         if (charsetName == null) charsetName = "UTF-8";
 
         progressBar.setIndeterminate(true);
+        progressBar.setVisibility(View.VISIBLE);
         final int number = ++readingNumber;
         final String charset = charsetName;
         final Uri uri = fileUri;
@@ -272,6 +277,7 @@ public class ImportDialog extends BaseDialogFragment {
         }, preview -> {
             if (getView() == null || number != readingNumber) return;
             progressBar.setIndeterminate(false);
+            progressBar.setVisibility(View.GONE);
             settingText = true;
             importText.setText(preview.text);
             settingText = false;
@@ -472,6 +478,7 @@ public class ImportDialog extends BaseDialogFragment {
 
     private void preImportExecute() {
         progressBar.setIndeterminate(false);
+        progressBar.setVisibility(View.VISIBLE);
         progressBar.setMax(toImport());
         spinnerGroup.setEnabled(false);
         spinnerEncoding.setEnabled(false);

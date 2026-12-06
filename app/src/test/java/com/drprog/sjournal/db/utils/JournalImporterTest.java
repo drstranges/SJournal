@@ -36,9 +36,19 @@ public class JournalImporterTest {
         assertEquals("Тарас", student.getFirstName());
         assertEquals("Григорович", student.getMiddleName());
         assertEquals("taras@example.com", student.getEmail());
-        assertEquals("phones keep digits only", "380501234567", student.getMobilePhone());
-        assertEquals("0441234567", student.getPhone());
+        assertEquals("notes are kept as typed", "+38 (050) 123-45-67", student.getMobilePhone());
+        assertEquals("044 123 45 67", student.getPhone());
         assertEquals("Поет", student.getNote());
+    }
+
+    @Test
+    public void notes_areAnyText_andEmptyOnesAreLeftOut() {
+        Student student = parseOne("Шевченко\tТарас\t\tКобзар\t\tАкадемік, 1860\tСтароста");
+
+        assertEquals("Notes 1", "Кобзар", student.getEmail());
+        assertNull("Notes 2", student.getMobilePhone());
+        assertEquals("Notes 3", "Академік, 1860", student.getPhone());
+        assertEquals("Note", "Староста", student.getNote());
     }
 
     @Test

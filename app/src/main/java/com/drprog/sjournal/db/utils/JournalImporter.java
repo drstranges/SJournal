@@ -21,6 +21,7 @@ public class JournalImporter {
     public static final int FIELD_LAST_NAME = 1;
     public static final int FIELD_FIRST_NAME = 2;
     public static final int FIELD_MIDDLE_NAME = 3;
+    // Notes 1-3 and Note in the student dialog; the e-mail and phones they were once
     public static final int FIELD_EMAIL = 4;
     public static final int FIELD_MOB_PHONE = 5;
     public static final int FIELD_PHONE = 6;
@@ -61,7 +62,6 @@ public class JournalImporter {
         List<Student> studentList = new ArrayList<Student>();
         String[] splitStrings;
         boolean isWithId;
-        String numStr;
         String pending = null;
         for (int line = 0; line < stringList.size(); line++) {
             // Tabs separate the columns of a spreadsheet; other control characters are noise
@@ -105,16 +105,19 @@ public class JournalImporter {
             if (length > FIELD_MIDDLE_NAME) {
                 student.setMiddleName(splitStrings[initPos + FIELD_MIDDLE_NAME]);
             }
-            if (length > FIELD_EMAIL) { student.setEmail(splitStrings[initPos + FIELD_EMAIL]); }
+            // Any text, as typed in the student dialog
+            if (length > FIELD_EMAIL) {
+                student.setEmail(textOrNull(splitStrings[initPos + FIELD_EMAIL]));
+            }
             if (length > FIELD_MOB_PHONE) {
-                numStr = getNumeric(splitStrings[initPos + FIELD_MOB_PHONE]);
-                if (!numStr.isEmpty()) { student.setMobilePhone(numStr); }
+                student.setMobilePhone(textOrNull(splitStrings[initPos + FIELD_MOB_PHONE]));
             }
             if (length > FIELD_PHONE) {
-                numStr = getNumeric(splitStrings[initPos + FIELD_PHONE]);
-                if (!numStr.isEmpty()) { student.setPhone(numStr); }
+                student.setPhone(textOrNull(splitStrings[initPos + FIELD_PHONE]));
             }
-            if (length > FIELD_NOTE) { student.setNote(splitStrings[initPos + FIELD_NOTE]); }
+            if (length > FIELD_NOTE) {
+                student.setNote(textOrNull(splitStrings[initPos + FIELD_NOTE]));
+            }
             studentList.add(student);
         }
 
@@ -214,8 +217,8 @@ public class JournalImporter {
         return str.matches("\\d+");  //match a number with optional '-' and decimal.
     }
 
-    public static String getNumeric(String str) {
-        return str.replaceAll("[^\\d]", "");
+    private static String textOrNull(String field) {
+        return field.isEmpty() ? null : field;
     }
 
 }

@@ -10,11 +10,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   has Paste next to From a file. Rows copied from a spreadsheet keep their columns, and lines
   like "Potter Harry James" or "1. Potter Harry" from a document work too. The list can be
   edited before the import; students already in the group, or listed twice, are skipped.
+  Notes 1–3 and Note come from the columns after the middle name, as any text: Notes 2 and 3
+  used to keep digits only, from when they were phone numbers.
 - "Save & next" in the new student dialog adds the student and clears the form for the next one.
 
 ### Changed
 - A file to import is shown as text, can be edited, and is read again when another encoding is
-  chosen. Each student takes one line in the list, with the reason if they are skipped.
+  chosen. Each student takes one line in the list, with the reason if they are skipped. The
+  last name is bold, the first name plain and the middle name grey italic, so it shows how a
+  line was split.
+- The Import dialog has a new look: outlined Paste and From a file buttons, a boxed text field,
+  and Cancel and Import at the bottom, always on the screen however long the list.
 - Adding a group, subject or class type from its panel keeps the panel open and shows the new
   item there, instead of choosing it and moving to the next panel.
 

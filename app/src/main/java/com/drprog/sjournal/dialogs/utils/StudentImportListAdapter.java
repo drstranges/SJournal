@@ -2,6 +2,11 @@ package com.drprog.sjournal.dialogs.utils;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -30,6 +35,7 @@ public class StudentImportListAdapter extends BaseAdapter {
 
     private static final int COLOR_OK = Color.parseColor("#2E7D32");
     private static final int COLOR_SKIPPED = Color.parseColor("#8A4B00");
+    private static final int COLOR_MIDDLE_NAME = Color.parseColor("#757575");
     private static final int BACKGROUND_SKIPPED = Color.parseColor("#FFF3E0");
     private static final String NOT_SPECIFIED = "[???]";
 
@@ -86,8 +92,7 @@ public class StudentImportListAdapter extends BaseAdapter {
         mark.setTextColor(ok ? COLOR_OK : COLOR_SKIPPED);
         convertView.setBackgroundColor(ok ? Color.TRANSPARENT : BACKGROUND_SKIPPED);
 
-        name.setText(join(" ", orUnknown(student.getLastName()), orUnknown(student.getFirstName()),
-                          student.getMiddleName()));
+        name.setText(name(student));
         String text = ok ? details(student) : reason(status, student);
         details.setText(text);
         details.setTextColor(ok ? name.getCurrentTextColor() : COLOR_SKIPPED);
@@ -110,14 +115,44 @@ public class StudentImportListAdapter extends BaseAdapter {
         }
     }
 
+    /** The ID and the notes, as they are. */
     private static String details(Student student) {
         return join(" · ", student.getId() != null ? "ID " + student.getId() : null,
                     student.getEmail(), student.getMobilePhone(), student.getPhone(),
                     student.getNote());
     }
 
-    private static String orUnknown(String text) {
-        return TextUtils.isEmpty(text) ? NOT_SPECIFIED : text;
+    /**
+     * Last name bold, first name plain, middle name grey italic: what goes into which field
+     * shows, e.g. "Potter Harry James" as three names, not one last name.
+     */
+    private static CharSequence name(Student student) {
+        SpannableStringBuilder name = new SpannableStringBuilder();
+        append(name, student.getLastName(), new StyleSpan(Typeface.BOLD));
+        name.append(' ');
+        append(name, student.getFirstName());
+        String middleName = student.getMiddleName();
+        if (!TextUtils.isEmpty(middleName) && !middleName.trim().isEmpty()) {
+            name.append(' ');
+            append(name, middleName.trim(), new StyleSpan(Typeface.ITALIC),
+                   new ForegroundColorSpan(COLOR_MIDDLE_NAME));
+        }
+        return name;
+    }
+
+    /** The text with the styles, or a marked "[???]" if there is none. */
+    private static void append(SpannableStringBuilder builder, String text, Object... styles) {
+        int start = builder.length();
+        if (TextUtils.isEmpty(text) || text.trim().isEmpty()) {
+            builder.append(NOT_SPECIFIED);
+            builder.setSpan(new ForegroundColorSpan(COLOR_SKIPPED), start, builder.length(),
+                            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            return;
+        }
+        builder.append(text.trim());
+        for (Object style : styles) {
+            builder.setSpan(style, start, builder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
     }
 
     private static String join(String separator, String... parts) {

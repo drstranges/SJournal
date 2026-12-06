@@ -6,16 +6,16 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingBottom="@dimen/padding_4dp"
+    android:paddingBottom="8dp"
     android:paddingEnd="?android:attr/listPreferredItemPaddingRight"
     android:paddingStart="?android:attr/listPreferredItemPaddingLeft"
-    android:paddingTop="@dimen/padding_4dp">
+    android:paddingTop="8dp">
 
     <TextView
         android:id="@+id/viewMark"
-        android:layout_width="24dp"
+        android:layout_width="28dp"
         android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceMedium"
+        android:textSize="18sp"
         android:textStyle="bold"
         tools:text="✓" />
 
@@ -29,7 +29,8 @@
             android:id="@+id/viewName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="#FF212121"
+            android:textSize="16sp"
             tools:text="Potter Harry James" />
 
         <TextView
@@ -38,7 +39,8 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:textColor="#FF757575"
+            android:textSize="13sp"
             tools:text="ID 12 · gp@example.com · The Boy Who Lived" />
     </LinearLayout>
 </LinearLayout>

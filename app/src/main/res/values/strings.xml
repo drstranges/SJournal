@@ -307,8 +307,8 @@
     <string name="blank_no_students_text">Add them one by one, or paste or import the whole list.</string>
     <string name="import_paste">Paste</string>
     <string name="import_from_file">From a file</string>
-    <string name="import_text_hint">One student per line: last name, first name, middle name. Rows copied from a spreadsheet keep their columns.</string>
-    <string name="import_empty_list">Paste a list copied from a spreadsheet or a document, or pick a CSV file.\n\nColumns: ID (optional), last name, first name, middle name, e-mail, mobile, phone, note. Separated by tabs, “;” or “,”.</string>
+    <string name="import_text_hint">One student per line: last name, first name, middle name. To add notes too, separate the columns with “;” or paste rows from a spreadsheet.</string>
+    <string name="import_empty_list">Paste a list copied from a spreadsheet or a document, or pick a CSV file.\n\nColumns, in this order: ID (optional), last name, first name, middle name, e-mail, phone 1, phone 2, note. Separated by tabs, “;” or “,”. For example:\nPotter; Harry; James; harry@example.com; ; ; The Boy Who Lived</string>
     <string name="import_clipboard_empty">Nothing to paste: copy the list first.</string>
     <string name="import_summary">To import: %1$d. Skipped: %2$d.</string>
     <string name="import_status_in_group">Already in this group</string>

@@ -9,6 +9,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
+import android.graphics.Typeface;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -286,6 +289,31 @@ public class ImportDialogTest {
         shadowOf(Looper.getMainLooper()).idleFor(
                 Duration.ofMillis(ImportDialog.EDIT_DELAY_MS));
         assertTrue("not read again", tasks.isEmpty());
+    }
+
+    @Test
+    public void listedNames_showWhichPartIsWhich() {
+        copy("Шевченко Тарас Григорович\n\"Бонем Картер\"");
+        dialog().getView().findViewById(R.id.pasteButton).performClick();
+        runAllTasks();
+
+        ListView list = (ListView) dialog().getView().findViewById(R.id.listView);
+        Spanned three = (Spanned) nameOfRow(list, 0);
+        assertEquals("Шевченко Тарас Григорович", three.toString());
+        assertEquals("last name bold", Typeface.BOLD,
+                     three.getSpans(0, 1, StyleSpan.class)[0].getStyle());
+        assertEquals("first name plain", 0,
+                     three.getSpans(9, 10, StyleSpan.class).length);
+        assertEquals("middle name italic", Typeface.ITALIC,
+                     three.getSpans(16, 17, StyleSpan.class)[0].getStyle());
+
+        assertEquals("one last name, no first name", "Бонем Картер [???]",
+                     nameOfRow(list, 1).toString());
+    }
+
+    private static CharSequence nameOfRow(ListView list, int position) {
+        View row = list.getAdapter().getView(position, null, list);
+        return ((TextView) row.findViewById(R.id.viewName)).getText();
     }
 
     private void copy(String text) {

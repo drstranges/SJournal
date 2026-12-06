@@ -1,28 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 
+<!-- The list takes the room left and scrolls, so the buttons stay on the screen; it wraps
+     its rows (not 0dp), so a short list doesn't stretch the dialog -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingEnd="@dimen/margin_16dp"
+    android:paddingStart="@dimen/margin_16dp"
+    android:paddingTop="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/pasteButton"
+            style="@style/OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:layout_weight="1"
+            android:drawableStart="@drawable/ic_paste"
             android:text="@string/import_paste" />
 
         <Button
             android:id="@+id/openFileButton"
+            style="@style/OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:drawableStart="@drawable/ic_file"
             android:text="@string/import_from_file" />
     </LinearLayout>
 
@@ -30,19 +41,24 @@
         android:id="@+id/importText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_input_box"
         android:gravity="top|start"
         android:hint="@string/import_text_hint"
         android:importantForAutofill="no"
         android:inputType="textMultiLine|textNoSuggestions"
-        android:maxLines="5"
-        android:minLines="3"
+        android:maxLines="6"
+        android:minLines="4"
+        android:padding="10dp"
         android:scrollbars="vertical"
-        android:textAppearance="?android:attr/textAppearanceSmall" />
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:textColor="#FF212121" />
 
     <LinearLayout
         android:id="@+id/encodingRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone">
@@ -50,9 +66,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
             android:text="@string/dialog_encode"
-            android:paddingStart="@dimen/padding_4dp"
-            android:paddingEnd="@dimen/padding_4dp"
             android:textAppearance="?android:attr/textAppearanceSmall" />
 
         <Spinner
@@ -65,6 +80,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -72,9 +88,8 @@
             android:id="@+id/textView3"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
             android:text="@string/group"
-            android:paddingStart="@dimen/padding_4dp"
-            android:paddingEnd="@dimen/padding_4dp"
             android:textAppearance="?android:attr/textAppearanceSmall" />
 
         <Spinner
@@ -98,42 +113,68 @@
         android:id="@+id/importSummary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="@dimen/padding_4dp"
-        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:layout_marginTop="12dp"
+        android:paddingBottom="4dp"
+        android:textColor="#FF616161"
+        android:textSize="13sp"
+        android:textStyle="bold"
         android:visibility="gone" />
 
-    <Button
-        android:id="@+id/button_ok"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:enabled="false"
-        android:text="@string/do_import" />
-
     <ProgressBar
+        android:id="@+id/progressBar"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/progressBar"
-        android:layout_margin="@dimen/progress_bar_margin"/>
+        android:layout_marginTop="8dp"
+        android:visibility="gone" />
 
     <ListView
+        android:id="@+id/listView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/listView"
-        android:minHeight="@dimen/list_view_min_height"
+        android:layout_weight="1"
+        android:background="@drawable/bg_input_box"
         android:cacheColorHint="@android:color/transparent"
-        tools:listitem="@layout/item_import_student"
+        android:divider="#FFEEEEEE"
+        android:dividerHeight="1dp"
+        android:padding="1dp"
+        tools:ignore="InefficientWeight"
         tools:itemCount="3"
-        />
+        tools:listitem="@layout/item_import_student" />
 
     <TextView
+        android:id="@+id/emptyList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:layout_marginTop="12dp"
+        android:lineSpacingExtra="2dp"
         android:text="@string/import_empty_list"
-        android:id="@+id/emptyList"
-        android:gravity="start"
-        android:padding="@dimen/padding_4dp"
-        style="@style/SpinnerItem"/>
+        android:textColor="#FF757575"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="8dp"
+        android:paddingTop="8dp">
+
+        <Button
+            android:id="@+id/button_cancel"
+            style="@style/SecondaryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@android:string/cancel" />
+
+        <Button
+            android:id="@+id/button_ok"
+            style="@style/PrimaryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="@string/do_import" />
+    </LinearLayout>
 
 </LinearLayout>

@@ -64,6 +64,17 @@
         <item name="android:textSize">14sp</item>
     </style>
 
+    <style name="OutlinedButton" parent="android:Widget.Holo.Light.Button">
+        <item name="android:background">@drawable/bg_outlined_button</item>
+        <item name="android:textColor">#FF3F51B5</item>
+        <item name="android:minHeight">@dimen/touched_view_min_height</item>
+        <item name="android:paddingStart">@dimen/margin_16dp</item>
+        <item name="android:paddingEnd">@dimen/margin_16dp</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
     <style name="ChoiceButtonBar" parent="android:Holo.Light.ButtonBar">
         <item name="android:background">@drawable/btn_choice_bg</item>
     </style>
