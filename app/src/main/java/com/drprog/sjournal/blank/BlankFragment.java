@@ -94,7 +94,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     private final BlankCellClicks cellClicks = new BlankCellClicks(this, dialogs);
     private final BlankExport export = new BlankExport(this);
     private final BlankSetup setup = new BlankSetup(this, dialogs);
-    private final RecentJournals recent = new RecentJournals(this);
+    private final JournalTabs journalTabs = new JournalTabs(this);
 
     // Built with the current Activity; the data is loaded in the background, see refreshBlank()
     private Blank blank;
@@ -269,7 +269,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         progressBar = (ProgressBar) rootView.findViewById(R.id.progressBar);
         topChoiceBar = (LinearLayout) rootView.findViewById(R.id.topChoiceBar);
         setup.bind(rootView);
-        recent.bind(rootView);
+        journalTabs.bind(rootView);
         blank = new Blank(getActivity(), R.string.fio);
 
 
@@ -282,7 +282,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         blank = null;
         blankData = null;
         setup.unbind();
-        recent.unbind();
+        journalTabs.unbind();
         // A load still running is for the destroyed views
         loadGeneration++;
         isLoading = false;
@@ -337,7 +337,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         this.menu = menu;
         updateBlankTypeMenuItem();
         updateChoiceMenuItems();
-        menu.findItem(R.id.menu_recent_journals).setChecked(recent.isShown());
+        menu.findItem(R.id.menu_journal_tabs).setChecked(journalTabs.isShown());
         // The blank may have loaded before the menu was made, or the menu is made again
         if (blankData != null) refreshSemester(null);
     }
@@ -363,8 +363,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             showChoicePanel();
             return true;
         }
-        if (itemId == R.id.menu_recent_journals) {
-            recent.setShown(!recent.isShown());
+        if (itemId == R.id.menu_journal_tabs) {
+            journalTabs.setShown(!journalTabs.isShown());
             return true;
         }
         if (!BLANK_MENU_ITEMS.contains(itemId)) return super.onOptionsItemSelected(item);
@@ -614,12 +614,12 @@ public class BlankFragment extends Fragment implements DialogClickListener {
      */
     private void showSetup(BlankData data) {
         setup.show(data);
-        recent.show(data != null);
+        journalTabs.show(data != null);
         topChoiceBar.setVisibility(data == null ? View.VISIBLE : topChoiceBarVisibility);
         updateChoiceMenuItems();
     }
 
-    /** Opens a journal, as a tab of the recent journals does. */
+    /** Opens a journal, as a journal tab does. */
     void openJournal(final long groupId, final long subjectId, final long classTypeId) {
         BlankStyleFragment.whenLeaving(getFragmentManager(), () -> {
             if (getView() == null) return;

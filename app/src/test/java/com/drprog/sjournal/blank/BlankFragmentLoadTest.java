@@ -78,7 +78,7 @@ public class BlankFragmentLoadTest {
     @Test
     public void olderLoadFinishingLast_doesNotReplaceNewerBlank() {
         runTasks(0);
-        // The first blank is shown; what it starts (the recent journals) doesn't matter here
+        // The first blank is shown; what it starts (the journal tabs) doesn't matter here
         tasks.clear();
         StudyGroup otherGroup = SQLiteJournalHelper.getInstance(context).groups.getAll(null).get(1);
         selectBlankOf(otherGroup); // the user picks another group...

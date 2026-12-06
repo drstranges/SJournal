@@ -119,28 +119,30 @@ public class TableClasses extends SQLBaseTable<StudyClass> {
     }
 
     /**
-     * The journals that have classes, the one with the latest class first: one per group and
+     * The journals with classes in the current semester of their group: one per group and
      * subject, with the class type of its latest class. Classes whose group, subject or class
      * type no longer exists are left out.
      *
-     * @return {group id, subject id, class type id} of each, at most {@code limit}
+     * @return {group id, subject id, class type id} of each, in no particular order
      */
-    public List<long[]> getLatestJournals(int limit) {
+    public List<long[]> getJournalsOfCurrentSemester() {
         List<long[]> journals = new ArrayList<long[]>();
         Set<String> seen = new HashSet<String>();
         Cursor cur = sqlDatabase.rawQuery(
                 "SELECT c." + KEY_GROUP_ID + ", c." + KEY_SUBJECT_ID + ", c." + KEY_CLASS_TYPE_ID
                         + " FROM " + TABLE_NAME + " c"
                         + " JOIN " + TableGroups.TABLE_NAME + " g ON g." + KEY_ID + " = c."
-                        + KEY_GROUP_ID
+                        + KEY_GROUP_ID + " AND g." + TableGroups.KEY_SEMESTER + " = c."
+                        + KEY_SEMESTER
                         + " JOIN " + TableSubjects.TABLE_NAME + " s ON s." + KEY_ID + " = c."
                         + KEY_SUBJECT_ID
                         + " JOIN " + TableClassTypes.TABLE_NAME + " t ON t." + KEY_ID + " = c."
                         + KEY_CLASS_TYPE_ID
+                        // The latest class of a group and subject comes first, for its type
                         + " ORDER BY date(c." + KEY_DATE + ") DESC, c." + KEY_ID + " DESC",
                 null);
         try {
-            while (journals.size() < limit && cur.moveToNext()) {
+            while (cur.moveToNext()) {
                 long groupId = cur.getLong(0), subjectId = cur.getLong(1);
                 if (seen.add(groupId + ":" + subjectId)) {
                     journals.add(new long[]{groupId, subjectId, cur.getLong(2)});

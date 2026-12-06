@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A tab of the recent journals strip, see RecentJournals: the open journal is filled -->
+<!-- A journal tab, see JournalTabs: the open journal is filled -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
         <shape><solid android:color="#FF3F51B5"/><corners android:radius="22dp"/></shape>

@@ -13,10 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Notes 1–3 and Note come from the columns after the middle name, as any text: Notes 2 and 3
   used to keep digits only, from when they were phone numbers.
 - "Save & next" in the new student dialog adds the student and clears the form for the next one.
-- Recent journals: a row of tabs under the Group / Subject / Class type bar, one per group and
-  subject, the one with the latest class first. A tap opens that journal with the class type
-  of its latest class, so switching between journals takes one tap instead of three choices.
-  The × at the end hides the row for good; ⋮ → Recent journals shows it again.
+- Journal tabs: a row of tabs under the Group / Subject / Class type bar, one for each group
+  and subject with classes in the group's current semester, by group and then subject. A tap
+  opens that journal with the class type of its latest class, so switching between journals
+  takes one tap instead of three choices. The × at the end hides the row for good;
+  ⋮ → Journal tabs shows it again.
 
 ### Changed
 - The app now needs Android 7.0 or newer (was 5.0). Older devices keep the version they have.

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The recent journals strip, with a line under it -->
+<!-- The journal tabs, with a line under it -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item><shape><solid android:color="#FFC5CAE9"/></shape></item>
     <item android:bottom="1dp"><shape><solid android:color="#FFECEFF8"/></shape></item>

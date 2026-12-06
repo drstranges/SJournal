@@ -15,20 +15,21 @@ import com.drprog.sjournal.db.entity.StudySubject;
 import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.utils.BackgroundTasks;
 
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
- * The strip of recent journals under the choice bar: one tab per group and subject, the one
- * with the latest class first, to switch journals with one tap. A tab opens the class type of
- * its latest class. The open journal's tab is selected.
+ * The journal tabs under the choice bar, to switch journals with one tap: one tab per group and
+ * subject with classes in the group's current semester, by group and then subject, so a tab
+ * keeps its place. A tab opens the class type of its latest class. The open journal has a tab,
+ * selected, even with no classes yet.
  * <p>
  * The user can hide the strip with its close button; a message then says that the menu brings it
- * back, with Undo. Hidden or not is kept in {@link PrefsManager#PREFS_RECENT_JOURNALS_SHOWN}.
+ * back, with Undo. Hidden or not is kept in {@link PrefsManager#PREFS_JOURNAL_TABS_SHOWN}.
  */
-class RecentJournals {
-    /** The most tabs: the strip scrolls, but a long list is no quicker than the choice bar. */
-    static final int MAX = 12;
+class JournalTabs {
     /** How long the message after hiding the strip stays. */
     static final long MESSAGE_MILLIS = 8000;
 
@@ -37,11 +38,16 @@ class RecentJournals {
         final long groupId, subjectId, classTypeId;
         final String label;
 
-        Journal(long groupId, long subjectId, long classTypeId, String label) {
+        /** What the tabs are sorted by. */
+        final String group, subject;
+
+        Journal(long groupId, long subjectId, long classTypeId, String group, String subject) {
             this.groupId = groupId;
             this.subjectId = subjectId;
             this.classTypeId = classTypeId;
-            this.label = label;
+            this.group = group;
+            this.subject = subject;
+            this.label = group + " · " + subject;
         }
 
         boolean isFor(Long groupId, Long subjectId) {
@@ -50,14 +56,15 @@ class RecentJournals {
         }
 
         /**
-         * The journals with the latest classes; the open one ({@code open}, may be incomplete)
-         * first if it has no classes yet. Call it off the main thread.
+         * The journals with classes in this semester, and the open one ({@code open}, may be
+         * incomplete) if it has none yet, by group and then subject. Call it off the main
+         * thread.
          */
         static List<Journal> load(Context context, BlankSelection open) {
             SQLiteJournalHelper db = SQLiteJournalHelper.getWritableInstance(context);
             List<Journal> journals = new ArrayList<Journal>();
             boolean hasOpen = false;
-            for (long[] ids : db.classes.getLatestJournals(MAX)) {
+            for (long[] ids : db.classes.getJournalsOfCurrentSemester()) {
                 Journal journal = of(db, ids[0], ids[1], ids[2]);
                 if (journal == null) continue;
                 hasOpen |= journal.isFor(open.groupId, open.subjectId);
@@ -65,11 +72,13 @@ class RecentJournals {
             }
             if (!hasOpen && open.isComplete()) {
                 Journal journal = of(db, open.groupId, open.subjectId, open.classTypeId);
-                if (journal != null) {
-                    journals.add(0, journal);
-                    if (journals.size() > MAX) journals.remove(MAX);
-                }
+                if (journal != null) journals.add(journal);
             }
+            final Collator collator = Collator.getInstance();
+            Collections.sort(journals, (a, b) -> {
+                int byGroup = collator.compare(a.group, b.group);
+                return byGroup != 0 ? byGroup : collator.compare(a.subject, b.subject);
+            });
             return journals;
         }
 
@@ -80,7 +89,7 @@ class RecentJournals {
             if (group == null || subject == null) return null;
             String abbr = subject.getAbbr();
             String name = abbr != null && !abbr.trim().isEmpty() ? abbr : subject.getTitle();
-            return new Journal(groupId, subjectId, classTypeId, group.getCode() + " · " + name);
+            return new Journal(groupId, subjectId, classTypeId, group.getCode(), name);
         }
     }
 
@@ -98,22 +107,22 @@ class RecentJournals {
     private boolean journalOpen;
     private int loadGeneration;
 
-    RecentJournals(BlankFragment fragment) {
+    JournalTabs(BlankFragment fragment) {
         this.fragment = fragment;
     }
 
     void bind(View rootView) {
-        strip = rootView.findViewById(R.id.recentJournals);
-        tabs = (ViewGroup) rootView.findViewById(R.id.recentJournalsTabs);
-        scroll = (HorizontalScrollView) rootView.findViewById(R.id.recentJournalsScroll);
-        message = rootView.findViewById(R.id.recentJournalsMessage);
-        rootView.findViewById(R.id.recentJournalsClose).setOnClickListener(v -> {
+        strip = rootView.findViewById(R.id.journalTabs);
+        tabs = (ViewGroup) rootView.findViewById(R.id.journalTabsList);
+        scroll = (HorizontalScrollView) rootView.findViewById(R.id.journalTabsScroll);
+        message = rootView.findViewById(R.id.journalTabsMessage);
+        rootView.findViewById(R.id.journalTabsClose).setOnClickListener(v -> {
             setShown(false);
             message.setVisibility(View.VISIBLE);
             message.removeCallbacks(hideMessage);
             message.postDelayed(hideMessage, MESSAGE_MILLIS);
         });
-        rootView.findViewById(R.id.recentJournalsUndo).setOnClickListener(v -> {
+        rootView.findViewById(R.id.journalTabsUndo).setOnClickListener(v -> {
             hideMessage.run();
             setShown(true);
         });
@@ -129,12 +138,12 @@ class RecentJournals {
     }
 
     boolean isShown() {
-        return prefs().getBoolean(PrefsManager.PREFS_RECENT_JOURNALS_SHOWN, true);
+        return prefs().getBoolean(PrefsManager.PREFS_JOURNAL_TABS_SHOWN, true);
     }
 
     /** Shows or hides the strip for good, as the close button, Undo and the menu do. */
     void setShown(boolean shown) {
-        prefs().edit().putBoolean(PrefsManager.PREFS_RECENT_JOURNALS_SHOWN, shown).apply();
+        prefs().edit().putBoolean(PrefsManager.PREFS_JOURNAL_TABS_SHOWN, shown).apply();
         if (fragment.getActivity() != null) fragment.getActivity().invalidateOptionsMenu();
         if (shown) {
             show(journalOpen);
@@ -145,7 +154,7 @@ class RecentJournals {
     }
 
     /**
-     * Loads the recent journals in the background and shows them, if the strip is not hidden.
+     * Loads the journals in the background and shows their tabs, if they are not hidden.
      * It is shown if there is another journal to switch to: two tabs or more, or one while no
      * journal is open.
      *
@@ -181,7 +190,7 @@ class RecentJournals {
         LayoutInflater inflater = LayoutInflater.from(strip.getContext());
         Button openTab = null;
         for (final Journal journal : journals) {
-            Button tab = (Button) inflater.inflate(R.layout.item_recent_journal, tabs, false);
+            Button tab = (Button) inflater.inflate(R.layout.item_journal_tab, tabs, false);
             tab.setText(journal.label);
             boolean isOpen = journal.isFor(open.groupId, open.subjectId);
             tab.setSelected(isOpen);

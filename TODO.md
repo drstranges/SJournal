@@ -168,6 +168,6 @@ Probably done already; check and close.
       "How it works" in six steps, from opening a journal to averages and backups, with a link
       to the video (`dialogs/HelpDialog.java`).
 - [x] 7.2 List of journals. Users got stuck at "Choose a journal" and didn't know how. A row of
-      tabs under the choice bar lists the recent journals, one per group and subject (the class
-      type of its latest class opens), to switch with one tap; it can be hidden, and ⋮ → Recent
-      journals shows it again (`blank/RecentJournals.java`).
+      tabs under the choice bar lists the journals with classes this semester, one per group and
+      subject (the class type of its latest class opens), to switch with one tap; it can be
+      hidden, and ⋮ → Journal tabs shows it again (`blank/JournalTabs.java`).

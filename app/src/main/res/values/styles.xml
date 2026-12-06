@@ -75,10 +75,10 @@
         <item name="android:textSize">14sp</item>
     </style>
 
-    <!-- A tab of the recent journals strip, see RecentJournals -->
-    <style name="RecentJournalTab">
-        <item name="android:background">@drawable/bg_recent_tab</item>
-        <item name="android:textColor">@color/text_recent_tab</item>
+    <!-- A journal tab, see JournalTabs -->
+    <style name="JournalTab">
+        <item name="android:background">@drawable/bg_journal_tab</item>
+        <item name="android:textColor">@color/text_journal_tab</item>
         <item name="android:textSize">16sp</item>
         <item name="android:singleLine">true</item>
         <item name="android:gravity">center</item>

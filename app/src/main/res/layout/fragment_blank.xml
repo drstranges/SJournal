@@ -45,25 +45,25 @@
 
     </LinearLayout>
 
-    <!-- Recent journals, one tab per group and subject: see RecentJournals -->
+    <!-- Journal tabs, one per group and subject with classes this semester: see JournalTabs -->
     <LinearLayout
-        android:id="@+id/recentJournals"
+        android:id="@+id/journalTabs"
         android:orientation="horizontal"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:background="@drawable/bg_recent_strip"
+        android:background="@drawable/bg_journal_tabs"
         android:visibility="gone">
 
         <ImageView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:src="@drawable/ic_recent"
+            android:src="@drawable/ic_journals"
             android:importantForAccessibility="no"/>
 
         <HorizontalScrollView
-            android:id="@+id/recentJournalsScroll"
+            android:id="@+id/journalTabsScroll"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -72,23 +72,23 @@
             android:fadingEdgeLength="36dp">
 
             <LinearLayout
-                android:id="@+id/recentJournalsTabs"
+                android:id="@+id/journalTabsList"
                 android:orientation="horizontal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
                 android:paddingStart="8dp"
-                android:contentDescription="@string/recent_journals"/>
+                android:contentDescription="@string/journal_tabs_list"/>
         </HorizontalScrollView>
 
         <ImageButton
-            android:id="@+id/recentJournalsClose"
+            android:id="@+id/journalTabsClose"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?android:attr/selectableItemBackground"
             android:src="@drawable/ic_close"
-            android:contentDescription="@string/recent_journals_hide"/>
+            android:contentDescription="@string/journal_tabs_hide"/>
     </LinearLayout>
 
     <LinearLayout
@@ -234,9 +234,9 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Says where the recent journals are after they are hidden, see RecentJournals -->
+        <!-- Says where the journal tabs are after they are hidden, see JournalTabs -->
         <LinearLayout
-            android:id="@+id/recentJournalsMessage"
+            android:id="@+id/journalTabsMessage"
             android:orientation="horizontal"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
@@ -256,12 +256,12 @@
                 android:layout_weight="1"
                 android:paddingTop="12dp"
                 android:paddingBottom="12dp"
-                android:text="@string/recent_journals_hidden"
+                android:text="@string/journal_tabs_hidden"
                 android:textColor="#FFFFFFFF"
                 android:textSize="15sp"/>
 
             <Button
-                android:id="@+id/recentJournalsUndo"
+                android:id="@+id/journalTabsUndo"
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

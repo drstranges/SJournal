@@ -32,7 +32,6 @@ import org.robolectric.annotation.Config;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -40,12 +39,12 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 /**
- * The strip of recent journals under the choice bar (TODO 7.2): one tab per group and subject,
- * latest class first, that the user can hide and bring back from the menu.
+ * The journal tabs under the choice bar (TODO 7.2): one per group and subject with classes this
+ * semester, by group and subject, that the user can hide and bring back from the menu.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 36)
-public class RecentJournalsTest {
+public class JournalTabsTest {
 
     private final List<Runnable> tasks = new ArrayList<Runnable>();
     private Context context;
@@ -84,26 +83,34 @@ public class RecentJournalsTest {
     //============================= The list =======================================================
 
     @Test
-    public void latestJournals_onePerGroupAndSubject_withTheLatestClassType() {
-        List<long[]> journals = db.classes.getLatestJournals(RecentJournals.MAX);
+    public void journalsOfThisSemester_onePerGroupAndSubject_withTheLatestClassType() {
+        List<long[]> journals = db.classes.getJournalsOfCurrentSemester();
 
-        assertArrayEquals(new long[]{groupA, subjectX, practice}, journals.get(0));
-        assertArrayEquals(new long[]{groupB, subjectY, lecture}, journals.get(1));
-        for (int i = 2; i < journals.size(); i++) {
-            assertFalse("AA-1 · PHY is listed once",
-                        journals.get(i)[0] == groupA && journals.get(i)[1] == subjectX);
-        }
-        assertTrue(journals.size() <= RecentJournals.MAX);
+        assertEquals(practice, journal(journals, groupA, subjectX)[2]);
+        assertEquals(lecture, journal(journals, groupB, subjectY)[2]);
+        int count = 0;
+        for (long[] j : journals) if (j[0] == groupA && j[1] == subjectX) count++;
+        assertEquals("AA-1 · PHY is listed once", 1, count);
     }
 
     @Test
-    public void latestJournals_leaveOutClassesOfDeletedGroups() {
+    public void journalsOfThisSemester_leaveOutOtherSemesters() {
+        StudyGroup b = db.groups.get(groupB);
+        b.setSemester(2); // its classes are in the 1st
+        db.groups.update(groupB, b);
+
+        assertEquals(null, journal(db.classes.getJournalsOfCurrentSemester(), groupB, subjectY));
+    }
+
+    @Test
+    public void journalsOfThisSemester_leaveOutClassesOfDeletedGroups() {
         long gone = db.groups.insert(new StudyGroup(null, "GONE"));
         addClass(gone, subjectX, lecture, "2099-04-01");
         db.groups.delete(gone);
 
-        assertArrayEquals(new long[]{groupA, subjectX, practice},
-                          db.classes.getLatestJournals(RecentJournals.MAX).get(0));
+        for (long[] j : db.classes.getJournalsOfCurrentSemester()) {
+            assertFalse(j[0] == gone);
+        }
     }
 
     //============================= The strip ======================================================
@@ -112,7 +119,7 @@ public class RecentJournalsTest {
     public void openJournal_showsTabs_withTheOpenOneSelected() {
         open(groupB, subjectY, lecture);
 
-        assertEquals(View.VISIBLE, view(R.id.recentJournals).getVisibility());
+        assertEquals(View.VISIBLE, view(R.id.journalTabs).getVisibility());
         assertEquals("AA-1 · PHY", tab(0).getText().toString());
         // No short name: the subject's title
         assertEquals("BB-2 · Biology", tab(1).getText().toString());
@@ -134,13 +141,24 @@ public class RecentJournalsTest {
     }
 
     @Test
-    public void journalWithNoClasses_isTheFirstTab() {
+    public void tabs_byGroupThenSubject_notByDate() {
+        addClass(groupA, subjectY, lecture, "2099-01-01"); // older than AA-1 · PHY
+        open(groupB, subjectY, lecture);
+
+        assertEquals("AA-1 · Biology", tab(0).getText().toString());
+        assertEquals("AA-1 · PHY", tab(1).getText().toString());
+        assertEquals("BB-2 · Biology", tab(2).getText().toString());
+    }
+
+    @Test
+    public void journalWithNoClasses_hasATabWhileOpen() {
         long groupC = db.groups.insert(new StudyGroup(null, "CC-3"));
         open(groupC, subjectX, lecture);
 
-        assertEquals("CC-3 · PHY", tab(0).getText().toString());
-        assertTrue(tab(0).isSelected());
-        assertEquals("AA-1 · PHY", tab(1).getText().toString());
+        assertEquals("AA-1 · PHY", tab(0).getText().toString());
+        assertEquals("BB-2 · Biology", tab(1).getText().toString());
+        assertEquals("CC-3 · PHY", tab(2).getText().toString());
+        assertTrue(tab(2).isSelected());
     }
 
     @Test
@@ -148,7 +166,7 @@ public class RecentJournalsTest {
         start();
 
         assertEquals(View.VISIBLE, view(R.id.blankSetup).getVisibility());
-        assertEquals(View.VISIBLE, view(R.id.recentJournals).getVisibility());
+        assertEquals(View.VISIBLE, view(R.id.journalTabs).getVisibility());
         tab(0).performClick();
         runAllTasks();
 
@@ -161,7 +179,7 @@ public class RecentJournalsTest {
         db.classes.deleteAll();
         open(groupA, subjectX, lecture);
 
-        assertEquals(View.GONE, view(R.id.recentJournals).getVisibility());
+        assertEquals(View.GONE, view(R.id.journalTabs).getVisibility());
     }
 
     //============================= Hide and show again ============================================
@@ -170,58 +188,63 @@ public class RecentJournalsTest {
     public void close_hidesForGood_andSaysWhereToShowItAgain() throws Exception {
         open(groupB, subjectY, lecture);
 
-        view(R.id.recentJournalsClose).performClick();
+        view(R.id.journalTabsClose).performClick();
         runAllTasks();
 
-        assertEquals(View.GONE, view(R.id.recentJournals).getVisibility());
-        assertEquals(View.VISIBLE, view(R.id.recentJournalsMessage).getVisibility());
-        assertFalse(prefs().getBoolean(PrefsManager.PREFS_RECENT_JOURNALS_SHOWN, true));
-        assertFalse(optionsMenu().findItem(R.id.menu_recent_journals).isChecked());
+        assertEquals(View.GONE, view(R.id.journalTabs).getVisibility());
+        assertEquals(View.VISIBLE, view(R.id.journalTabsMessage).getVisibility());
+        assertFalse(prefs().getBoolean(PrefsManager.PREFS_JOURNAL_TABS_SHOWN, true));
+        assertFalse(optionsMenu().findItem(R.id.menu_journal_tabs).isChecked());
 
         // The message goes by itself
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(
-                RecentJournals.MESSAGE_MILLIS));
-        assertEquals(View.GONE, view(R.id.recentJournalsMessage).getVisibility());
+                JournalTabs.MESSAGE_MILLIS));
+        assertEquals(View.GONE, view(R.id.journalTabsMessage).getVisibility());
 
         // Still hidden after a restart
         controller.pause().stop().destroy();
         start();
-        assertEquals(View.GONE, view(R.id.recentJournals).getVisibility());
+        assertEquals(View.GONE, view(R.id.journalTabs).getVisibility());
     }
 
     @Test
     public void undo_showsTheStripAgain() throws Exception {
         open(groupB, subjectY, lecture);
-        view(R.id.recentJournalsClose).performClick();
+        view(R.id.journalTabsClose).performClick();
         runAllTasks();
 
-        view(R.id.recentJournalsUndo).performClick();
+        view(R.id.journalTabsUndo).performClick();
         runAllTasks();
 
-        assertEquals(View.VISIBLE, view(R.id.recentJournals).getVisibility());
-        assertEquals(View.GONE, view(R.id.recentJournalsMessage).getVisibility());
-        assertTrue(prefs().getBoolean(PrefsManager.PREFS_RECENT_JOURNALS_SHOWN, false));
-        assertTrue(optionsMenu().findItem(R.id.menu_recent_journals).isChecked());
+        assertEquals(View.VISIBLE, view(R.id.journalTabs).getVisibility());
+        assertEquals(View.GONE, view(R.id.journalTabsMessage).getVisibility());
+        assertTrue(prefs().getBoolean(PrefsManager.PREFS_JOURNAL_TABS_SHOWN, false));
+        assertTrue(optionsMenu().findItem(R.id.menu_journal_tabs).isChecked());
     }
 
     @Test
     public void menuItem_hidesAndShowsTheStrip() throws Exception {
         open(groupB, subjectY, lecture);
-        assertTrue(optionsMenu().findItem(R.id.menu_recent_journals).isChecked());
+        assertTrue(optionsMenu().findItem(R.id.menu_journal_tabs).isChecked());
 
-        fragment().onOptionsItemSelected(optionsMenu().findItem(R.id.menu_recent_journals));
+        fragment().onOptionsItemSelected(optionsMenu().findItem(R.id.menu_journal_tabs));
         runAllTasks();
-        assertEquals(View.GONE, view(R.id.recentJournals).getVisibility());
+        assertEquals(View.GONE, view(R.id.journalTabs).getVisibility());
         assertEquals("no message: the user chose it in the menu",
-                     View.GONE, view(R.id.recentJournalsMessage).getVisibility());
+                     View.GONE, view(R.id.journalTabsMessage).getVisibility());
 
-        fragment().onOptionsItemSelected(optionsMenu().findItem(R.id.menu_recent_journals));
+        fragment().onOptionsItemSelected(optionsMenu().findItem(R.id.menu_journal_tabs));
         runAllTasks();
-        assertEquals(View.VISIBLE, view(R.id.recentJournals).getVisibility());
-        assertTrue(optionsMenu().findItem(R.id.menu_recent_journals).isChecked());
+        assertEquals(View.VISIBLE, view(R.id.journalTabs).getVisibility());
+        assertTrue(optionsMenu().findItem(R.id.menu_journal_tabs).isChecked());
     }
 
     //============================= Helpers ========================================================
+
+    private static long[] journal(List<long[]> journals, long groupId, long subjectId) {
+        for (long[] j : journals) if (j[0] == groupId && j[1] == subjectId) return j;
+        return null;
+    }
 
     private void addClass(long groupId, long subjectId, long classTypeId, String date) {
         db.classes.insert(new StudyClass(null, 1, groupId, subjectId, classTypeId, date, null,
@@ -253,7 +276,7 @@ public class RecentJournalsTest {
     }
 
     private Button tab(int index) {
-        ViewGroup tabs = (ViewGroup) view(R.id.recentJournalsTabs);
+        ViewGroup tabs = (ViewGroup) view(R.id.journalTabsList);
         assertTrue("tab " + index, index < tabs.getChildCount());
         return (Button) tabs.getChildAt(index);
     }
