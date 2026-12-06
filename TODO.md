@@ -1,9 +1,110 @@
 # SJournal TODO
 
-Findings from the code review of 2026-12-04. Paths are relative to
+Open items by priority, then the items that are done. Item numbers stay the same when an item
+moves. Sources: the code review of 2026-12-04 (1.x–4.x), user requests (5.x), and
+Google Play reviews up to 2026-12-06 (7.x). Code paths are relative to
 `app/src/main/java/com/drprog/sjournal/`.
 
-## 1. Data loss and crashes
+Priorities:
+- **P1**: next release. What causes the 1★ reviews, or cheap.
+- **P2**: soon. Repeated requests from teachers.
+- **P3**: later.
+
+## P1
+
+- [ ] 4.2 Move secrets (keystores, `private_key.pepk`, `key.secret`, service-account JSON) out of the
+      project folder; revoke the service-account key if unused.
+- [ ] 7.1 In-app help. About half of the 2025–26 reviews say the app can't be figured out.
+      0.11.0 shows setup steps. The only help now is the Help menu item (`dialogs/HelpDialog.java`),
+      one annotated screenshot that few users find. Replace it with a short "How it works" page
+      (create a journal, add students, give marks, find averages) with a link to the video.
+- [ ] 7.2 List of journals. Users get stuck at "Choose a journal" and don't know how. Show
+      recent journals (group + subject + class type) to open with one tap.
+- [ ] 7.3 Make the averages easy to find. Asked for since 2013; the averages exist only in
+      the summary (rating) view. Add a visible way to get there from the journal.
+- [ ] 7.4 Empty cells and absences ("Н") lower the average, e.g. 5 and Н gives 2.5. Reported
+      since 2015. `blank/SummaryColumns.java` divides by the counted summary entries; check how
+      each entry's value is computed from the cells.
+- [ ] 5.7 Make the class short title optional, or fill it from the title: typing a short title
+      for every class topic is tedious (also asked in Play reviews). It is optional when a class
+      is created but required when it is edited (`dialogs/ClassAUDDialog.java`).
+- [ ] 5.9 Saving a style asks for the profile name every time. Save to the current profile
+      directly and ask for a name only for "Save as" (`blank/BlankStyleFragment.java`).
+
+## P2
+
+- [ ] 5.2 Automatic backups. Name backup files from the date and time instead of asking for a
+      name, which can't reuse an existing one anyway.
+- [ ] 5.3 Letters in student ID numbers (also asked in Play reviews). The ID typed in
+      the student dialog is the `students` primary key that marks and group membership refer to,
+      so it can't become text. Add an optional text "Student number" column instead (e.g.
+      `A-1024`): DB upgrade, student dialog, CSV import, and where names are shown. Keep the
+      integer key internal and consider hiding the ID switch. Since `d595795` the ID field takes
+      whole numbers only.
+- [ ] 6.1 CSV export of a journal (classes, marks, absences) and of its summary, to open in a
+      spreadsheet (also asked in Play reviews). Export now saves only a PNG image (pro). An
+      unfinished CSV stub, never offered in the UI, was removed in `4ef6d71`; its commented-out
+      draft is in git history (`blank/ExportUtils.java`).
+- [ ] 7.5 Term or quarter final grades: term start and end dates and a final-grade column.
+- [ ] 7.6 Homework for a class, tied to its date (also asked by users directly): a column next to
+      the class or a line in its header. A class already has a Note field
+      (`dialogs/ClassAUDDialog.java`); consider labelling and showing it as homework instead of
+      adding a new field.
+- [ ] 7.7 Editable quick-entry symbols, so users can add marks like 3+, 3-, 5/4.
+- [ ] 7.8 Tutorial video: check that `youtu.be/-w-cBqfNT-I`, linked in Play replies, still
+      plays; record a new one for the 0.11.0 interface.
+
+## P3
+
+- [ ] 4.6 Accessibility: journal cells have no content descriptions. (Since 0.11.0 a tap opens a
+      cell, so editing is no longer long-press only.)
+- [ ] 5.4 Absence reasons besides "absent", chosen like marks and symbols: e.g. "б" for illness,
+      "с/с" for sports camp, to tell how good the reason was.
+- [ ] 5.5 Show the student's number in the group list in the student dialog, so after a pause
+      it's clear which student was entered last.
+- [ ] 5.6 Mark a student as the group leader (староста).
+- [ ] 5.8 Read a cell's full text, e.g. an essay topic, when it doesn't fit: show it on tap, or
+      allow a different table style per class type.
+- [ ] 5.10 Group details: group code, year of study, form of study (full-time, part-time,
+      evening), degree level (bachelor, master, specialist, postgraduate).
+- [ ] 5.11 Journal modes, each changing what a tap does: giving marks, marking absences,
+      essay topics, and so on.
+- [ ] 5.12 A variant or team number per student, and sorting the list by it, e.g. to split a
+      group into teams of 2–3 for lab work.
+- [ ] 7.9 Points instead of, or as well as, marks, with totals.
+- [ ] 7.10 Weights for mark types.
+- [ ] 7.11 Coloured marks. Check first what styles and rating rules already allow.
+- [ ] 7.12 Statistics for a semester and a year across subjects.
+- [ ] 7.13 School "classes" as well as university "groups" in names and labels.
+- [ ] 7.14 Timetable with lesson times; create classes from it instead of one by one.
+- [ ] 7.15 See which classes were on a given day.
+- [ ] 7.16 Automatic width of the name column, also when the table style changes (also asked
+      by users directly).
+- [ ] 7.17 Better layout on phones in portrait.
+- [ ] 7.18 Opaque app icon; the transparent one is hard to see on some wallpapers.
+
+## To check
+
+Probably done already; check and close.
+
+- [ ] 7.19 The average shows decimals: the average column uses `%.1f`.
+- [ ] 7.20 Choice lists show only relevant groups and class types: 0.11.0 shows what has
+      classes this semester first.
+- [ ] 7.21 Attendance marking: "Н" marks exist.
+- [ ] 7.22 A student without a middle name is added (reported in 2013).
+- [ ] 7.23 Calendar sync on Samsung: sync was reworked in 0.11.0.
+
+## Not planned
+
+- Students or parents see their marks: needs a server and accounts.
+- PC or web version, iPhone version.
+- More mark systems and appearance settings: too vague.
+- Smaller app size.
+- Update of the pro app: undecided.
+
+## Done
+
+### 1. Data loss and crashes
 
 - [x] 1.1 Restoring a backup can destroy the journal (`db/SQLiteBackupHelper.java`, `utils/IOFiles.java`).
       The live DB is deleted before the new copy is written; a failed safety copy (`null`) makes the
@@ -19,7 +120,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [x] 1.5 `onRequestPermissionsResult` reads `grantResults[0]` without a length check (`blank/BlankFragment.java`).
 - [x] 1.6 Export can miss recent edits still in the SQLite WAL file; `close()` is deferred while the DB is frozen.
 
-## 2. Stability and responsiveness
+### 2. Stability and responsiveness
 
 - [x] 2.1 Main-thread work: backup/restore file copies, calendar sync in every `onResume`, PNG export
       (full-table bitmap, OOM risk), deprecated `AsyncTask` / `Loader`. All DB work now runs on one
@@ -34,7 +135,7 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [x] 2.6 Back handling: always-enabled `OnBackInvokedCallback` disables predictive back;
       `backPressCount` never resets.
 
-## 3. Data and privacy
+### 3. Data and privacy
 
 - [x] 3.1 Auto Backup has no exclusions (student personal data goes to cloud backup);
       `SJournalDB-backup<ts>.dbk` files are never pruned (can exceed the 25 MB quota);
@@ -46,11 +147,9 @@ Findings from the code review of 2026-12-04. Paths are relative to
       (`blank/Blank.java` `drawClassViews`: `str.isEmpty()` on `null`).
 - [x] 3.4 Cursors are not closed on exceptions (`db/utils/SQLBaseTable.java`, `utils/CalendarSyncUtils.java`).
 
-## 4. Project health
+### 4. Project health
 
 - [x] 4.1 Tests: backup/restore/import, DB upgrade 2→3, `JournalImporter` parsing.
-- [ ] 4.2 Move secrets (keystores, `private_key.pepk`, `key.secret`, service-account JSON) out of the
-      project folder; revoke the service-account key if unused.
 - [x] 4.3 `app/build.gradle`: fails to configure without `secret/key.secret`; remove commented-out
       flavors and dead dependency; consider Kotlin DSL + version catalog. `gradlew` is not executable.
 - [x] 4.4 Cleanup: `PrefsActivity.isValidFragment` returns `true`; move `DebugUtils` to `src/debug/`
@@ -58,25 +157,13 @@ Findings from the code review of 2026-12-04. Paths are relative to
 - [x] 4.5 Split `BlankFragment` (~1100 lines) and `Blank` (~970 lines); goes with 2.2.
       Now `BlankFragment` (600) with `BlankDialogs`, `BlankCellClicks`, `BlankExport`,
       `BlankSelection`; `Blank` (380) with `ClassColumns`, `SummaryColumns`, `StudentNameFormat`.
-- [ ] 4.6 Accessibility: journal cells have no content descriptions; editing is long-press only.
 - [x] 4.7 `lintFreeDebug` fails with 80 errors, all false positives: `NewApi` in `App.java` (the insets
       callback is registered only on API 35+, add `@RequiresApi`) and `Range` on `getColumnIndex`
       (use `getColumnIndexOrThrow`). Fix them so lint can run in CI.
 
-## 5. User feature requests (see `Documents/todo_SJournal.txt`)
+### 5. User feature requests
 
-- [ ] 5.1 Quick bulk entry of a group's students, "add next student" button (#1, #6, #10).
-- [ ] 5.2 Automatic backups with date-stamped file names (#11).
-- [ ] 5.3 Letters in student ID numbers (#7). The ID typed in the student dialog is the
-      `students` primary key that marks and group membership refer to, so it can't become text.
-      Add an optional text "Student number" column instead (e.g. `A-1024`): DB upgrade, student
-      dialog, CSV import, and where names are shown. Keep the integer key internal and consider
-      hiding the ID switch. Since `d595795` the ID field takes whole numbers only.
-- [ ] 5.4 Absence reasons besides "absent" (#14).
-
-## 6. Features
-
-- [ ] 6.1 CSV export of a journal (classes, marks, absences) and of its summary, to open in a
-      spreadsheet. Export now saves only a PNG image (pro). An unfinished CSV stub, never offered in
-      the UI, was removed in `4ef6d71`; its commented-out draft is in git history
-      (`blank/ExportUtils.java`).
+- [x] 5.1 Quick entry of a group's students, "add next student" button (also asked in Play
+      reviews). The "+" row stays under the students after the first one is added.
+- [x] 5.13 Student names start with a capital letter: the name fields use `textCapWords`
+      (`res/layout/dialog_student.xml`).
