@@ -718,8 +718,13 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         Boolean summary = null;
         if (requestCode == CODE_DIALOG_CHOICE_CLASS_TYPE) {
             summary = bundle.getBoolean(ClassTypeChoiceFragment.KEY_RATING, false);
-            // The rating keeps the class type chosen, to go back to its marks
-            if (summary && selection.classTypeId != null) classTypeId = selection.classTypeId;
+            // The rating of the journal shown keeps its class type, to go back to its marks
+            Long g = groupId != null ? groupId : setup.pending.groupId;
+            Long s = subjectId != null ? subjectId : setup.pending.subjectId;
+            if (summary && selection.classTypeId != null && selection.groupId != null
+                    && selection.groupId.equals(g) && selection.subjectId.equals(s)) {
+                classTypeId = selection.classTypeId;
+            }
         }
         // Steps done one at a time add up, e.g. a subject chosen after the group
         setup.addPending(groupId, subjectId, classTypeId);

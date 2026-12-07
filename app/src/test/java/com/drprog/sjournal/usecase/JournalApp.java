@@ -459,6 +459,19 @@ final class JournalApp {
             return this;
         }
 
+        /** Selects the item at this position of the spinner. */
+        Form selectPosition(int spinnerId, int position) {
+            Spinner spinner = (Spinner) view(spinnerId);
+            spinner.setSelection(position);
+            AdapterView.OnItemSelectedListener listener = spinner.getOnItemSelectedListener();
+            if (listener != null) {
+                listener.onItemSelected(spinner, null, position,
+                                        spinner.getItemIdAtPosition(position));
+            }
+            settle();
+            return this;
+        }
+
         /** Taps an item of a list or grid, by position. */
         Form tapItem(int listId, int position) {
             AdapterView<?> list = (AdapterView<?>) view(listId);

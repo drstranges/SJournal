@@ -56,6 +56,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
     private static final String KEY_HAS_OTHERWISE = "hasOtherwise";
     private static final String KEY_OTHERWISE = "otherwise";
     private static final String KEY_USER_LEFT_OUT = "userLeftOut";
+    private static final String KEY_COUNTED_LOCKED = "countedLocked";
 
 
     private Long argEntryId;
@@ -80,6 +81,8 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
     private Integer otherwise = 0;
     /** "Do not count in results" as the user left it, while it's locked for absences. */
     private boolean userLeftOut;
+    /** "Do not count in results" is ticked and locked: a column of absences without rules. */
+    private boolean countedLocked;
 
     private SQLiteJournalHelper dbHelper;
 
@@ -154,7 +157,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                 SummaryEntry entry =
                         new SummaryEntry(studyGroup.getSemester(), argGroupId, argSubjectId,
                                          classTypeId, classId);
-                entry.setCounted(!checkBoxUseForResult.isChecked());
+                entry.setCounted(!isLeftOut());
                 entry.setOtherwise(otherwise);
                 entry.setRowColor(bgColor);
                 entry.setTextColor(textColor);
@@ -185,7 +188,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
             getDialog().setTitle(R.string.dialog_sum_entry_update_title);
         }
         btnOk.setText(R.string.update);
-        fillForm();
+        fillForm(savedInstanceState != null);
         btnOk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -198,7 +201,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
 
                 entry.setClassTypeId(classTypeId);
                 entry.setClassId(classId);
-                entry.setCounted(!checkBoxUseForResult.isChecked());
+                entry.setCounted(!isLeftOut());
                 entry.setOtherwise(otherwise);
                 entry.setRowColor(bgColor);
                 entry.setTextColor(textColor);
@@ -230,29 +233,42 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         return rootView;
     }
 
-    private void fillForm() {
+    /**
+     * Fills the form with the column.
+     *
+     * @param restored the form was being changed: what was restored from the saved state stays
+     */
+    private void fillForm(boolean restored) {
         if (argEntryId == null) return;
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         SummaryEntry summaryEntry = dbHelper.summaryEntries.get(argEntryId);
         if (summaryEntry == null) return;
-        bgColor = summaryEntry.getRowColor();
-        if (bgColor != null) { btnColorSelect.setBackgroundColor(bgColor); }
-        textColor = summaryEntry.getTextColor();
-        if (textColor != null) { btnColorSelect.setTextColor(textColor); }
-        classTypeId = summaryEntry.getClassTypeId();
-        classId = summaryEntry.getClassId();
-        // A class column may have no class type saved, or an old one if the class's type was
-        // changed later: the type is the class's own, or the class isn't in the list to select.
-        if (classId != null) {
-            StudyClass studyClass = dbHelper.classes.get(classId);
-            if (studyClass != null) { classTypeId = studyClass.getClassTypeId(); }
+        if (!restored) {
+            bgColor = summaryEntry.getRowColor();
+            textColor = summaryEntry.getTextColor();
+            classTypeId = summaryEntry.getClassTypeId();
+            classId = summaryEntry.getClassId();
+            // A class column may have no class type saved, or an old one if the class's type was
+            // changed later: the type is the class's own, or the class isn't in the list.
+            if (classId != null) {
+                StudyClass studyClass = dbHelper.classes.get(classId);
+                if (studyClass != null) { classTypeId = studyClass.getClassTypeId(); }
+            }
+            ruleList = dbHelper.rules.getRules(argEntryId);
+            otherwise = summaryEntry.getOtherwise();
+            // Absences without rules were saved as left out while that was locked: not a choice
+            boolean locked = summaryEntry.isAbsences() && ruleList.isEmpty();
+            checkBoxUseForResult.setChecked(!locked && !summaryEntry.isCounted());
         }
+        if (bgColor != null) { btnColorSelect.setBackgroundColor(bgColor); }
+        if (textColor != null) { btnColorSelect.setTextColor(textColor); }
         setClassTypeSpinner(classTypeId);
-        //setClassesSpinner(classId);
-        ruleList = dbHelper.rules.getRules(argEntryId);
-        otherwise = summaryEntry.getOtherwise();
-        checkBoxUseForResult.setChecked(!summaryEntry.isCounted());
         setRuleListViewAdapter();
+    }
+
+    /** "Do not count in results" as the user chose it, not as it is while locked. */
+    private boolean isLeftOut() {
+        return countedLocked ? userLeftOut : checkBoxUseForResult.isChecked();
     }
 
     @Override
@@ -262,7 +278,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
             getDialog().setTitle(R.string.dialog_sum_entry_delete_title);
         }
         btnOk.setText(R.string.delete);
-        fillForm();
+        fillForm(false);
         btnColorSelect.setEnabled(false);
         spinnerClassType.setEnabled(false);
         spinnerClass.setEnabled(false);
@@ -522,12 +538,15 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         if (dialogType == DIALOG_DELETE || checkBoxUseForResult == null) return;
         boolean absencesWithoutRules = classId == null && (ruleList == null || ruleList.isEmpty());
         if (absencesWithoutRules) {
-            if (checkBoxUseForResult.isEnabled()) userLeftOut = checkBoxUseForResult.isChecked();
+            // Locked again after a rotation: the choice was restored, the new box knows nothing
+            if (!countedLocked) userLeftOut = checkBoxUseForResult.isChecked();
+            countedLocked = true;
             checkBoxUseForResult.setChecked(true);
             checkBoxUseForResult.setEnabled(false);
-        } else if (!checkBoxUseForResult.isEnabled()) {
+        } else {
+            if (countedLocked) checkBoxUseForResult.setChecked(userLeftOut);
+            countedLocked = false;
             checkBoxUseForResult.setEnabled(true);
-            checkBoxUseForResult.setChecked(userLeftOut);
         }
         countedHint.setVisibility(absencesWithoutRules ? View.VISIBLE : View.GONE);
     }
@@ -561,7 +580,10 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                         String text = editPoints.getText().toString().trim();
                         Integer points = text.isEmpty() ? Integer.valueOf(0)
                                 : RunUtils.tryParse(text);
-                        if (points == null) return;
+                        if (points == null) {
+                            showNotify(null, R.string.error_points_invalid);
+                            return;
+                        }
                         otherwise = points;
                         setRuleListViewAdapter();
                     }
@@ -728,6 +750,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         outState.putBoolean(KEY_HAS_OTHERWISE, otherwise != null);
         if (otherwise != null) outState.putInt(KEY_OTHERWISE, otherwise);
         outState.putBoolean(KEY_USER_LEFT_OUT, userLeftOut);
+        outState.putBoolean(KEY_COUNTED_LOCKED, countedLocked);
         if (ruleList != null && !ruleList.isEmpty()) {
             outState.putParcelableArrayList(KEY_RULE_LIST,
                                             (ArrayList<? extends android.os.Parcelable>) ruleList);
@@ -757,5 +780,6 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                     ? Integer.valueOf(savedInstanceState.getInt(KEY_OTHERWISE)) : null;
         }
         userLeftOut = savedInstanceState.getBoolean(KEY_USER_LEFT_OUT, userLeftOut);
+        countedLocked = savedInstanceState.getBoolean(KEY_COUNTED_LOCKED, countedLocked);
     }
 }

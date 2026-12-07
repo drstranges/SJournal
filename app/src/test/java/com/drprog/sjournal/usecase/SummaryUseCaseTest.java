@@ -130,7 +130,9 @@ public class SummaryUseCaseTest {
         assertEquals("1", app.mark(bob, entry));
         String header = app.classCell(entry).getText().toString();
         assertTrue(header, header.startsWith("Lab\n"));
-        assertFalse("a number of absences is no points", entries().get(0).isCounted());
+        assertTrue("saved as the user left it", entries().get(0).isCounted());
+        assertFalse("but a number of absences is no points",
+                    entries().get(0).isCountedInResult());
         assertEquals(List.of("0", ""), app.summaryResults(bob));
     }
 
@@ -577,6 +579,92 @@ public class SummaryUseCaseTest {
         assertTrue("a class can be counted", leftOut.isEnabled());
         assertFalse(leftOut.isChecked());
         assertEquals(View.GONE, hint.getVisibility());
+    }
+
+    @Test
+    public void absencesSavedWithoutRules_areCounted_whenARuleIsAddedLater() {
+        openSummary();
+        addEntry(labType(), null); // absences, no rules: saved while locked
+        long entry = entries().get(0).getId();
+
+        app.tap(app.classCell(entry));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        openNewRule(form, ">");
+        ruleArgument().setText("0");
+        rulePoints().setText("-1");
+        app.confirm();
+        assertFalse("not the locked tick",
+                    ((android.widget.CheckBox) form.view(R.id.checkBox)).isChecked());
+        form.ok();
+
+        assertTrue(app.db().summaryEntries.get(entry).isCounted());
+        assertEquals("bob's absence", List.of("-1", "-1.0"), app.summaryResults(bob));
+    }
+
+    @Test
+    public void columnBeingChanged_keepsOtherwiseOnRotation() {
+        openSummary();
+        addEntry(labType(), classNamed("L1"));
+        long entry = entries().get(0).getId();
+        app.tap(app.classCell(entry));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        removeRule(form, otherwise(0));
+
+        app.rotate();
+        form = app.form(SumEntryAUDDialog.TAG);
+        assertTrue("still taken off", shownRules(form).isEmpty());
+        form.ok();
+
+        assertNull(app.db().summaryEntries.get(entry).getOtherwise());
+    }
+
+    @Test
+    public void leftOut_isKept_whileLockedForAbsences_overARotation() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1"))
+                .check(R.id.checkBox);
+        form.select(R.id.spinner2, labType()).selectPosition(R.id.spinner3, 0); // Absences
+
+        app.rotate();
+        form = app.form(SumEntryAUDDialog.TAG);
+        openNewRule(form, ">");
+        ruleArgument().setText("0");
+        rulePoints().setText("1");
+        app.confirm();
+
+        assertTrue("left out, as chosen",
+                   ((android.widget.CheckBox) form.view(R.id.checkBox)).isChecked());
+    }
+
+    @Test
+    public void columnOfADeletedClass_hasNoPoints() {
+        openSummary();
+        addEntry(labType(), classNamed("L1"));
+        long entry = entries().get(0).getId();
+
+        app.db().classes.delete(lab1);
+        app.menu(R.id.menu_blank_type_select);
+        app.menu(R.id.menu_blank_type_select);
+
+        assertEquals("not otherwise 0 for everyone", "", app.mark(bob, entry));
+        assertEquals(List.of("0", ""), app.summaryResults(bob));
+    }
+
+    @Test
+    public void otherwise_notANumber_isNotTaken() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+
+        tapRule(form, otherwise(0));
+        app.enterAndConfirm("-");
+
+        assertEquals(app.string(R.string.error_points_invalid), app.toast());
+        assertEquals(List.of(otherwise(0)), shownRules(form));
     }
 
     @Test

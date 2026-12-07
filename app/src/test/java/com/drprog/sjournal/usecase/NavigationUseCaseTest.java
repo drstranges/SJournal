@@ -155,6 +155,8 @@ public class NavigationUseCaseTest {
     @Test
     public void ratingTile_ofAnotherGroup_opensItsRating() {
         app.launch();
+        app.tap(R.id.btn_class_type_choice);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, lectureType);
         app.tap(R.id.btn_group_choice);
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_GROUP, otherGroup);
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_SUBJECT, physics);
@@ -164,6 +166,10 @@ public class NavigationUseCaseTest {
 
         assertEquals("IT-12  |  Phys - Physics", app.topic());
         assertEquals("Rating", app.text(R.id.btn_class_type_choice));
+
+        app.menu(R.id.menu_blank_type_select);
+        assertEquals("the first in its panel, not Lec of the journal left",
+                     "IT-12  |  Phys - Physics  |  Lab", app.topic());
     }
 
     @Test

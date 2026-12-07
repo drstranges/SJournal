@@ -119,6 +119,8 @@ public class BlankData {
                     entry.setText(context.getString(R.string.summary_entry_deleted));
                 }
 
+                // The class is gone: no cells, no "otherwise" points for everyone
+                if (studyClass == null) continue;
                 Map<Long, StudyMark> marksByStudent = new HashMap<Long, StudyMark>();
                 for (StudyMark mark : dbHelper.marks.getMarks(groupId, entry.getClassId())) {
                     marksByStudent.put(mark.getStudentId(), mark);
