@@ -184,7 +184,7 @@
     <string name="style_new_profile_name">My style</string>
     <string name="dialog_profile_delete_success">Profile has been deleted!</string>
     <string name="dialog_dimension_style_set_title">Specify the style</string>
-    <string name="save_changes">Save changes</string>
+    <string name="save_as">Save as…</string>
     <string name="delete_profile">Delete profile</string>
     <string name="lesson_abr">Les</string>
     <string name="lesson_title">Lesson</string>

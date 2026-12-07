@@ -342,17 +342,41 @@ public class BlankStyleUseCaseTest {
     }
 
     @Test
-    public void profileChanged_andSavedUnderItsName() {
+    public void profileChanged_savedToIt_withoutAskingTheName() {
         setNameStyle(20, 200, BOLD);
         saveProfile("Large");
 
         setNameStyle(24, 200, BOLD);
-        saveProfile(null); // the name offered is the current profile's
+        ShadowAlertDialog.reset();
+        app.tap(styleView(R.id.button_save));
+        app.settle();
 
+        assertNull("no name asked", ShadowAlertDialog.getLatestAlertDialog());
+        assertEquals(app.string(R.string.dialog_profile_save_success), app.toast());
         assertEquals(List.of(TableDimensions.STR_DEFAULT, "Large"),
                      DimensionsContainer.getProfileNames(app.context));
+        assertFalse(isEditedPrompted());
         app.relaunch();
         assertEquals(24f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void savedAs_aNewProfile_theOldOneKept() {
+        setNameStyle(20, 200, BOLD);
+        saveProfile("Large");
+        setNameStyle(24, 200, BOLD);
+
+        app.tap(styleView(R.id.button_save_as));
+        assertEquals("My style", findEdit(shadowOf(app.alert()).getView()).getText().toString());
+        findEdit(shadowOf(app.alert()).getView()).setText("Huge");
+        app.confirm();
+
+        assertEquals(List.of(TableDimensions.STR_DEFAULT, "Huge", "Large"),
+                     DimensionsContainer.getProfileNames(app.context));
+        assertEquals("Huge", DimensionsContainer.getCurrentProfile(app.context));
+        assertEquals(24f, nameCell().getTextSize(), 0.01);
+        selectProfile("Large");
+        assertEquals(20f, nameCell().getTextSize(), 0.01);
     }
 
     @Test

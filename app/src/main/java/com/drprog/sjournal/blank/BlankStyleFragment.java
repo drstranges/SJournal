@@ -147,6 +147,7 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
     private TextView viewCurrentProfile;
     //private Button buttonLoad;
     private Button buttonSave;
+    private Button buttonSaveAs;
     private Button buttonDelete;
     private String currentProfile;
     private DimensionsContainer dimensionsContainer;
@@ -168,6 +169,7 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         spinnerBgTable = (Spinner) v.findViewById(R.id.spinner2);
         //viewCurrentProfile = (TextView) v.findViewById(R.id.view_current_profile);
         buttonSave = (Button) v.findViewById(R.id.button_save);
+        buttonSaveAs = (Button) v.findViewById(R.id.button_save_as);
         buttonDelete = (Button) v.findViewById(R.id.button_delete);
         //buttonLoad = (Button) v.findViewById(R.id.button_load);
         spinnerProfiles = (Spinner) v.findViewById(R.id.spinner3);
@@ -279,12 +281,8 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
 //                showLoadDialog();
 //            }
 //        });
-        buttonSave.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showSaveDialog(null, null);
-            }
-        });
+        buttonSave.setOnClickListener(v -> save());
+        buttonSaveAs.setOnClickListener(v -> showSaveDialog(null, null));
     }
 
     private void initColorSpinnerPos(ColorAdapter colorAdapter, Spinner spinner, int dimsKey) {
@@ -296,8 +294,20 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
     }
 
     /**
-     * Asks for the name to save the style under: the current profile's, or a new one if the
-     * current profile is Default, which stays as it is.
+     * "Save changes": to the current profile, without asking. Default stays as it is, so on
+     * Default it asks for a new profile's name.
+     */
+    private void save() {
+        if (TableDimensions.STR_DEFAULT.equals(currentProfile)) {
+            showSaveDialog(null, null);
+        } else {
+            saveInBackground(currentProfile, false, null, null);
+        }
+    }
+
+    /**
+     * Asks for the name of a new profile to save the style under, offering a free one ("Save
+     * as"). An existing name is overwritten, except Default's.
      *
      * @param onSaved  run once it is saved, or null
      * @param onCancel run if it is not, or null
@@ -307,8 +317,8 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
         final EditText editText = new EditText(getActivity());
         editText.setInputType(EditorInfo.TYPE_CLASS_TEXT);
         editText.setHint(R.string.dialog_save_dimensions_hint);
-        editText.setText(TableDimensions.STR_DEFAULT.equals(currentProfile)
-                                 ? freeProfileName(profileList) : currentProfile);
+        editText.setText(freeProfileName(profileList));
+        editText.selectAll();
         DialogInterface.OnClickListener okClickListener = new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {

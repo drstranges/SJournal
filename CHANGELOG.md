@@ -30,6 +30,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   that columns use is only hidden, and they keep it. Making the same rule again shows it again.
 
 ### Changed
+- Table style: Save saves to the current profile without asking for its name. "Save as…" makes
+  a new profile, offering a free name like "My style 2". On Default, which stays as it is,
+  Save asks for a new profile's name too.
 - In the rating, an empty cell or an absence gets the "otherwise" points, or none when the
   column has no "otherwise": then it no longer lowers the average, so a 5 and an absence
   average 5, not 2.5. Text rules match them, e.g. [ = н ] ⇒ -2; a rule with a number doesn't.

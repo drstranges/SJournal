@@ -185,7 +185,7 @@
     <string name="style_new_profile_name">Мой стиль</string>
     <string name="dialog_profile_delete_success">Профиль удален!</string>
     <string name="dialog_dimension_style_set_title">Задайте стиль</string>
-    <string name="save_changes">Сохранить изменения</string>
+    <string name="save_as">Сохранить как…</string>
     <string name="delete_profile">Удалить профиль</string>
     <string name="lesson_abr">Лк</string>
     <string name="lesson_title">Лекция</string>

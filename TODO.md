@@ -12,11 +12,7 @@ Priorities:
 
 ## P1
 
-- [ ] 7.3 Make the averages easy to find. Asked for since 2013; the averages exist only in
-      the summary (rating) view. Add a visible way to get there from the journal. The class type
-      panel now has a Rating tile and the button then reads "Rating"; see if that's enough.
-- [ ] 5.9 Saving a style asks for the profile name every time. Save to the current profile
-      directly and ask for a name only for "Save as" (`blank/BlankStyleFragment.java`).
+None open.
 
 ## P2
 
@@ -152,6 +148,9 @@ Probably done already; check and close.
 
 - [x] 5.1 Quick entry of a group's students, "add next student" button (also asked in Play
       reviews). The "+" row stays under the students after the first one is added.
+- [x] 5.9 Saving a style asked for the profile name every time. Save now saves to the current
+      profile; "Save as…" asks for a new name, and so does Save on Default
+      (`blank/BlankStyleFragment.java`).
 - [x] 5.7 The class short title is optional: typing one for every class topic was tedious (also
       asked in Play reviews), and it was required when a class was edited. Left empty, it is the
       start of the theme (`db/entity/StudyClass.shortTitle`); "Only short title" headers show
@@ -169,6 +168,8 @@ Probably done already; check and close.
       tabs under the choice bar lists the journals with classes this semester, one per group and
       subject (the class type of its latest class opens), to switch with one tap; it can be
       hidden, and ⋮ → Journal tabs shows it again (`blank/JournalTabs.java`).
+- [x] 7.3 Make the averages easy to find (asked for since 2013). The class type panel has a
+      Rating tile after the class types, and the button then reads "Rating"; ⋮ → Rating too.
 - [x] 7.4 Empty cells and absences ("Н") lowered the average, e.g. 5 and Н gave 2.5 (reported
       since 2015). A rating cell now has points or none, and the average counts only cells with
       points. Rules end with "otherwise ⇒ 0" for any cell no rule matched, empty cells and
