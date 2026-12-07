@@ -71,6 +71,11 @@ public class Rule extends BaseJournalEntity implements Parcelable {
         return null;
     }
 
+    /** The argument is a number: the rule is for marks and numbers of absences. */
+    public boolean hasNumberArgument() {
+        return argumentNum != null;
+    }
+
     public CompareSign getOperator() {
         return operator;
     }

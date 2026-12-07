@@ -26,6 +26,8 @@ public class TableSummaryEntries extends SQLBaseTable<SummaryEntry> {
     public static final String KEY_CLASS_TYPE_ID = "ClassTypeId";
     public static final String KEY_CLASS_ID = "ClassId";
     public static final String KEY_IS_COUNTED = "IsCounted";
+    /** The points when no rule matched a mark or a symbol (since DB version 4); null: none. */
+    public static final String KEY_OTHERWISE = "Otherwise";
 
 
     protected static final String SCRIPT_CREATE_TABLE = "create table " + TABLE_NAME + " ( " +
@@ -36,6 +38,7 @@ public class TableSummaryEntries extends SQLBaseTable<SummaryEntry> {
             KEY_CLASS_TYPE_ID + " integer, " +
             KEY_CLASS_ID + " integer, " +
             KEY_IS_COUNTED + " integer not null default 1, " +
+            KEY_OTHERWISE + " integer default 0, " +
             KEY_ROW_COLOR + " integer, " +
             KEY_ROW_TEXT_COLOR + " integer, " +
 //            "foreign key (" + KEY_CLASS_TYPE_ID + ") references " + TableClassTypes.TABLE_NAME +
@@ -50,8 +53,14 @@ public class TableSummaryEntries extends SQLBaseTable<SummaryEntry> {
         db.execSQL(SCRIPT_CREATE_TABLE);
     }
 
-    protected static void onUpgradeDb(SQLiteDatabase db, int oldVersion, int newVersion) {
-        //
+    /**
+     * DB version 4 adds {@link #KEY_OTHERWISE}. Before it, points of a mark or a symbol that no
+     * rule matched were 0, so the columns there get "otherwise 0".
+     */
+    protected static void addOtherwise(SQLiteDatabase db) {
+        db.execSQL("alter table " + TABLE_NAME + " add column " + KEY_OTHERWISE
+                           + " integer default 0");
+        db.execSQL("update " + TABLE_NAME + " set " + KEY_OTHERWISE + " = 0");
     }
 
     @Override
@@ -73,6 +82,8 @@ public class TableSummaryEntries extends SQLBaseTable<SummaryEntry> {
         if (!cur.isNull(cur.getColumnIndexOrThrow(KEY_CLASS_ID))) {
             item.setClassId(cur.getLong(cur.getColumnIndexOrThrow(KEY_CLASS_ID)));
         }
+        int otherwise = cur.getColumnIndexOrThrow(KEY_OTHERWISE);
+        item.setOtherwise(cur.isNull(otherwise) ? null : cur.getInt(otherwise));
         if (!cur.isNull(cur.getColumnIndexOrThrow(KEY_ROW_COLOR))) {
             item.setRowColor(cur.getInt(cur.getColumnIndexOrThrow(KEY_ROW_COLOR)));
         }
@@ -91,6 +102,7 @@ public class TableSummaryEntries extends SQLBaseTable<SummaryEntry> {
         cv.put(KEY_GROUP_ID, item.getGroupId());
         cv.put(KEY_SUBJECT_ID, item.getSubjectId());
         cv.put(KEY_IS_COUNTED, item.isCounted() ? 1 : 0);
+        cv.put(KEY_OTHERWISE, item.getOtherwise());
         //if (item.getClassTypeId() != null) {
             cv.put(KEY_CLASS_TYPE_ID, item.getClassTypeId());
 //        }else{

@@ -2,12 +2,10 @@ package com.drprog.sjournal.db.entity;
 
 import com.drprog.sjournal.utils.ExcludeFromJacocoGeneratedReport;
 
-import android.content.Context;
 
 import com.drprog.sjournal.db.utils.BaseJournalEntity;
-import com.drprog.sjournal.preferences.PrefsManager;
-import com.drprog.sjournal.R;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -24,6 +22,7 @@ public class SummaryEntry extends BaseJournalEntity {
     private Integer rowColor;
     private Integer textColor;
     private boolean isCounted = true;
+    private Integer otherwise = 0;
 
     public SummaryEntry() {
     }
@@ -144,40 +143,88 @@ public class SummaryEntry extends BaseJournalEntity {
         return result;
     }
 
-    public int applyRules(int num) {
-        if (ruleList.isEmpty()) return num;
-        Integer res;
-        for (Rule rule : ruleList) {
-            res = rule.applyTo(num);
-            if (res != null) return res;
-        }
-        return 0;
-    }
-
-    public int applyRules(String text) {
-        Integer res;
-        for (Rule rule : ruleList) {
-            res = rule.applyTo(text);
-            if (res != null) return res;
-        }
-        return 0;
-    }
-
-    public int applyRules(Context ctx, StudyMark mark) {
-        switch (mark.getType()) {
-            case StudyMark.TYPE_ABSENT:
-                String absentSymbol = PrefsManager.getInstance(ctx).getPrefs()
-                        .getString(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL,
-                                   ctx.getResources().getString(R.string.symbol_absent));
-                return applyRules(absentSymbol);
+    /**
+     * Points of a class's cell: a mark as it is when there are no rules; else the first rule
+     * that matches, or {@link #getOtherwise()}. An empty cell or an absence has points only if
+     * a rule matches it (a text rule, e.g. "≠ +" or "= Н"): it is not a 0 that would lower
+     * the average.
+     *
+     * @param mark         the cell, or null if it's empty
+     * @param absentSymbol how an absence shows in the journal, e.g. "Н"
+     * @return the points, or null: the cell counts neither in the result nor in the average
+     */
+    public Integer pointsOf(StudyMark mark, String absentSymbol) {
+        int type = mark == null ? StudyMark.TYPE_NO_MARK : mark.getType();
+        switch (type) {
             case StudyMark.TYPE_MARK:
-                return applyRules(mark.getMark());
+                if (mark.getMark() == null) return pointsOfNothing(null);
+                if (rules().isEmpty()) return mark.getMark();
+                return firstRuleOrOtherwise(String.valueOf(mark.getMark()));
             case StudyMark.TYPE_SYMBOL:
-                return applyRules(mark.getSymbol());
-            case StudyMark.TYPE_NO_MARK:
-                return applyRules(null);
+                return firstRuleOrOtherwise(mark.getSymbol());
+            case StudyMark.TYPE_ABSENT:
+                return pointsOfNothing(absentSymbol);
+            default:
+                return pointsOfNothing(null);
         }
-        return 0;
+    }
+
+    /**
+     * Points of a number of absences: the number itself when there are no rules (it is not
+     * counted in the result then, see {@link #isCountedInResult()}); else the first rule that
+     * matches, or {@link #getOtherwise()}.
+     */
+    public Integer pointsOfAbsences(int absences) {
+        if (rules().isEmpty()) return absences;
+        for (Rule rule : rules()) {
+            Integer res = rule.applyTo(absences);
+            if (res != null) return res;
+        }
+        return otherwise;
+    }
+
+    private Integer firstRuleOrOtherwise(String text) {
+        for (Rule rule : rules()) {
+            Integer res = rule.applyTo(text);
+            if (res != null) return res;
+        }
+        return otherwise;
+    }
+
+    /** An empty cell or an absence: only a text rule can match it, e.g. "≠ +" or "= Н". */
+    private Integer pointsOfNothing(String text) {
+        for (Rule rule : rules()) {
+            if (rule.hasNumberArgument()) continue;
+            Integer res = rule.applyTo(text);
+            if (res != null) return res;
+        }
+        return null;
+    }
+
+    private List<Rule> rules() {
+        return ruleList != null ? ruleList : Collections.<Rule>emptyList();
+    }
+
+    /** A column of the absences (not of a class). */
+    public boolean isAbsences() {
+        return classId == null;
+    }
+
+    /**
+     * Whether the column's points add up to the result and the average: not when it's left out,
+     * nor when it's a number of absences without rules, which is no points.
+     */
+    public boolean isCountedInResult() {
+        return isCounted && !(isAbsences() && rules().isEmpty());
+    }
+
+    /** The points of a mark or a symbol that no rule matched, or null: no points. */
+    public Integer getOtherwise() {
+        return otherwise;
+    }
+
+    public void setOtherwise(Integer otherwise) {
+        this.otherwise = otherwise;
     }
 
     public boolean isCounted() {

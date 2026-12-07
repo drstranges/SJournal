@@ -333,4 +333,10 @@
     <string name="journal_tabs_hide">Hide journal tabs</string>
     <string name="journal_tabs_hidden">Journal tabs are hidden. To show them again: ⋮ → Journal tabs.</string>
     <string name="undo">Undo</string>
+    <string name="rule_otherwise">[ otherwise ] ⇒ %d</string>
+    <string name="rule_otherwise_title">Points when no rule matched</string>
+    <string name="sum_entry_rules_hint">The first rule that matches gives the points.</string>
+    <string name="sum_entry_absences_need_rules">A number of absences is not points: add a rule to count it, e.g. [ &gt; 3 ] ⇒ 0.</string>
+    <string name="sum_entry_help_title">How the rating works</string>
+    <string name="sum_entry_help_text"><![CDATA[<b>A column</b> takes the cells of one class: choose its class type, then the class. Or choose “Absences” to count how many classes each student missed, of one class type or of all.<br><br><b>Rules</b> turn a cell into points. They are tried from the top, and the first that matches gives the points. <b>Otherwise</b> is always last: the points of a mark or a note that no rule matched. Remove it with its ✕ to leave such cells out.<br><br><b>An empty cell or an absence</b> gives no points and doesn’t lower the average, unless a rule matches it, e.g. [ ≠ + ] or [ = %1$s ].<br><br><b>Without rules</b> a mark counts as it is. A number of absences without rules is shown but not counted.<br><br><b>Results</b> is the sum of each student’s points, <b>Avg</b> their average over the cells with points. “Do not count in results” shows a column without counting it.<br><br><b>Example: 100 points</b><br>• Test 1 and Test 2: [ ≥ 10 ] ⇒ 40, [ ≥ 7 ] ⇒ 25, otherwise ⇒ 0<br>• Essay: [ = + ] ⇒ 10, [ ≠ + ] ⇒ 0 (no essay is 0 too)<br>• Absences: [ ≤ 3 ] ⇒ 10, otherwise ⇒ 0]]></string>
 </resources>

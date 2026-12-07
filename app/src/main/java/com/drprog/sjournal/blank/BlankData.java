@@ -14,9 +14,12 @@ import com.drprog.sjournal.db.entity.StudySubject;
 import com.drprog.sjournal.db.entity.SummaryEntry;
 import com.drprog.sjournal.db.prefs.Dimensions;
 import com.drprog.sjournal.db.prefs.DimensionsContainer;
+import com.drprog.sjournal.preferences.PrefsManager;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Everything needed to draw a blank, loaded from the DB in the background.
@@ -102,6 +105,9 @@ public class BlankData {
         summaryEntryList = dbHelper.summaryEntries
                 .getEntries(groupId, subjectId, studyGroup.getSemester());
         tagHandlerList = new ArrayList<BlankTagHandler>();
+        String absentSymbol = PrefsManager.getInstance(context).getPrefs()
+                .getString(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL,
+                           context.getString(R.string.symbol_absent));
 
         for (SummaryEntry entry : summaryEntryList) {
             entry.ruleList = dbHelper.rules.getRules(entry.getId());
@@ -113,15 +119,19 @@ public class BlankData {
                     entry.setText(context.getString(R.string.summary_entry_deleted));
                 }
 
-                List<StudyMark> studyMarkList =
-                        dbHelper.marks.getMarks(groupId, entry.getClassId());
-                for (StudyMark mark : studyMarkList) {
+                Map<Long, StudyMark> marksByStudent = new HashMap<Long, StudyMark>();
+                for (StudyMark mark : dbHelper.marks.getMarks(groupId, entry.getClassId())) {
+                    marksByStudent.put(mark.getStudentId(), mark);
+                }
+                // Every student, an empty cell too: a rule may give it points
+                for (Student student : studentList) {
                     BlankTagHandler tagHandler =
                             new BlankTagHandler(BlankTagHandler.CeilType.MARK,
                                                 R.id.blank_class_body);
                     tagHandler.setClassId(entry.getId());
-                    tagHandler.setStudentId(mark.getStudentId());
-                    tagHandler.setValue(entry.applyRules(context, mark));
+                    tagHandler.setStudentId(student.getId());
+                    tagHandler.setValue(entry.pointsOf(marksByStudent.get(student.getId()),
+                                                       absentSymbol));
                     tagHandlerList.add(tagHandler);
                 }
             } else {
@@ -146,7 +156,7 @@ public class BlankData {
                                                                           entry.getSubjectId(),
                                                                           entry.getClassTypeId(),
                                                                           studyGroup.getSemester());
-                    tagHandler.setValue(entry.applyRules(absentNum));
+                    tagHandler.setValue(entry.pointsOfAbsences(absentNum));
                     tagHandlerList.add(tagHandler);
                 }
             }

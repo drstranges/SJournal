@@ -5,6 +5,7 @@ import android.widget.Button;
 
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.blank.BlankTagHandler.CeilType;
+import com.drprog.sjournal.db.entity.Rule;
 import com.drprog.sjournal.db.entity.StudyClass;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.SummaryEntry;
@@ -22,6 +23,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -80,7 +82,8 @@ public class SummaryUseCaseTest {
         assertEquals("4", app.mark(bob, l1));
         assertEquals("an absence is no mark", "", app.mark(bob, l2));
         assertEquals(List.of("8", "4.0"), app.summaryResults(ann));
-        assertEquals(List.of("4", "2.0"), app.summaryResults(bob));
+        assertEquals("the absence doesn't lower the average", List.of("4", "4.0"),
+                     app.summaryResults(bob));
     }
 
     @Test
@@ -93,7 +96,7 @@ public class SummaryUseCaseTest {
         // All class types, absences; a rule: 2 or more absences cost 5 points
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
-        form.tapItem(R.id.listView, 0); // the + of the rules
+        tapPlus(form);
         app.menuItem(0); // a new rule: there are none yet
         Button sign = (Button) app.alert().findViewById(R.id.buttonRuleOp1);
         assertEquals(">", sign.getText().toString());
@@ -108,14 +111,14 @@ public class SummaryUseCaseTest {
         String header = app.classCell(entry).getText().toString();
         assertTrue(header, header.contains(app.string(R.string.absent_num)));
         assertEquals("-5", app.mark(bob, entry));
-        assertEquals("no rule matched", "", app.mark(ann, entry));
+        assertEquals("no rule matched: otherwise", "0", app.mark(ann, entry));
         assertEquals(List.of("-5", "-5.0"), app.summaryResults(bob));
         assertEquals("the rule is kept for the next entries", 1,
                      app.db().rules.getAll(null).size());
     }
 
     @Test
-    public void absencesOfOneClassType_withoutRules_areCounted() {
+    public void absencesOfOneClassType_withoutRules_areShownButNotCounted() {
         long lectureType = app.db().classTypes.insert(new StudyClassType(null, "Lecture", "Lec", -1));
         long lecture = journal.addClass("Lec1", "2026-09-02", lectureType);
         journal.absent(ann, lecture);
@@ -124,10 +127,12 @@ public class SummaryUseCaseTest {
         addEntry(labType(), null);
 
         long entry = entries().get(0).getId();
-        assertEquals("the lecture absence is not counted", "", app.mark(ann, entry));
+        assertEquals("the lecture absence is not counted", "0", app.mark(ann, entry));
         assertEquals("1", app.mark(bob, entry));
         String header = app.classCell(entry).getText().toString();
         assertTrue(header, header.startsWith("Lab\n"));
+        assertFalse("a number of absences is no points", entries().get(0).isCounted());
+        assertEquals(List.of("0", ""), app.summaryResults(bob));
     }
 
     @Test
@@ -219,11 +224,11 @@ public class SummaryUseCaseTest {
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         form = app.form(SumEntryAUDDialog.TAG);
         form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
-        form.tapItem(R.id.listView, 0);
+        tapPlus(form);
         android.widget.ListAdapter offered = app.alert().getListView().getAdapter();
         assertEquals("the rule and a new one", 2, offered.getCount());
         app.menuItem(0);
-        form.tapItem(R.id.listView, 1);
+        tapPlus(form);
         assertEquals("only a new one", 1, app.alert().getListView().getAdapter().getCount());
         app.alert().dismiss();
         form.ok();
@@ -239,12 +244,12 @@ public class SummaryUseCaseTest {
         form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1"));
         addRule(form, "5", 10);
         android.widget.ListView rules = (android.widget.ListView) form.view(R.id.listView);
-        assertEquals("the rule and the +", 2, rules.getAdapter().getCount());
+        assertEquals("the rule, otherwise and the +", 3, rules.getAdapter().getCount());
 
         View rule = rules.getAdapter().getView(0, null, rules);
         rule.findViewById(android.R.id.button1).performClick();
         app.settle();
-        assertEquals(1, rules.getAdapter().getCount());
+        assertEquals("otherwise and the +", 2, rules.getAdapter().getCount());
         form.ok();
 
         assertTrue(app.db().rules.getRules(entries().get(0).getId()).isEmpty());
@@ -263,7 +268,7 @@ public class SummaryUseCaseTest {
 
         app.rotate();
         form = app.form(SumEntryAUDDialog.TAG);
-        assertEquals("the rule and the +", 2,
+        assertEquals("the rule, otherwise and the +", 3,
                      ((android.widget.ListView) form.view(R.id.listView)).getAdapter().getCount());
         form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1")).ok();
 
@@ -325,13 +330,13 @@ public class SummaryUseCaseTest {
     }
 
     @Test
-    public void allColumnsLeftOut_averageIsZero() {
+    public void allColumnsLeftOut_noAverage() {
         openSummary();
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         app.form(SumEntryAUDDialog.TAG).select(R.id.spinner2, labType())
                 .select(R.id.spinner3, classNamed("L1")).check(R.id.checkBox).ok();
 
-        assertEquals(List.of("0", "0.0"), app.summaryResults(ann));
+        assertEquals(List.of("0", ""), app.summaryResults(ann));
     }
 
     @Test
@@ -361,8 +366,8 @@ public class SummaryUseCaseTest {
         form.ok();
 
         assertEquals(0, app.db().rules.getAll(null).get(0).getResult());
-        // 0 points show as an empty cell
-        assertEquals("", app.mark(ann, entries().get(0).getId()));
+        // 0 points are points: they count in the average
+        assertEquals("0", app.mark(ann, entries().get(0).getId()));
         assertEquals(List.of("0", "0.0"), app.summaryResults(ann));
     }
 
@@ -400,7 +405,172 @@ public class SummaryUseCaseTest {
         assertEquals("not listed twice", 1, rulesInList(form));
     }
 
+    //============================= Otherwise, empty cells, absences ===============================
+
+    @Test
+    public void noteNoRuleMatched_getsOtherwise_andWithoutItIsLeftOut() {
+        long quiz = journal.addClass("Q1", "2026-09-15");
+        journal.symbol(ann, quiz, "+");
+        journal.symbol(bob, quiz, "-");
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
+        addRule(form, "+", 2);
+        form.ok();
+        long entry = entries().get(0).getId();
+        assertEquals("otherwise 0", "0", app.mark(bob, entry));
+        assertEquals(List.of("0", "0.0"), app.summaryResults(bob));
+
+        app.tap(app.classCell(entry));
+        app.menuItem(UPDATE);
+        form = app.form(SumEntryAUDDialog.TAG);
+        assertEquals(List.of("[ = + ] ⇒ 2", otherwise(0)), shownRules(form));
+        removeRule(form, otherwise(0));
+        form.ok();
+
+        assertNull(app.db().summaryEntries.get(entry).getOtherwise());
+        assertEquals("2", app.mark(ann, entry));
+        assertEquals("left out", "", app.mark(bob, entry));
+        assertEquals(List.of("0", ""), app.summaryResults(bob));
+    }
+
+    @Test
+    public void otherwise_isAlwaysLast_andItsPointsCanBeChanged() {
+        long quiz = journal.addClass("Q1", "2026-09-15");
+        journal.symbol(ann, quiz, "*");
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
+        assertEquals("a new column has it", List.of(otherwise(0)), shownRules(form));
+        addRule(form, "+", 2);
+        addRule(form, "-", 1);
+        assertEquals(List.of("[ = + ] ⇒ 2", "[ = - ] ⇒ 1", otherwise(0)), shownRules(form));
+
+        tapRule(form, otherwise(0));
+        assertEquals(app.string(R.string.rule_otherwise_title), app.alertTitle());
+        app.enterAndConfirm("-3");
+        assertEquals(List.of("[ = + ] ⇒ 2", "[ = - ] ⇒ 1", otherwise(-3)), shownRules(form));
+        form.ok();
+
+        long entry = entries().get(0).getId();
+        assertEquals(Integer.valueOf(-3), app.db().summaryEntries.get(entry).getOtherwise());
+        assertEquals("-3", app.mark(ann, entry));
+    }
+
+    @Test
+    public void otherwise_takenOff_canBePutBack() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        removeRule(form, otherwise(0));
+        assertTrue(shownRules(form).isEmpty());
+
+        tapPlus(form);
+        assertEquals("offered first", otherwise(0),
+                     app.alert().getListView().getAdapter().getItem(0).toString());
+        app.menuItem(0);
+
+        assertEquals(List.of(otherwise(0)), shownRules(form));
+    }
+
+    @Test
+    public void emptyCell_getsPointsOnlyFromATextRule() {
+        long quiz = journal.addClass("Q1", "2026-09-15");
+        journal.symbol(ann, quiz, "+");
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
+        addRule(form, "+", 10);
+        form.ok();
+        long entry = entries().get(0).getId();
+        assertEquals("no essay: not otherwise, left out", "", app.mark(bob, entry));
+        assertEquals(List.of("0", ""), app.summaryResults(bob));
+
+        app.tap(app.classCell(entry));
+        app.menuItem(UPDATE);
+        form = app.form(SumEntryAUDDialog.TAG);
+        openNewRule(form, "≠");
+        ruleArgument().setText("+");
+        rulePoints().setText("0");
+        app.confirm();
+        form.ok();
+
+        assertEquals("10", app.mark(ann, entry));
+        assertEquals("no essay is 0 now", "0", app.mark(bob, entry));
+        assertEquals(List.of("0", "0.0"), app.summaryResults(bob));
+    }
+
+    @Test
+    public void absence_isLeftOut_unlessARuleMatchesIt() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L2"));
+        openNewRule(form, ">");
+        ruleArgument().setText("0");
+        rulePoints().setText("1");
+        app.confirm();
+        form.ok();
+        long entry = entries().get(0).getId();
+        assertEquals("a number rule doesn't match an absence", "", app.mark(bob, entry));
+
+        app.tap(app.classCell(entry));
+        app.menuItem(UPDATE);
+        form = app.form(SumEntryAUDDialog.TAG);
+        addRule(form, app.string(R.string.symbol_absent), -2);
+        form.ok();
+
+        assertEquals("-2", app.mark(bob, entry));
+    }
+
+    @Test
+    public void absencesWithoutRules_canNotBeCounted_untilARuleIsAdded() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        android.widget.CheckBox leftOut = (android.widget.CheckBox) form.view(R.id.checkBox);
+        View hint = form.view(R.id.text_counted_hint);
+        assertTrue("absences of all classes", leftOut.isChecked());
+        assertFalse(leftOut.isEnabled());
+        assertEquals(View.VISIBLE, hint.getVisibility());
+
+        openNewRule(form, ">");
+        ruleArgument().setText("3");
+        rulePoints().setText("0");
+        app.confirm();
+        assertTrue(leftOut.isEnabled());
+        assertFalse("counted, as it was before", leftOut.isChecked());
+        assertEquals(View.GONE, hint.getVisibility());
+
+        removeRule(form, "[ > 3 ] ⇒ 0");
+        assertTrue(leftOut.isChecked());
+        assertFalse(leftOut.isEnabled());
+
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1"));
+        assertTrue("a class can be counted", leftOut.isEnabled());
+        assertFalse(leftOut.isChecked());
+        assertEquals(View.GONE, hint.getVisibility());
+    }
+
+    @Test
+    public void help_explainsTheRating() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+
+        app.tap(form.view(R.id.button_help));
+
+        assertEquals(app.string(R.string.sum_entry_help_title), app.alertTitle());
+    }
+
     //============================= Helpers ========================================================
+
+    private String otherwise(int points) {
+        return app.string(R.string.rule_otherwise, points);
+    }
 
     private void openSummary() {
         app.launch();
@@ -429,8 +599,7 @@ public class SummaryUseCaseTest {
 
     /** Opens the dialog of a new rule from the + of the rules, and picks the sign. */
     private void openNewRule(JournalApp.Form form, String sign) {
-        android.widget.ListView rules = (android.widget.ListView) form.view(R.id.listView);
-        form.tapItem(R.id.listView, rules.getAdapter().getCount() - 1);
+        tapPlus(form);
         android.widget.ListView choice = app.alert().getListView();
         app.menuItem(choice.getAdapter().getCount() - 1);
         while (!sign.equals(signButton().getText().toString())) signButton().performClick();
@@ -448,9 +617,49 @@ public class SummaryUseCaseTest {
         return (android.widget.EditText) app.alert().findViewById(R.id.edit2);
     }
 
-    /** The rules in the column dialog's list, without its +. */
+    /** The rules in the column dialog's list, without "otherwise" and the +. */
     private int rulesInList(JournalApp.Form form) {
-        return ((android.widget.ListView) form.view(R.id.listView)).getAdapter().getCount() - 1;
+        android.widget.ListAdapter adapter =
+                ((android.widget.ListView) form.view(R.id.listView)).getAdapter();
+        int rules = 0;
+        for (int i = 0; i < adapter.getCount(); i++) {
+            if (adapter.getItem(i) instanceof Rule) rules++;
+        }
+        return rules;
+    }
+
+    /** The list of the column dialog's rules, as shown: e.g. "[ = + ] ⇒ 2", "[ otherwise ] ⇒ 0". */
+    private List<String> shownRules(JournalApp.Form form) {
+        android.widget.ListAdapter adapter =
+                ((android.widget.ListView) form.view(R.id.listView)).getAdapter();
+        List<String> shown = new java.util.ArrayList<String>();
+        for (int i = 0; i < adapter.getCount(); i++) {
+            if (adapter.getItem(i) != null) shown.add(adapter.getItem(i).toString());
+        }
+        return shown;
+    }
+
+    /** Taps the + under the rules. */
+    private void tapPlus(JournalApp.Form form) {
+        android.widget.ListView rules = (android.widget.ListView) form.view(R.id.listView);
+        form.tapItem(R.id.listView, rules.getAdapter().getCount() - 1);
+    }
+
+    /** Taps a rule in the list, e.g. "otherwise". */
+    private void tapRule(JournalApp.Form form, String shown) {
+        int position = shownRules(form).indexOf(shown);
+        assertTrue(shown + " in " + shownRules(form), position >= 0);
+        form.tapItem(R.id.listView, position);
+    }
+
+    /** Takes a rule off with its minus. */
+    private void removeRule(JournalApp.Form form, String shown) {
+        android.widget.ListView rules = (android.widget.ListView) form.view(R.id.listView);
+        int position = shownRules(form).indexOf(shown);
+        assertTrue(shown + " in " + shownRules(form), position >= 0);
+        rules.getAdapter().getView(position, null, rules).findViewById(android.R.id.button1)
+                .performClick();
+        app.settle();
     }
 
     private List<SummaryEntry> entries() {

@@ -4,7 +4,9 @@ import android.app.AlertDialog;
 import android.app.Fragment;
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.text.Html;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,7 +15,6 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -30,6 +31,7 @@ import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.ColorAdapter;
 import com.drprog.sjournal.dialogs.utils.MinusPlusAdapter;
 import com.drprog.sjournal.dialogs.utils.RuleChoiceAdapter;
+import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.RunUtils;
 
@@ -51,6 +53,9 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
     private static final String KEY_CLASS_TYPE_ID = "ClassTypeId";
     private static final String KEY_BG_COLOR = "bgColor";
     private static final String KEY_TEXT_COLOR = "textColor";
+    private static final String KEY_HAS_OTHERWISE = "hasOtherwise";
+    private static final String KEY_OTHERWISE = "otherwise";
+    private static final String KEY_USER_LEFT_OUT = "userLeftOut";
 
 
     private Long argEntryId;
@@ -70,6 +75,11 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
     private Button btnOk;
     private List<Rule> ruleList;
     private CheckBox checkBoxUseForResult;
+    private TextView countedHint;
+    /** The points of a mark or a symbol that no rule matched, shown as the last rule; or null. */
+    private Integer otherwise = 0;
+    /** "Do not count in results" as the user left it, while it's locked for absences. */
+    private boolean userLeftOut;
 
     private SQLiteJournalHelper dbHelper;
 
@@ -145,6 +155,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                         new SummaryEntry(studyGroup.getSemester(), argGroupId, argSubjectId,
                                          classTypeId, classId);
                 entry.setCounted(!checkBoxUseForResult.isChecked());
+                entry.setOtherwise(otherwise);
                 entry.setRowColor(bgColor);
                 entry.setTextColor(textColor);
                 long entryId = dbHelper.summaryEntries.insert(entry);
@@ -188,6 +199,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                 entry.setClassTypeId(classTypeId);
                 entry.setClassId(classId);
                 entry.setCounted(!checkBoxUseForResult.isChecked());
+                entry.setOtherwise(otherwise);
                 entry.setRowColor(bgColor);
                 entry.setTextColor(textColor);
                 dbHelper.getWritableDatabase().beginTransaction();
@@ -238,8 +250,9 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         setClassTypeSpinner(classTypeId);
         //setClassesSpinner(classId);
         ruleList = dbHelper.rules.getRules(argEntryId);
-        setRuleListViewAdapter();
+        otherwise = summaryEntry.getOtherwise();
         checkBoxUseForResult.setChecked(!summaryEntry.isCounted());
+        setRuleListViewAdapter();
     }
 
     @Override
@@ -301,6 +314,13 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         spinnerClass.setEmptyView(emptyView2);
         listViewRules = (ListView) v.findViewById(R.id.listView);
         checkBoxUseForResult = (CheckBox) v.findViewById(R.id.checkBox);
+        countedHint = (TextView) v.findViewById(R.id.text_counted_hint);
+        v.findViewById(R.id.button_help).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showHelpDialog();
+            }
+        });
 
         btnOk = (Button) v.findViewById(R.id.button_ok);
         Button btnCancel = (Button) v.findViewById(R.id.button_cancel);
@@ -411,6 +431,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         if (classTypeId == null || classTypeId == -1L) {
             spinnerClass.setAdapter(null);
             classId = null;
+            updateCountedCheckBox();
             return;
         }
         StudyGroup studyGroup = dbHelper.groups.get(argGroupId);
@@ -444,6 +465,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                     classId = classList.get(position).getId();
                     classId = classId == -1 ? null : classId;
                 }
+                updateCountedCheckBox();
             }
 
             @Override
@@ -453,12 +475,25 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         });
     }
 
+    /** The rules, then "otherwise" (always last), then the +. */
     private void setRuleListViewAdapter() {
         if (ruleList == null) ruleList = new ArrayList<Rule>();
-        MinusPlusAdapter rulesAdapter =
-                new MinusPlusAdapter<Rule>(getActivity(), R.layout.item_list_with_minus_btn,
-                                           ruleList,
-                                           null, R.layout.item_list_plus);
+        List<Object> shownRules = new ArrayList<Object>(ruleList);
+        if (otherwise != null) shownRules.add(new Otherwise(otherwise));
+        MinusPlusAdapter<Object> rulesAdapter =
+                new MinusPlusAdapter<Object>(getActivity(), R.layout.item_list_with_minus_btn,
+                                             shownRules, null, R.layout.item_list_plus);
+        rulesAdapter.setOnRemovedListener(new MinusPlusAdapter.OnRemovedListener() {
+            @Override
+            public void onRemoved(Object item) {
+                if (item instanceof Otherwise) {
+                    otherwise = null;
+                } else {
+                    ruleList.remove(item);
+                }
+                setRuleListViewAdapter();
+            }
+        });
         listViewRules.setAdapter(rulesAdapter);
         listViewRules.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -468,19 +503,93 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                         showChoiceRuleDialog();
                         break;
                     case MinusPlusAdapter.TYPE_ITEM:
+                        if (parent.getAdapter().getItem(position) instanceof Otherwise) {
+                            showOtherwiseDialog();
+                        }
                         break;
                 }
 
             }
         });
+        updateCountedCheckBox();
+    }
 
+    /**
+     * A number of absences without rules is no points: "Do not count in results" is ticked and
+     * locked until a rule is added, then it's as the user left it.
+     */
+    private void updateCountedCheckBox() {
+        if (dialogType == DIALOG_DELETE || checkBoxUseForResult == null) return;
+        boolean absencesWithoutRules = classId == null && (ruleList == null || ruleList.isEmpty());
+        if (absencesWithoutRules) {
+            if (checkBoxUseForResult.isEnabled()) userLeftOut = checkBoxUseForResult.isChecked();
+            checkBoxUseForResult.setChecked(true);
+            checkBoxUseForResult.setEnabled(false);
+        } else if (!checkBoxUseForResult.isEnabled()) {
+            checkBoxUseForResult.setEnabled(true);
+            checkBoxUseForResult.setChecked(userLeftOut);
+        }
+        countedHint.setVisibility(absencesWithoutRules ? View.VISIBLE : View.GONE);
+    }
+
+    /** "Otherwise" in the rule list: the points when no rule matched. */
+    private class Otherwise {
+        final int points;
+
+        Otherwise(int points) {
+            this.points = points;
+        }
+
+        @Override
+        public String toString() {
+            return getString(R.string.rule_otherwise, points);
+        }
+    }
+
+    private void showOtherwiseDialog() {
+        final EditText editPoints = new EditText(getActivity());
+        editPoints.setId(android.R.id.edit);
+        editPoints.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
+        if (otherwise != null) editPoints.setText(String.valueOf(otherwise));
+        editPoints.setSelectAllOnFocus(true);
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.rule_otherwise_title)
+                .setView(editPoints)
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        String text = editPoints.getText().toString().trim();
+                        Integer points = text.isEmpty() ? Integer.valueOf(0)
+                                : RunUtils.tryParse(text);
+                        if (points == null) return;
+                        otherwise = points;
+                        setRuleListViewAdapter();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showHelpDialog() {
+        String absentSymbol = PrefsManager.getInstance(getActivity()).getPrefs()
+                .getString(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL,
+                           getString(R.string.symbol_absent));
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.sum_entry_help_title)
+                .setMessage(Html.fromHtml(getString(R.string.sum_entry_help_text,
+                                                    TextUtils.htmlEncode(absentSymbol)),
+                                          Html.FROM_HTML_MODE_LEGACY))
+                .setPositiveButton(R.string.close, null)
+                .show();
     }
 
     private void showChoiceRuleDialog() {
         dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        final List<Rule> itemList =
-                dbHelper.rules.getAll(TableRules.KEY_OPERATOR_ID + ", " + TableRules.KEY_ARGUMENT);
+        final List<Object> itemList = new ArrayList<Object>(
+                dbHelper.rules.getAll(TableRules.KEY_OPERATOR_ID + ", " + TableRules.KEY_ARGUMENT));
         itemList.removeAll(ruleList);
+        // Taken off, "otherwise" can be put back
+        if (otherwise == null) itemList.add(0, new Otherwise(0));
 
 
         //TODO: change to MinusPlusAdapter with deleting rule
@@ -495,8 +604,11 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                         if (which >= itemList.size()) {
                             //btn plus clicked
                             showAddRuleDialog();
+                        } else if (which >= 0 && itemList.get(which) instanceof Otherwise) {
+                            otherwise = 0;
+                            setRuleListViewAdapter();
                         } else if (which >= 0) {
-                            addRuleInList(itemList.get(which));
+                            addRuleInList((Rule) itemList.get(which));
 
 
                         }
@@ -517,13 +629,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         if (ruleList == null) { ruleList = new ArrayList<Rule>(); }
         if (!ruleList.contains(rule)) {
             ruleList.add(rule);
-            ListAdapter listAdapter = listViewRules.getAdapter();
-            if (listAdapter != null) {
-                ((MinusPlusAdapter) listAdapter).notifyDataSetChanged();
-            } else {
-                setRuleListViewAdapter();
-            }
-
+            setRuleListViewAdapter();
         }
     }
 
@@ -619,6 +725,9 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         if (classTypeId != null) {
             outState.putLong(KEY_CLASS_TYPE_ID, classTypeId);
         }
+        outState.putBoolean(KEY_HAS_OTHERWISE, otherwise != null);
+        if (otherwise != null) outState.putInt(KEY_OTHERWISE, otherwise);
+        outState.putBoolean(KEY_USER_LEFT_OUT, userLeftOut);
         if (ruleList != null && !ruleList.isEmpty()) {
             outState.putParcelableArrayList(KEY_RULE_LIST,
                                             (ArrayList<? extends android.os.Parcelable>) ruleList);
@@ -643,5 +752,10 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         if (savedInstanceState.containsKey(KEY_RULE_LIST)) {
             ruleList = savedInstanceState.getParcelableArrayList(KEY_RULE_LIST);
         }
+        if (savedInstanceState.containsKey(KEY_HAS_OTHERWISE)) {
+            otherwise = savedInstanceState.getBoolean(KEY_HAS_OTHERWISE)
+                    ? Integer.valueOf(savedInstanceState.getInt(KEY_OTHERWISE)) : null;
+        }
+        userLeftOut = savedInstanceState.getBoolean(KEY_USER_LEFT_OUT, userLeftOut);
     }
 }

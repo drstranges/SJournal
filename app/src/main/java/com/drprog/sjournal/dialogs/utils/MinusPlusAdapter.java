@@ -12,9 +12,20 @@ import java.util.List;
  */
 public class MinusPlusAdapter<T> extends BaseChoiceAdapter {
 
+    /** Told about an item taken off with its minus. */
+    public interface OnRemovedListener {
+        void onRemoved(Object item);
+    }
+
+    private OnRemovedListener onRemovedListener;
+
     public MinusPlusAdapter(Context context, int itemRes, List<T> itemList, Integer itemMoreRes,
             Integer itemAddRes) {
         super(context, itemRes, itemList, itemMoreRes, itemAddRes);
+    }
+
+    public void setOnRemovedListener(OnRemovedListener listener) {
+        this.onRemovedListener = listener;
     }
 
     @Override
@@ -34,8 +45,9 @@ public class MinusPlusAdapter<T> extends BaseChoiceAdapter {
                 @Override
                 public void onClick(View v) {
                     if (itemList != null && !itemList.isEmpty() && listPosition >= 0) {
-                        itemList.remove(listPosition);
+                        Object item = itemList.remove(listPosition);
                         notifyDataSetChanged();
+                        if (onRemovedListener != null) onRemovedListener.onRemoved(item);
                     }
                 }
             });

@@ -29,6 +29,7 @@ class SummaryColumns implements BlankColumns {
                 return tagHandler;
             }
         }
+        // A student added after the blank was loaded
         return new BlankTagHandler(BlankTagHandler.CeilType.NO_MARK, entryId, studentId, "");
     }
 
@@ -146,8 +147,10 @@ class SummaryColumns implements BlankColumns {
                     }
                     //Add tagHandler and setText
                     tagHandler = findSumTag(student.getId(), entry.getId());
-                    if (entry.isCounted()) {
-                        resultMark += tagHandler.getValue();
+                    // A cell without points counts neither in the result nor in the average
+                    Integer points = tagHandler.getValue();
+                    if (entry.isCountedInResult() && points != null) {
+                        resultMark += points;
                         markNum++;
                     }
                     markView.setText(tagHandler.toString());
@@ -181,9 +184,9 @@ class SummaryColumns implements BlankColumns {
                 if (isAvgPref){
                     TextView addAvgResultViewBody = new TextView(context);
                     dims.setStyle(addAvgResultViewBody);
-                    float avg = 0;
-                    if(markNum > 0) {avg = (float) resultMark/markNum;}
-                    addAvgResultViewBody.setText(String.format("%.1f",avg));
+                    addAvgResultViewBody.setText(
+                            markNum > 0 ? String.format("%.1f", (float) resultMark / markNum)
+                                    : "");
                     //Add tagHandler
                     tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.NONE, -1);
                     //TODO: Add id

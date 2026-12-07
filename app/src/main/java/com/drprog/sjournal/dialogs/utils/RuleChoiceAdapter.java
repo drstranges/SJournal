@@ -12,7 +12,7 @@ import java.util.List;
  * Created by Romka on 19.08.2014.
  */
 public class RuleChoiceAdapter extends BaseChoiceAdapter {
-    public RuleChoiceAdapter(Context context, int itemRes, List<Rule> itemList,
+    public RuleChoiceAdapter(Context context, int itemRes, List<?> itemList,
             Integer itemMoreRes, Integer itemAddRes) {
         super(context, itemRes, itemList, itemMoreRes, itemAddRes);
     }

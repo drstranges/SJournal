@@ -14,9 +14,6 @@ Priorities:
 
 - [ ] 7.3 Make the averages easy to find. Asked for since 2013; the averages exist only in
       the summary (rating) view. Add a visible way to get there from the journal.
-- [ ] 7.4 Empty cells and absences ("Н") lower the average, e.g. 5 and Н gives 2.5. Reported
-      since 2015. `blank/SummaryColumns.java` divides by the counted summary entries; check how
-      each entry's value is computed from the cells.
 - [ ] 5.9 Saving a style asks for the profile name every time. Save to the current profile
       directly and ask for a name only for "Save as" (`blank/BlankStyleFragment.java`).
 
@@ -171,3 +168,10 @@ Probably done already; check and close.
       tabs under the choice bar lists the journals with classes this semester, one per group and
       subject (the class type of its latest class opens), to switch with one tap; it can be
       hidden, and ⋮ → Journal tabs shows it again (`blank/JournalTabs.java`).
+- [x] 7.4 Empty cells and absences ("Н") lowered the average, e.g. 5 and Н gave 2.5 (reported
+      since 2015). A rating cell now has points or none: an empty cell or an absence has none
+      unless a text rule matches it (e.g. "≠ +", "= Н"), and the average counts only cells with
+      points. Rules end with "otherwise ⇒ 0" for marks and notes no rule matched; it can be
+      changed or taken off. A column of absences without rules isn't counted. The column
+      dialog has a "?" with an example (`db/entity/SummaryEntry.java`,
+      `dialogs/SumEntryAUDDialog.java`).

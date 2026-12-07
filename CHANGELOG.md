@@ -18,8 +18,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   opens that journal with the class type of its latest class, so switching between journals
   takes one tap instead of three choices. The × at the end hides the row for good;
   ⋮ → Journal tabs shows it again.
+- Rating rules end with "[ otherwise ] ⇒ 0": the points of a mark or a note that no rule
+  matched. Tap it to change the points; take it off with its ✕ to leave such cells out, and
+  the rule list offers it again.
+- A "?" in the rating column dialog explains columns, rules and averages, with an example of a
+  100-point rating. The dialog also says that the first rule that matches gives the points.
 
 ### Changed
+- In the rating, an empty cell or an absence gives no points and no longer lowers the average:
+  a 5 and an absence average 5, not 2.5. A rule can still give it points, e.g. [ ≠ + ] ⇒ 0
+  for a missing essay, or [ = н ] ⇒ -2 for an absence. A rule with a number doesn't match them.
+- A rating cell with 0 points shows "0", not an empty cell, and counts in the average. The
+  average is empty when a student has no cells with points.
+- A rating column of absences without rules shows the number of absences but doesn't add it
+  to the result: "Do not count in results" is ticked and locked until a rule is added.
 - The app now needs Android 7.0 or newer (was 5.0). Older devices keep the version they have.
 - A file to import is shown as text, can be edited, and is read again when another encoding is
   chosen. Each student takes one line in the list, with the reason if they are skipped. The
@@ -34,6 +46,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   item there, instead of choosing it and moving to the next panel.
 
 ### Fixed
+- Editing a rating column of a class showed "Absences - all" with no class, and saving it
+  unchanged turned it into a column of all absences, when the column had no class type saved
+  or the class's type was changed later.
 - The Semester item was missing from the menu after the app started, until the blank was
   switched to the rating and back.
 - Crash when a student ID was not a whole number, e.g. `12.5`. The ID field takes digits only

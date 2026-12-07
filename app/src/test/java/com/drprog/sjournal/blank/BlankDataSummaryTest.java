@@ -16,7 +16,10 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
+import java.util.List;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 
 /** A summary column whose class or class type was deleted says so. */
@@ -59,6 +62,18 @@ public class BlankDataSummaryTest {
         assertEquals(context.getString(R.string.summary_entry_deleted) + "\n"
                              + context.getString(R.string.absent_num),
                      loadEntry(ABSENCES_ENTRY_ID).getText());
+    }
+
+    @Test
+    public void columnsOfAnOlderDb_getOtherwiseZero() {
+        // The sample DB is version 3: before "otherwise", no match was 0 points
+        SQLiteJournalHelper helper = SQLiteJournalHelper.getWritableInstance(context);
+        assertEquals(SQLiteJournalHelper.DB_VERSION, helper.getWritableDatabase().getVersion());
+        List<SummaryEntry> entries = helper.summaryEntries.getAll(null);
+        assertFalse(entries.isEmpty());
+        for (SummaryEntry entry : entries) {
+            assertEquals(Integer.valueOf(0), entry.getOtherwise());
+        }
     }
 
     private void execSQL(String sql) {
