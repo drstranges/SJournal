@@ -24,6 +24,10 @@ None open.
       `A-1024`): DB upgrade, student dialog, CSV import, and where names are shown. Keep the
       integer key internal and consider hiding the ID switch. Since `d595795` the ID field takes
       whole numbers only.
+- [ ] 5.15 Hide a student from the current semester instead of deleting them: a student who
+      left is kept in the journals of past semesters but no longer listed in the new one. Now a
+      student is in a group for all its semesters (`GroupManagement` has no semester), so taking
+      them out of the group or deleting them takes them out of the past semesters too.
 - [ ] 6.1 CSV export of a journal (classes, marks, absences) and of its summary, to open in a
       spreadsheet (also asked in Play reviews). Export now saves only a PNG image (pro). An
       unfinished CSV stub, never offered in the UI, was removed in `4ef6d71`; its commented-out
@@ -41,6 +45,9 @@ None open.
 
 - [ ] 4.6 Accessibility: journal cells have no content descriptions. (Since 0.11.0 a tap opens a
       cell, so editing is no longer long-press only.)
+- [ ] 5.14 Absences that don't count: every absence symbol (e.g. "н", "нп") counts in the
+      absences of a class and in the rating. Let a symbol be marked as not counted in Settings,
+      e.g. with a suffix: "н, нп-" where "нп" is an excused absence left out of the counts.
 - [ ] 5.5 Show the student's number in the group list in the student dialog, so after a pause
       it's clear which student was entered last.
 - [ ] 5.6 Mark a student as the group leader (староста).
