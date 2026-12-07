@@ -18,8 +18,9 @@
     <string name="preference_blank_symbol_format">Notes</string>
     <string name="preference_blank_symbol_format_summary">Format text notes in the table cells</string>
     <string name="preference_blank_symbol_format_dialog_title">Note format</string>
-    <string name="preference_blank_absent_symbol_title">Symbol \"Absent\"</string>
-    <string name="preference_blank_absent_symbol_summary">The absent symbol (up to 3 characters)</string>
+    <string name="dialog_absence_kind_title">Absence</string>
+    <string name="preference_blank_absent_symbol_title">Absence symbols</string>
+    <string name="preference_blank_absent_symbol_summary">Absences, separated by commas, e.g. a, ea for an excused absence. The first is a plain absence; up to 3 characters each</string>
     <string name="preferences_title">Settings</string>
     <string name="dialog_group_add_hint">Enter the group code…</string>
     <string name="dialog_subject_add_title_hint">New Subject title…</string>

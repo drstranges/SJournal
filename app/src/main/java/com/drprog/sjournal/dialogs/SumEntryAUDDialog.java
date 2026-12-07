@@ -30,8 +30,8 @@ import com.drprog.sjournal.db.utils.CompareSign;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.ColorAdapter;
 import com.drprog.sjournal.dialogs.utils.MinusPlusAdapter;
-import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.preferences.AbsenceSymbols;
 import com.drprog.sjournal.utils.RunUtils;
 
 import java.util.ArrayList;
@@ -592,9 +592,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
     }
 
     private void showHelpDialog() {
-        String absentSymbol = PrefsManager.getInstance(getActivity()).getPrefs()
-                .getString(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL,
-                           getString(R.string.symbol_absent));
+        String absentSymbol = AbsenceSymbols.of(getActivity()).first();
         new AlertDialog.Builder(getActivity())
                 .setTitle(R.string.sum_entry_help_title)
                 .setMessage(Html.fromHtml(getString(R.string.sum_entry_help_text,

@@ -150,7 +150,8 @@ public class SummaryEntry extends BaseJournalEntity {
      * that no rule matched has no points: it doesn't lower the average.
      *
      * @param mark         the cell, or null if it's empty
-     * @param absentSymbol how an absence shows in the journal, e.g. "Н"
+     * @param absentSymbol how a plain absence shows in the journal, e.g. "Н"; another kind
+     *                     of absence, e.g. "НП", is matched by its own symbol
      * @return the points, or null: the cell counts neither in the result nor in the average
      */
     public Integer pointsOf(StudyMark mark, String absentSymbol) {
@@ -163,7 +164,8 @@ public class SummaryEntry extends BaseJournalEntity {
             case StudyMark.TYPE_SYMBOL:
                 return firstRuleOrOtherwise(mark.getSymbol());
             case StudyMark.TYPE_ABSENT:
-                return pointsOfNothing(absentSymbol);
+                return pointsOfNothing(mark.getSymbol() != null && !mark.getSymbol().isEmpty()
+                                               ? mark.getSymbol() : absentSymbol);
             default:
                 return pointsOfNothing(null);
         }

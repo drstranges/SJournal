@@ -4,6 +4,7 @@ import android.content.Context;
 import android.widget.LinearLayout;
 
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.preferences.AbsenceSymbols;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyClass;
@@ -14,7 +15,6 @@ import com.drprog.sjournal.db.entity.StudySubject;
 import com.drprog.sjournal.db.entity.SummaryEntry;
 import com.drprog.sjournal.db.prefs.Dimensions;
 import com.drprog.sjournal.db.prefs.DimensionsContainer;
-import com.drprog.sjournal.preferences.PrefsManager;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -105,9 +105,7 @@ public class BlankData {
         summaryEntryList = dbHelper.summaryEntries
                 .getEntries(groupId, subjectId, studyGroup.getSemester());
         tagHandlerList = new ArrayList<BlankTagHandler>();
-        String absentSymbol = PrefsManager.getInstance(context).getPrefs()
-                .getString(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL,
-                           context.getString(R.string.symbol_absent));
+        String absentSymbol = AbsenceSymbols.of(context).first();
 
         for (SummaryEntry entry : summaryEntryList) {
             entry.ruleList = dbHelper.rules.getRules(entry.getId());

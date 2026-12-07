@@ -4,6 +4,7 @@ import android.view.View;
 import android.widget.Button;
 
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.db.entity.StudyMark;
 import com.drprog.sjournal.blank.BlankTagHandler.CeilType;
 import com.drprog.sjournal.db.entity.Rule;
 import com.drprog.sjournal.db.entity.StudyClass;
@@ -520,6 +521,27 @@ public class SummaryUseCaseTest {
         long entry = entries().get(0).getId();
         assertEquals("10", app.mark(ann, entry));
         assertEquals("-1", app.mark(bob, entry));
+    }
+
+    @Test
+    public void kindOfAbsence_matchedByItsOwnSymbol() {
+        app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "н, нп");
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L2"));
+        addRule(form, "н", -2);
+        addRule(form, "нп", 1);
+        form.ok();
+        long entry = entries().get(0).getId();
+        assertEquals("a plain absence", "-2", app.mark(bob, entry));
+
+        StudyMark absence = app.db().marks.get(bob, lab2);
+        absence.setSymbol("нп");
+        app.db().marks.update(absence.getId(), absence);
+        app.relaunch();
+        app.menu(R.id.menu_blank_type_select); // the rating again
+        assertEquals("an excused one", "1", app.mark(bob, entry));
     }
 
     @Test

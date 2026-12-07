@@ -41,8 +41,6 @@ None open.
 
 - [ ] 4.6 Accessibility: journal cells have no content descriptions. (Since 0.11.0 a tap opens a
       cell, so editing is no longer long-press only.)
-- [ ] 5.4 Absence reasons besides "absent", chosen like marks and symbols: e.g. "б" for illness,
-      "с/с" for sports camp, to tell how good the reason was.
 - [ ] 5.5 Show the student's number in the group list in the student dialog, so after a pause
       it's clear which student was entered last.
 - [ ] 5.6 Mark a student as the group leader (староста).
@@ -148,6 +146,11 @@ Probably done already; check and close.
 - [x] 5.9 Saving a style asked for the profile name every time. Save now saves to the current
       profile; "Save as…" asks for a new name, and so does Save on Default
       (`blank/BlankStyleFragment.java`).
+- [x] 5.4 Kinds of absence: Settings → Blank → Absence symbols takes several, separated by
+      commas, e.g. "н, нп" for an excused absence. With more than one, the absence tile of the
+      mark picker opens a list of them. A plain absence (the first) is stored without a symbol;
+      the others keep theirs. All count as absences; rating text rules tell them apart
+      (`preferences/AbsenceSymbols.java`).
 - [x] 5.7 The class short title is optional: typing one for every class topic was tedious (also
       asked in Play reviews), and it was required when a class was edited. Left empty, it is the
       start of the theme (`db/entity/StudyClass.shortTitle`); "Only short title" headers show

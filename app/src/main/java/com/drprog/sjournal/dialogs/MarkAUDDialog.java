@@ -24,6 +24,7 @@ import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
 import com.drprog.sjournal.dialogs.utils.MarkChoiceAdapter;
 import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.preferences.AbsenceSymbols;
 import com.drprog.sjournal.utils.RunUtils;
 
 import java.util.ArrayList;
@@ -272,19 +273,11 @@ public class MarkAUDDialog extends BaseAUDDialog {
                 } else if (id == BaseChoiceAdapter.TYPE_ADD) {
                     showMarkChoiceDialog();
                 } else if (id == BaseChoiceAdapter.TYPE_MORE) {
-                    long res = createMark(
-                            new StudyMark(null, argStudentId, argClassId, StudyMark.TYPE_ABSENT,
-                                          null, null, null));
-                    if (res >= 0) {
-                        String absentSymbol = PrefsManager.getInstance(getActivity()).getPrefs()
-                                .getString(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL,
-                                           getActivity().getResources()
-                                                   .getString(R.string.symbol_absent));
-                        tagHandler.setCeilType(BlankTagHandler.CeilType.ABSENT);
-                        tagHandler.setText(absentSymbol);
-                        sendCallbackOk(tagHandler);
-//                                new BlankTagHandler(BlankTagHandler.CeilType.ABSENT,
-//                                                           argClassId, argStudentId, absentSymbol));
+                    AbsenceSymbols absences = AbsenceSymbols.of(getActivity());
+                    if (absences.hasKinds()) {
+                        showAbsenceChoiceDialog(absences);
+                    } else {
+                        saveAbsence(absences, absences.first());
                     }
                 }
             }
@@ -293,6 +286,32 @@ public class MarkAUDDialog extends BaseAUDDialog {
         return v;
     }
 
+
+    /** The kinds of absence of the setting, e.g. "н" and "нп"; the cell's own is checked. */
+    private void showAbsenceChoiceDialog(final AbsenceSymbols absences) {
+        final List<String> symbols = absences.all();
+        StudyMark current = SQLiteJournalHelper.getWritableInstance(getActivity()).marks
+                .get(argStudentId, argClassId);
+        int checked = current != null && current.getType() == StudyMark.TYPE_ABSENT
+                ? symbols.indexOf(absences.shownFor(current)) : -1;
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.dialog_absence_kind_title)
+                .setSingleChoiceItems(symbols.toArray(new String[0]), checked, (d, which) -> {
+                    d.dismiss();
+                    saveAbsence(absences, symbols.get(which));
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void saveAbsence(AbsenceSymbols absences, String symbol) {
+        StudyMark absence = absences.absence(argStudentId, argClassId, symbol);
+        if (createMark(absence) >= 0) {
+            tagHandler.setCeilType(BlankTagHandler.CeilType.ABSENT);
+            tagHandler.setText(absences.shownFor(absence));
+            sendCallbackOk(tagHandler);
+        }
+    }
 
     private void showSymbolChoiceDialog() {
         String defaultSymbol = null;

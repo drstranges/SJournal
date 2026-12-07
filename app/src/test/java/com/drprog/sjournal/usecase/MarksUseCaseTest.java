@@ -156,6 +156,49 @@ public class MarksUseCaseTest {
     }
 
     @Test
+    public void kindsOfAbsence_fromSettings_chosenInASecondList() {
+        app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "н, нп ,");
+        app.relaunch();
+
+        // The absence tile says there is more to choose
+        tapCell(ann).tapItem(R.id.gridViewMarks, ABSENT);
+        assertEquals(app.string(R.string.dialog_absence_kind_title), app.alertTitle());
+        assertEquals(2, app.alert().getListView().getAdapter().getCount());
+        app.checkItems(1);
+        app.settle();
+        assertEquals("нп", app.mark(ann, lab1));
+        assertEquals(CeilType.ABSENT, app.markType(ann, lab1));
+        assertEquals("an excused absence is an absence too", "1", app.absentCount(lab1));
+        assertStored(StudyMark.TYPE_ABSENT, null, "нп");
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_MARK_AUD));
+
+        // A plain absence is stored without a symbol: it follows the setting
+        tapCell(ann).tapItem(R.id.gridViewMarks, ABSENT);
+        assertEquals("its kind is checked", 1,
+                     app.alert().getListView().getCheckedItemPosition());
+        app.checkItems(0);
+        app.settle();
+        assertEquals("н", app.mark(ann, lab1));
+        assertStored(StudyMark.TYPE_ABSENT, null, null);
+
+        app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "Н");
+        app.relaunch();
+        assertEquals("Н", app.mark(ann, lab1));
+    }
+
+    @Test
+    public void kindOfAbsence_takenOffTheSettings_isKeptInTheJournal() {
+        app.db().marks.insert(new StudyMark(null, ann, lab1, StudyMark.TYPE_ABSENT, null, "нп",
+                                            null));
+        app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "н");
+        app.relaunch();
+
+        assertEquals("нп", app.mark(ann, lab1));
+        tapCell(ann).tapItem(R.id.gridViewMarks, ABSENT); // one kind: no second list
+        assertEquals("н", app.mark(ann, lab1));
+    }
+
+    @Test
     public void ownScaleAndAbsenceSymbol_fromSettings() {
         app.givenPref(PrefsManager.PREFS_MARK_SCALE_USER_SET, "A,B,C");
         app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "n/a");

@@ -19,8 +19,9 @@
     <string name="preference_blank_symbol_format">Нотатки</string>
     <string name="preference_blank_symbol_format_summary">Формат текстових заміток в таблиці</string>
     <string name="preference_blank_symbol_format_dialog_title">Формат тексту</string>
-    <string name="preference_blank_absent_symbol_title">Символ \"Відсутній\"</string>
-    <string name="preference_blank_absent_symbol_summary">Символ відмітки відсутніх на занятті (до 3 символів)</string>
+    <string name="dialog_absence_kind_title">Відсутність</string>
+    <string name="preference_blank_absent_symbol_title">Символи відсутності</string>
+    <string name="preference_blank_absent_symbol_summary">Через кому, наприклад н, нп для відсутності з поважної причини. Перший — просто відсутність; до 3 символів кожен</string>
     <string name="preferences_title">Налаштування</string>
     <string name="dialog_group_add_hint">Введіть назву нової групи…</string>
     <string name="dialog_subject_add_title_hint">Назва нової дисципліни…</string>

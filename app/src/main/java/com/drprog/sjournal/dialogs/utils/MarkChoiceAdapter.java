@@ -4,8 +4,8 @@ import android.content.Context;
 import android.view.View;
 import android.widget.TextView;
 
-import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.preferences.AbsenceSymbols;
 
 import java.util.List;
 
@@ -21,9 +21,11 @@ public class MarkChoiceAdapter extends BaseChoiceAdapter {
         super(context, R.layout.item_center, itemList, isMore ? R.layout.item_center_more : null,
               R.layout.item_center_add);
         if (isMore) {
-            itemMoreText = PrefsManager.getInstance(mainContext).getPrefs()
-                    .getString(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL,
-                               mainContext.getResources().getString(R.string.symbol_absent));
+            // The absence; "…" when there are kinds of it to choose from
+            AbsenceSymbols absences = AbsenceSymbols.of(mainContext);
+            itemMoreText = absences.hasKinds()
+                    ? absences.first() + mainContext.getString(R.string.three_dots)
+                    : absences.first();
         }
     }
 

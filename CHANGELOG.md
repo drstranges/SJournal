@@ -29,6 +29,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Rules can be taken off the rule picker with their ✕. A rule no column uses is deleted; one
   that columns use is only hidden, and they keep it. Making the same rule again shows it again.
 
+- Kinds of absence: Settings → Blank → Absence symbols takes several, separated by commas,
+  e.g. "н, нп" for an excused absence; the first is a plain absence. The absence tile of the
+  mark picker then opens a list to choose from. All of them count as absences, and rating rules
+  can give them different points, e.g. [ = н ] ⇒ -2 and [ = нп ] ⇒ 0.
+
 ### Changed
 - Table style: Save saves to the current profile without asking for its name. "Save as…" makes
   a new profile, offering a free name like "My style 2". On Default, which stays as it is,

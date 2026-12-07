@@ -5,6 +5,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.preferences.AbsenceSymbols;
 import com.drprog.sjournal.db.TableClasses;
 import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyClass;
@@ -152,9 +153,7 @@ class ClassColumns implements BlankColumns {
         BlankTagHandler tagHandler;
         Dimensions dims = blank.findDimensions(Blank.KEY_CLASS_BODY);
         Dimensions dims1 = blank.findDimensions(Blank.KEY_ADD_COL);
-        String absentSymbol = blank.getPrefs()
-                .getString(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL,
-                           context.getResources().getString(R.string.symbol_absent));
+        AbsenceSymbols absences = AbsenceSymbols.of(context);
         Integer iPref = Integer.valueOf(blank.getPrefs()
                                                 .getString(PrefsManager.PREFS_BLANK_SYMBOL_FORMAT,
                                                            "0"));
@@ -195,7 +194,7 @@ class ClassColumns implements BlankColumns {
                             case StudyMark.TYPE_ABSENT:
                                 absentInClass[num] += 1;
                                 tagHandler.setCeilType(BlankTagHandler.CeilType.ABSENT);
-                                markView.setText(absentSymbol);
+                                markView.setText(absences.shownFor(mark));
                                 break;
                             case StudyMark.TYPE_SYMBOL:
                                 tagHandler.setCeilType(BlankTagHandler.CeilType.SYMBOL);

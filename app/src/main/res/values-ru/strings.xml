@@ -19,8 +19,9 @@
     <string name="preference_blank_symbol_format">Заметки</string>
     <string name="preference_blank_symbol_format_summary">Формат текстовых заметок в ячейках таблицы</string>
     <string name="preference_blank_symbol_format_dialog_title">Формат текста в ячейках</string>
-    <string name="preference_blank_absent_symbol_title">Символ \"Отсутствует\"</string>
-    <string name="preference_blank_absent_symbol_summary">Символ отметки отсутствующих на занятии (до 3 символов)</string>
+    <string name="dialog_absence_kind_title">Отсутствие</string>
+    <string name="preference_blank_absent_symbol_title">Символы отсутствия</string>
+    <string name="preference_blank_absent_symbol_summary">Через запятую, например н, нп для отсутствия по уважительной причине. Первый — просто отсутствие; до 3 символов каждый</string>
     <string name="preferences_title">Настройки</string>
     <string name="dialog_group_add_hint">Введите название новой группы…</string>
     <string name="dialog_subject_add_title_hint">Название новой дисциплины…</string>
