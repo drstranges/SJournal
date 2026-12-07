@@ -21,7 +21,6 @@
         android:minHeight="?android:attr/listPreferredItemHeight"
         android:layout_height="match_parent"
         android:id="@android:id/button1"
-        android:focusable="false"
         android:src="@android:drawable/ic_delete"
         android:contentDescription="@string/delete"
         android:background="@android:color/transparent"/>

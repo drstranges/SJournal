@@ -663,8 +663,8 @@ public class SummaryUseCaseTest {
         android.view.ViewGroup row = (android.view.ViewGroup) rules.getAdapter().getView(0, null, rules);
 
         // A focusable button in a list row takes the row's taps: the list never hears of them
+        // (an ImageButton makes itself focusable whatever its XML says: the row has to block it)
         assertEquals(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS, row.getDescendantFocusability());
-        assertFalse(row.findViewById(android.R.id.button1).isFocusable());
     }
 
     @Test
