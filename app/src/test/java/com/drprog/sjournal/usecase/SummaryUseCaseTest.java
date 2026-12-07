@@ -80,10 +80,9 @@ public class SummaryUseCaseTest {
         assertEquals("5", app.mark(ann, l1));
         assertEquals("3", app.mark(ann, l2));
         assertEquals("4", app.mark(bob, l1));
-        assertEquals("an absence is no mark", "", app.mark(bob, l2));
+        assertEquals("an absence: otherwise 0", "0", app.mark(bob, l2));
         assertEquals(List.of("8", "4.0"), app.summaryResults(ann));
-        assertEquals("the absence doesn't lower the average", List.of("4", "4.0"),
-                     app.summaryResults(bob));
+        assertEquals(List.of("4", "2.0"), app.summaryResults(bob));
     }
 
     @Test
@@ -476,7 +475,7 @@ public class SummaryUseCaseTest {
     }
 
     @Test
-    public void emptyCell_getsPointsOnlyFromATextRule() {
+    public void emptyCell_getsOtherwise_andWithoutItIsLeftOut() {
         long quiz = journal.addClass("Q1", "2026-09-15");
         journal.symbol(ann, quiz, "+");
         openSummary();
@@ -486,25 +485,42 @@ public class SummaryUseCaseTest {
         addRule(form, "+", 10);
         form.ok();
         long entry = entries().get(0).getId();
-        assertEquals("no essay: not otherwise, left out", "", app.mark(bob, entry));
-        assertEquals(List.of("0", ""), app.summaryResults(bob));
+        assertEquals("no essay: otherwise 0", "0", app.mark(bob, entry));
+        assertEquals(List.of("0", "0.0"), app.summaryResults(bob));
 
         app.tap(app.classCell(entry));
         app.menuItem(UPDATE);
         form = app.form(SumEntryAUDDialog.TAG);
-        openNewRule(form, "≠");
-        ruleArgument().setText("+");
-        rulePoints().setText("0");
-        app.confirm();
+        removeRule(form, otherwise(0));
         form.ok();
 
         assertEquals("10", app.mark(ann, entry));
-        assertEquals("no essay is 0 now", "0", app.mark(bob, entry));
-        assertEquals(List.of("0", "0.0"), app.summaryResults(bob));
+        assertEquals("left out", "", app.mark(bob, entry));
+        assertEquals("no average", List.of("0", ""), app.summaryResults(bob));
     }
 
     @Test
-    public void absence_isLeftOut_unlessARuleMatchesIt() {
+    public void emptyCell_isMatchedByATextRule_beforeOtherwise() {
+        long quiz = journal.addClass("Q1", "2026-09-15");
+        journal.symbol(ann, quiz, "+");
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
+        addRule(form, "+", 10);
+        openNewRule(form, "≠");
+        ruleArgument().setText("+");
+        rulePoints().setText("-1");
+        app.confirm();
+        form.ok();
+
+        long entry = entries().get(0).getId();
+        assertEquals("10", app.mark(ann, entry));
+        assertEquals("-1", app.mark(bob, entry));
+    }
+
+    @Test
+    public void absence_isNotMatchedByANumberRule() {
         openSummary();
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
@@ -515,15 +531,23 @@ public class SummaryUseCaseTest {
         app.confirm();
         form.ok();
         long entry = entries().get(0).getId();
-        assertEquals("a number rule doesn't match an absence", "", app.mark(bob, entry));
+        assertEquals("1", app.mark(ann, entry));
+        assertEquals("not > 0: otherwise", "0", app.mark(bob, entry));
 
         app.tap(app.classCell(entry));
         app.menuItem(UPDATE);
         form = app.form(SumEntryAUDDialog.TAG);
         addRule(form, app.string(R.string.symbol_absent), -2);
         form.ok();
-
         assertEquals("-2", app.mark(bob, entry));
+
+        app.tap(app.classCell(entry));
+        app.menuItem(UPDATE);
+        form = app.form(SumEntryAUDDialog.TAG);
+        removeRule(form, "[ = " + app.string(R.string.symbol_absent) + " ] ⇒ -2");
+        removeRule(form, otherwise(0));
+        form.ok();
+        assertEquals("left out", "", app.mark(bob, entry));
     }
 
     @Test

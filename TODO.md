@@ -169,9 +169,9 @@ Probably done already; check and close.
       subject (the class type of its latest class opens), to switch with one tap; it can be
       hidden, and ⋮ → Journal tabs shows it again (`blank/JournalTabs.java`).
 - [x] 7.4 Empty cells and absences ("Н") lowered the average, e.g. 5 and Н gave 2.5 (reported
-      since 2015). A rating cell now has points or none: an empty cell or an absence has none
-      unless a text rule matches it (e.g. "≠ +", "= Н"), and the average counts only cells with
-      points. Rules end with "otherwise ⇒ 0" for marks and notes no rule matched; it can be
-      changed or taken off. A column of absences without rules isn't counted. The column
+      since 2015). A rating cell now has points or none, and the average counts only cells with
+      points. Rules end with "otherwise ⇒ 0" for any cell no rule matched, empty cells and
+      absences too (only text rules match those, e.g. "= Н"); it can be changed, or taken off
+      to leave such cells out. A column of absences without rules isn't counted. The column
       dialog has a "?" with an example (`db/entity/SummaryEntry.java`,
       `dialogs/SumEntryAUDDialog.java`).

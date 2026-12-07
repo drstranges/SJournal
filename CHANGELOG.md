@@ -18,16 +18,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   opens that journal with the class type of its latest class, so switching between journals
   takes one tap instead of three choices. The × at the end hides the row for good;
   ⋮ → Journal tabs shows it again.
-- Rating rules end with "[ otherwise ] ⇒ 0": the points of a mark or a note that no rule
-  matched. Tap it to change the points; take it off with its ✕ to leave such cells out, and
-  the rule list offers it again.
+- Rating rules end with "[ otherwise ] ⇒ 0": the points of a cell that no rule matched, an
+  empty cell or an absence too. Tap it to change the points; take it off with its ✕ to leave
+  such cells out, and the rule list offers it again.
 - A "?" in the rating column dialog explains columns, rules and averages, with an example of a
   100-point rating. The dialog also says that the first rule that matches gives the points.
 
 ### Changed
-- In the rating, an empty cell or an absence gives no points and no longer lowers the average:
-  a 5 and an absence average 5, not 2.5. A rule can still give it points, e.g. [ ≠ + ] ⇒ 0
-  for a missing essay, or [ = н ] ⇒ -2 for an absence. A rule with a number doesn't match them.
+- In the rating, an empty cell or an absence gets the "otherwise" points, or none when the
+  column has no "otherwise": then it no longer lowers the average, so a 5 and an absence
+  average 5, not 2.5. Text rules match them, e.g. [ = н ] ⇒ -2; a rule with a number doesn't.
 - A rating cell with 0 points shows "0", not an empty cell, and counts in the average. The
   average is empty when a student has no cells with points.
 - A rating column of absences without rules shows the number of absences but doesn't add it

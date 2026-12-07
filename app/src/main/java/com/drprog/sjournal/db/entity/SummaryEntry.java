@@ -145,9 +145,9 @@ public class SummaryEntry extends BaseJournalEntity {
 
     /**
      * Points of a class's cell: a mark as it is when there are no rules; else the first rule
-     * that matches, or {@link #getOtherwise()}. An empty cell or an absence has points only if
-     * a rule matches it (a text rule, e.g. "≠ +" or "= Н"): it is not a 0 that would lower
-     * the average.
+     * that matches, or {@link #getOtherwise()}. An empty cell or an absence is matched by text
+     * rules only (e.g. "≠ +" or "= Н"), then gets "otherwise" too. Without "otherwise", a cell
+     * that no rule matched has no points: it doesn't lower the average.
      *
      * @param mark         the cell, or null if it's empty
      * @param absentSymbol how an absence shows in the journal, e.g. "Н"
@@ -191,14 +191,17 @@ public class SummaryEntry extends BaseJournalEntity {
         return otherwise;
     }
 
-    /** An empty cell or an absence: only a text rule can match it, e.g. "≠ +" or "= Н". */
+    /**
+     * An empty cell or an absence: only a text rule can match it, e.g. "≠ +" or "= Н", then
+     * {@link #getOtherwise()}.
+     */
     private Integer pointsOfNothing(String text) {
         for (Rule rule : rules()) {
             if (rule.hasNumberArgument()) continue;
             Integer res = rule.applyTo(text);
             if (res != null) return res;
         }
-        return null;
+        return otherwise;
     }
 
     private List<Rule> rules() {
