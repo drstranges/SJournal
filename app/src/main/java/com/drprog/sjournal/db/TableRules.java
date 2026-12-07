@@ -90,11 +90,8 @@ public class TableRules extends SQLBaseTable<Rule> {
     }
 
 
-    /** The rules the picker offers: not hidden. Hidden ones no column uses are deleted. */
+    /** The rules the picker offers: not hidden. */
     public List<Rule> getShown(String orderBy) {
-        sqlDatabase.delete(TABLE_NAME, KEY_HIDDEN + " = 1 and " + KEY_ID + " not in (select "
-                + TableRuleManagement.KEY_RULE_ID + " from " + TableRuleManagement.TABLE_NAME
-                + ")", null);
         return getList(KEY_HIDDEN + " = 0", null, orderBy);
     }
 

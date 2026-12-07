@@ -742,18 +742,6 @@ public class SummaryUseCaseTest {
     }
 
     @Test
-    public void hiddenRule_isDeleted_whenNoColumnUsesItAnyMore() {
-        openSummary();
-        long used = columnWithRule(">", "4", "1");
-        Rule rule = app.db().rules.getRules(used).get(0);
-        app.db().rules.deleteOrHide(rule.getId());
-        app.db().summaryEntries.delete(used);
-
-        assertTrue(app.db().rules.getShown(null).isEmpty());
-        assertNull("gone with its last column", app.db().rules.get(rule.getId()));
-    }
-
-    @Test
     public void otherwiseInThePicker_cannotBeDeleted() {
         openSummary();
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
