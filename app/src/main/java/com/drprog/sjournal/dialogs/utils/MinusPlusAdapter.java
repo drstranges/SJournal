@@ -17,13 +17,7 @@ public class MinusPlusAdapter<T> extends BaseChoiceAdapter {
         void onRemoved(Object item);
     }
 
-    /** Asked before an item is taken off: call {@code remove} to take it off. */
-    public interface OnRemoveRequestListener {
-        void onRemoveRequest(Object item, Runnable remove);
-    }
-
     private OnRemovedListener onRemovedListener;
-    private OnRemoveRequestListener onRemoveRequestListener;
 
     public MinusPlusAdapter(Context context, int itemRes, List<T> itemList, Integer itemMoreRes,
             Integer itemAddRes) {
@@ -32,10 +26,6 @@ public class MinusPlusAdapter<T> extends BaseChoiceAdapter {
 
     public void setOnRemovedListener(OnRemovedListener listener) {
         this.onRemovedListener = listener;
-    }
-
-    public void setOnRemoveRequestListener(OnRemoveRequestListener listener) {
-        this.onRemoveRequestListener = listener;
     }
 
     /** Whether this item has a minus. */
@@ -60,22 +50,10 @@ public class MinusPlusAdapter<T> extends BaseChoiceAdapter {
             minusBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if (itemList == null || listPosition < 0 || listPosition >= itemList.size()) {
-                        return;
-                    }
-                    final Object item = itemList.get(listPosition);
-                    Runnable remove = new Runnable() {
-                        @Override
-                        public void run() {
-                            if (!itemList.remove(item)) return;
-                            notifyDataSetChanged();
-                            if (onRemovedListener != null) onRemovedListener.onRemoved(item);
-                        }
-                    };
-                    if (onRemoveRequestListener != null) {
-                        onRemoveRequestListener.onRemoveRequest(item, remove);
-                    } else {
-                        remove.run();
+                    if (itemList != null && listPosition >= 0 && listPosition < itemList.size()) {
+                        Object item = itemList.remove(listPosition);
+                        notifyDataSetChanged();
+                        if (onRemovedListener != null) onRemovedListener.onRemoved(item);
                     }
                 }
             });

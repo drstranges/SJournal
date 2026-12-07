@@ -363,10 +363,6 @@ final class JournalApp {
         return dialog;
     }
 
-    String quantityString(int resId, int quantity, Object... args) {
-        return context.getResources().getQuantityString(resId, quantity, args);
-    }
-
     String alertTitle() {
         return shadowOf(alert()).getTitle().toString();
     }

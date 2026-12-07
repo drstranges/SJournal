@@ -24,7 +24,7 @@ import java.util.Locale;
 public class SQLiteJournalHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "SJournalDB.db";
-    public static final int DB_VERSION = 4;
+    public static final int DB_VERSION = 5;
 
     //private static final String OLD_DB_NAME = "SJournalDB.db";
     //private static final String DB_TEST = "com.drprog.test.tdb";    // Test db-file
@@ -111,6 +111,9 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         // A DB made again above already has the columns of the latest version
         if (oldVersion >= 3 && oldVersion < 4) {
             TableSummaryEntries.addOtherwise(db);
+        }
+        if (oldVersion >= 3 && oldVersion < 5) {
+            TableRules.addHidden(db);
         }
         //Log.d(TAG_DEBUG, "-----SQLiteJournalHelper.onUpgrade-----");
     }

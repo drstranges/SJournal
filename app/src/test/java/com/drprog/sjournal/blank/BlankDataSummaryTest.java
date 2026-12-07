@@ -76,6 +76,14 @@ public class BlankDataSummaryTest {
         }
     }
 
+    @Test
+    public void rulesOfAnOlderDb_areAllShownInThePicker() {
+        // Version 3 had no hidden rules
+        SQLiteJournalHelper helper = SQLiteJournalHelper.getWritableInstance(context);
+        assertFalse(helper.rules.getAll(null).isEmpty());
+        assertEquals(helper.rules.getAll(null), helper.rules.getShown(null));
+    }
+
     private void execSQL(String sql) {
         SQLiteDatabase db = SQLiteJournalHelper.getWritableInstance(context).getWritableDatabase();
         db.execSQL(sql);

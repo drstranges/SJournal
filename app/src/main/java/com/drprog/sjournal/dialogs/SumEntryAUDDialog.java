@@ -607,13 +607,13 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
     private void showChoiceRuleDialog() {
         dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         final List<Object> itemList = new ArrayList<Object>(
-                dbHelper.rules.getAll(TableRules.KEY_OPERATOR_ID + ", " + TableRules.KEY_ARGUMENT));
+                dbHelper.rules.getShown(TableRules.KEY_OPERATOR_ID + ", " + TableRules.KEY_ARGUMENT));
         itemList.removeAll(ruleList);
         // Taken off, "otherwise" can be put back
         if (otherwise == null) itemList.add(0, new Otherwise(0));
 
 
-        // A saved rule can be deleted here: "otherwise" isn't one
+        // A saved rule can be taken off the picker: "otherwise" isn't one
         MinusPlusAdapter<Object> listAdapter =
                 new MinusPlusAdapter<Object>(getActivity(), R.layout.item_list_with_minus_btn,
                                              itemList, null, R.layout.item_list_plus) {
@@ -622,10 +622,12 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                         return item instanceof Rule;
                     }
                 };
-        listAdapter.setOnRemoveRequestListener(new MinusPlusAdapter.OnRemoveRequestListener() {
+        // No need to ask: a rule columns use is only hidden, and comes back if made again
+        listAdapter.setOnRemovedListener(new MinusPlusAdapter.OnRemovedListener() {
             @Override
-            public void onRemoveRequest(Object item, Runnable remove) {
-                confirmDeleteRule((Rule) item, remove);
+            public void onRemoved(Object item) {
+                SQLiteJournalHelper.getWritableInstance(getActivity()).rules
+                        .deleteOrHide(((Rule) item).getId());
             }
         });
 
@@ -650,29 +652,6 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         RunUtils.getAlertDialog(getActivity(), android.R.drawable.ic_dialog_info,
                                 R.string.dialog_choice_rule_title, null, false, false, null,
                                 listAdapter, listOnClickListener, null).show();
-    }
-
-    /** Deletes a saved rule, after asking: the columns that use it lose it too. */
-    private void confirmDeleteRule(final Rule rule, final Runnable remove) {
-        final SQLiteJournalHelper db = SQLiteJournalHelper.getWritableInstance(getActivity());
-        int usedIn = db.rules.countEntries(rule.getId(), argEntryId);
-        String message = getString(R.string.rule_delete_confirm, rule.toString());
-        if (usedIn > 0) {
-            message += "\n\n" + getResources().getQuantityString(R.plurals.rule_delete_used,
-                                                                  usedIn, usedIn);
-        }
-        new AlertDialog.Builder(getActivity())
-                .setTitle(R.string.delete)
-                .setMessage(message)
-                .setPositiveButton(R.string.delete, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        db.rules.delete(rule.getId());
-                        remove.run();
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
     }
 
     private void addRuleInList(Rule rule) {
@@ -745,7 +724,11 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
                                 showNotify(null, R.string.error);
                             }
                         } else {
-                            showNotify(null, R.string.rule_exists);
+                            Rule saved = dbHelper.rules.getRule(rule);
+                            // Hidden from the picker: made again, it's back
+                            boolean shownAgain = saved != null && dbHelper.rules.unhide(saved.getId());
+                            showNotify(null, shownAgain ? R.string.rule_created_successfully
+                                    : R.string.rule_exists);
                             addRuleInList(rule);
                         }
 

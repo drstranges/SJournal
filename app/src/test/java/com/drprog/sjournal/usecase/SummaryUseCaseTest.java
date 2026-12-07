@@ -22,7 +22,6 @@ import org.robolectric.annotation.Config;
 import java.util.List;
 
 import static org.junit.Assert.assertNotNull;
-import static org.robolectric.Shadows.shadowOf;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -683,7 +682,27 @@ public class SummaryUseCaseTest {
     }
 
     @Test
-    public void ruleInThePicker_canBeDeleted_andLeavesTheColumnsThatUsedIt() {
+    public void ruleInThePicker_usedByNoColumn_isDeleted() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        openNewRule(form, ">");
+        ruleArgument().setText("4");
+        rulePoints().setText("1");
+        app.confirm();
+        Rule rule = app.db().rules.getAll(null).get(0);
+        removeRule(form, rule.toString()); // made here, not saved with the column
+
+        tapPlus(form);
+        android.widget.ListView picker = app.alert().getListView();
+        deleteInPicker(picker, rule.toString());
+
+        assertNull("deleted", app.db().rules.get(rule.getId()));
+        assertFalse(pickerItems(picker).contains(rule.toString()));
+    }
+
+    @Test
+    public void ruleInThePicker_usedByAColumn_isHidden_andTheColumnKeepsIt() {
         openSummary();
         long used = columnWithRule(">", "4", "1");
         Rule rule = app.db().rules.getRules(used).get(0);
@@ -691,36 +710,47 @@ public class SummaryUseCaseTest {
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
         tapPlus(form);
-        android.widget.ListView picker = app.alert().getListView();
-        deleteInPicker(picker, rule.toString());
+        deleteInPicker(app.alert().getListView(), rule.toString());
+        app.alert().dismiss();
 
-        assertEquals(app.string(R.string.rule_delete_confirm, rule.toString()) + "\n\n"
-                     + app.quantityString(R.plurals.rule_delete_used, 1, 1),
-                     shadowOf(app.alert()).getMessage().toString());
-        app.confirm();
-
-        assertNull("deleted", app.db().rules.get(rule.getId()));
-        assertTrue("the column lost it", app.db().rules.getRules(used).isEmpty());
-        assertFalse("not in the picker", pickerItems(picker).contains(rule.toString()));
+        assertNotNull("kept", app.db().rules.get(rule.getId()));
+        assertEquals("the column still has it", List.of(rule), app.db().rules.getRules(used));
+        tapPlus(form);
+        assertFalse("not offered", pickerItems(app.alert().getListView()).contains(rule.toString()));
     }
 
     @Test
-    public void ruleInThePicker_staysWhenDeletingIsCancelled() {
+    public void hiddenRule_madeAgain_isShownAgain() {
         openSummary();
         long used = columnWithRule(">", "4", "1");
         Rule rule = app.db().rules.getRules(used).get(0);
+        app.db().rules.deleteOrHide(rule.getId());
 
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
-        tapPlus(app.form(SumEntryAUDDialog.TAG));
-        android.widget.ListView picker = app.alert().getListView();
-        deleteInPicker(picker, rule.toString());
-        android.app.AlertDialog confirmation = app.alert();
-        confirmation.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
-        app.settle();
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        openNewRule(form, ">");
+        ruleArgument().setText("4");
+        rulePoints().setText("1");
+        app.confirm();
 
-        assertNotNull(app.db().rules.get(rule.getId()));
-        assertEquals(1, app.db().rules.getRules(used).size());
-        assertTrue(pickerItems(picker).contains(rule.toString()));
+        assertEquals(app.string(R.string.rule_created_successfully), app.toast());
+        assertEquals("the same rule, not a copy", 1, app.db().rules.getAll(null).size());
+        assertTrue(shownRules(form).contains(rule.toString()));
+        tapPlus(form);
+        app.alert().dismiss();
+        assertEquals(1, app.db().rules.getShown(null).size());
+    }
+
+    @Test
+    public void hiddenRule_isDeleted_whenNoColumnUsesItAnyMore() {
+        openSummary();
+        long used = columnWithRule(">", "4", "1");
+        Rule rule = app.db().rules.getRules(used).get(0);
+        app.db().rules.deleteOrHide(rule.getId());
+        app.db().summaryEntries.delete(used);
+
+        assertTrue(app.db().rules.getShown(null).isEmpty());
+        assertNull("gone with its last column", app.db().rules.get(rule.getId()));
     }
 
     @Test
