@@ -655,6 +655,19 @@ public class SummaryUseCaseTest {
     }
 
     @Test
+    public void ruleRow_canBeTapped_despiteItsDeleteButton() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        android.widget.ListView rules = (android.widget.ListView) form.view(R.id.listView);
+        android.view.ViewGroup row = (android.view.ViewGroup) rules.getAdapter().getView(0, null, rules);
+
+        // A focusable button in a list row takes the row's taps: the list never hears of them
+        assertEquals(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS, row.getDescendantFocusability());
+        assertFalse(row.findViewById(android.R.id.button1).isFocusable());
+    }
+
+    @Test
     public void otherwise_notANumber_isNotTaken() {
         openSummary();
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
