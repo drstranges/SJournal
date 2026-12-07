@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Rating rules end with "[ otherwise ] ⇒ 0": the points of a cell that no rule matched, an
   empty cell or an absence too. Tap it to change the points; take it off with its ✕ to leave
   such cells out, and the rule list offers it again.
-- Rating in the class type panel, first, once there is a class type: it opens the rating of
+- Rating in the class type panel, after the class types, once there is one: it opens the rating of
   the group and subject, and the class type button then reads "Rating". A class type there opens
   its marks again.
 - A "?" in the rating column dialog explains columns, rules and averages, with an example of a

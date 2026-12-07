@@ -113,7 +113,7 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
                     long classTypeId = id;
                     if (id == TILE_RATING) {
                         // The first class type, if none is chosen yet: the marks to go back to
-                        classTypeId = classTypeList.get(1).getId();
+                        classTypeId = classTypeList.get(0).getId();
                         bundle.putBoolean(KEY_RATING, true);
                     }
                     bundle.putLong(Constants.KEY_CLASS_TYPE_ID, classTypeId);
@@ -135,9 +135,9 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
     }
 
     /**
-     * Rating first, once there is a class type and the group and subject are known. Then the
-     * class types of this group and subject this semester; all of them until they have classes,
-     * or when asked. More is there only if it shows more.
+     * The class types of this group and subject this semester; all of them until they have
+     * classes, or when asked. Then Rating, once there is a class type and the group and subject
+     * are known. More is there only if it shows more.
      */
     private void showList() {
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
@@ -147,7 +147,7 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
         classTypeList = new ArrayList<StudyClassType>(current.isEmpty() ? allClassTypes : current);
         boolean isMore = classTypeList.size() < allClassTypes.size();
         if (groupId != null && subjectId != null && !classTypeList.isEmpty()) {
-            classTypeList.add(0, new StudyClassType(TILE_RATING,
+            classTypeList.add(new StudyClassType(TILE_RATING,
                                                     getString(R.string.rating_tile_summary),
                                                     getString(R.string.menu_blank_type_summary),
                                                     -1));

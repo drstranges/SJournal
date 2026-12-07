@@ -122,7 +122,9 @@ public class NavigationUseCaseTest {
         app.launch();
         app.tap(R.id.btn_class_type_choice);
         List<Long> tiles = app.tiles(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE);
-        assertEquals("first", ClassTypeChoiceFragment.TILE_RATING, (long) tiles.get(0));
+        assertEquals("after the class types (Lab, Lec)",
+                     List.of(labs.classTypeId, lectureType, ClassTypeChoiceFragment.TILE_RATING,
+                             (long) BaseChoiceAdapter.TYPE_ADD), tiles);
 
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE,
                        ClassTypeChoiceFragment.TILE_RATING);
