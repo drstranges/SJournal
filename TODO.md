@@ -70,12 +70,9 @@ None open.
 
 Probably done already; check and close.
 
-- [ ] 7.19 The average shows decimals: the average column uses `%.1f`.
-- [ ] 7.20 Choice lists show only relevant groups and class types: 0.11.0 shows what has
-      classes this semester first.
-- [ ] 7.21 Attendance marking: "Н" marks exist.
-- [ ] 7.22 A student without a middle name is added (reported in 2013).
-- [ ] 7.23 Calendar sync on Samsung: sync was reworked in 0.11.0.
+- [ ] 7.23 Calendar sync on Samsung: sync was reworked in 0.11.0. It reads events from every
+      calendar on the device (`CalendarContract.Instances`, no account filter), so a Samsung
+      calendar should work too; not tried on a Samsung device yet.
 
 ## Not planned
 
@@ -177,3 +174,10 @@ Probably done already; check and close.
       to leave such cells out. A column of absences without rules isn't counted. The column
       dialog has a "?" with an example (`db/entity/SummaryEntry.java`,
       `dialogs/SumEntryAUDDialog.java`).
+- [x] 7.19 The average shows one decimal (`%.1f`, `blank/SummaryColumns.java`).
+- [x] 7.20 Choice lists show the groups, subjects and class types with classes this semester
+      first, then the rest (`ChoicePanelsTest`).
+- [x] 7.21 Attendance: absences ("н", or "a" in English; the symbol is a setting), roll call
+      adds today's class with the absentees.
+- [x] 7.22 A student without a middle name is added; an empty middle name is stored as none
+      (`StudentsUseCaseTest.middleName_mayBeLeftOut_butNotStartWithASpace`).
