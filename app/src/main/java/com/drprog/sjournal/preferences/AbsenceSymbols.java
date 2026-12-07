@@ -47,6 +47,16 @@ public final class AbsenceSymbols {
         return new AbsenceSymbols(Collections.unmodifiableList(list));
     }
 
+    /** The first symbol of the setting longer than {@link #MAX_LENGTH}, or null if none is. */
+    public static String tooLong(String value) {
+        if (value == null) return null;
+        for (String part : value.split(",")) {
+            String symbol = part.trim();
+            if (symbol.length() > MAX_LENGTH) return symbol;
+        }
+        return null;
+    }
+
     public List<String> all() {
         return symbols;
     }

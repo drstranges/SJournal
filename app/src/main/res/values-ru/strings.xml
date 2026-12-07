@@ -20,6 +20,7 @@
     <string name="preference_blank_symbol_format_summary">Формат текстовых заметок в ячейках таблицы</string>
     <string name="preference_blank_symbol_format_dialog_title">Формат текста в ячейках</string>
     <string name="dialog_absence_kind_title">Отсутствие</string>
+    <string name="error_absence_symbol_too_long">Не сохранено: «%1$s» длиннее %2$d символов</string>
     <string name="preference_blank_absent_symbol_title">Символы отсутствия</string>
     <string name="preference_blank_absent_symbol_summary">Через запятую, например н, нп для отсутствия по уважительной причине. Первый — просто отсутствие; до 3 символов каждый</string>
     <string name="preferences_title">Настройки</string>

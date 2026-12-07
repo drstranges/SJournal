@@ -12,7 +12,9 @@ import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.preferences.AbsenceSymbols;
 import com.drprog.sjournal.preferences.PrefsManager;
+import com.drprog.sjournal.utils.RunUtils;
 
 import java.util.List;
 
@@ -38,6 +40,16 @@ public class PrefsActivity extends PreferenceActivity {
         public void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
             addPreferencesFromResource(R.xml.preferences_blank);
+            // A longer symbol doesn't fit a cell: not saved, and the old symbols stay
+            findPreference(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL)
+                    .setOnPreferenceChangeListener((preference, value) -> {
+                        String tooLong = AbsenceSymbols.tooLong((String) value);
+                        if (tooLong == null) return true;
+                        RunUtils.showToast(getActivity(), getString(
+                                R.string.error_absence_symbol_too_long, tooLong,
+                                AbsenceSymbols.MAX_LENGTH));
+                        return false;
+                    });
         }
     }
 

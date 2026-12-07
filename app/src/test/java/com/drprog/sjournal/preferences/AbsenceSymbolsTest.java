@@ -22,6 +22,13 @@ public class AbsenceSymbolsTest {
     }
 
     @Test
+    public void tooLong_theFirstSymbolOverThree() {
+        assertEquals("abcd", AbsenceSymbols.tooLong("н, abcd, efghi"));
+        assertNull(AbsenceSymbols.tooLong(" н , нп, abc "));
+        assertNull(AbsenceSymbols.tooLong(null));
+    }
+
+    @Test
     public void noSymbols_theDefaultOne() {
         assertEquals(List.of("a"), AbsenceSymbols.parse(" , ", "a").all());
         assertEquals(List.of("a"), AbsenceSymbols.parse(null, "a").all());

@@ -20,6 +20,7 @@
     <string name="preference_blank_symbol_format_summary">Формат текстових заміток в таблиці</string>
     <string name="preference_blank_symbol_format_dialog_title">Формат тексту</string>
     <string name="dialog_absence_kind_title">Відсутність</string>
+    <string name="error_absence_symbol_too_long">Не збережено: «%1$s» довше за %2$d символи</string>
     <string name="preference_blank_absent_symbol_title">Символи відсутності</string>
     <string name="preference_blank_absent_symbol_summary">Через кому, наприклад н, нп для відсутності з поважної причини. Перший — просто відсутність; до 3 символів кожен</string>
     <string name="preferences_title">Налаштування</string>

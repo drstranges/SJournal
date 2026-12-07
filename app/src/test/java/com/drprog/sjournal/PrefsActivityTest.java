@@ -4,6 +4,7 @@ import android.app.Fragment;
 import android.content.Context;
 import android.content.Intent;
 import android.preference.CheckBoxPreference;
+import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceFragment;
 
@@ -23,8 +24,10 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowToast;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -79,6 +82,29 @@ public class PrefsActivityTest {
 
         assertTrue(sync.getOnPreferenceChangeListener().onPreferenceChange(sync, false));
         assertNull(ShadowAlertDialog.getLatestAlertDialog());
+    }
+
+    @Test
+    public void absenceSymbol_longerThanThree_isNotSaved() {
+        Context context = RuntimeEnvironment.getApplication();
+        Preference symbols = blankPreference(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL);
+
+        assertFalse(symbols.getOnPreferenceChangeListener()
+                            .onPreferenceChange(symbols, "н, abcd"));
+        assertEquals(context.getString(R.string.error_absence_symbol_too_long, "abcd", 3),
+                     ShadowToast.getTextOfLatestToast());
+        assertTrue(symbols.getOnPreferenceChangeListener()
+                           .onPreferenceChange(symbols, " н , нп, abc "));
+    }
+
+    private static Preference blankPreference(String key) {
+        PrefsActivity activity = start(PrefsActivity.PrefsFragmentBlank.class.getName());
+        for (Fragment fragment : activity.getFragmentManager().getFragments()) {
+            if (fragment instanceof PreferenceFragment) {
+                return ((PreferenceFragment) fragment).findPreference(key);
+            }
+        }
+        throw new AssertionError("no settings screen");
     }
 
     private static CheckBoxPreference calendarSync() {
