@@ -28,6 +28,7 @@ import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudySubject;
 import com.drprog.sjournal.db.prefs.Dimensions;
+import com.drprog.sjournal.dialogs.ClassTypeChoiceFragment;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.DialogClickListener;
 import com.drprog.sjournal.preferences.PrefsManager;
@@ -700,7 +701,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
     //============================= onDialogResult =================================================
 
-    private void requestChoiceLogic(Bundle bundle) {
+    private void requestChoiceLogic(int requestCode, Bundle bundle) {
         Long subjectId = null;
         Long groupId = null;
         Long classTypeId = null;
@@ -713,6 +714,13 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (bundle.containsKey(Constants.KEY_CLASS_TYPE_ID)) {
             classTypeId = bundle.getLong(Constants.KEY_CLASS_TYPE_ID);
         }
+        // The class type panel has the Rating too: a class type opens the marks
+        Boolean summary = null;
+        if (requestCode == CODE_DIALOG_CHOICE_CLASS_TYPE) {
+            summary = bundle.getBoolean(ClassTypeChoiceFragment.KEY_RATING, false);
+            // The rating keeps the class type chosen, to go back to its marks
+            if (summary && selection.classTypeId != null) classTypeId = selection.classTypeId;
+        }
         // Steps done one at a time add up, e.g. a subject chosen after the group
         setup.addPending(groupId, subjectId, classTypeId);
         BlankSelection chosen = setup.pending;
@@ -721,6 +729,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                     .popBackStack(KEY_DIALOG_CHOICE, FragmentManager.POP_BACK_STACK_INCLUSIVE);
             selection.set(chosen.groupId, chosen.subjectId, chosen.classTypeId);
             setup.clearPending();
+            if (summary != null && summary != isBlankSummary) {
+                isBlankSummary = summary;
+                updateBlankTypeMenuItem();
+            }
             refreshBlank();
         } else {
             dialogs.showChoiceDialog(chosen.subjectId, chosen.groupId, chosen.classTypeId);
@@ -736,7 +748,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             if (requestCode == CODE_DIALOG_CHOICE_GROUP || requestCode ==
                     CODE_DIALOG_CHOICE_SUBJECT ||
                     requestCode == CODE_DIALOG_CHOICE_CLASS_TYPE) {
-                requestChoiceLogic(bundle);
+                requestChoiceLogic(requestCode, bundle);
             } else if (requestCode == CODE_DIALOG_MARK_AUD) {
                 if (bundle != null &&
                         bundle.containsKey(DialogClickListener.KEY_CALLBACK_BUNDLE_TAG)) {

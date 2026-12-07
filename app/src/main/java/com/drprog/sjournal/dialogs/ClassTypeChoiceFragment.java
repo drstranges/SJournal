@@ -32,7 +32,13 @@ import java.util.List;
  * Created by Romka on 28.07.2014.
  */
 public class ClassTypeChoiceFragment extends DialogFragment implements DialogClickListener {
+    /** The id of the Rating tile: the rating of the group and subject, not a class type. */
+    public static final long TILE_RATING = -3;
+    /** In the result: the Rating tile was chosen; the class type is the one to go back to. */
+    public static final String KEY_RATING = "rating";
+
     private GridView gridView;
+    private List<StudyClassType> classTypeList;
     private boolean showAll;
     private DialogClickListener callback;
     private int requestCode;
@@ -105,6 +111,11 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
                 } else {
                     Bundle bundle = new Bundle();
                     long classTypeId = id;
+                    if (id == TILE_RATING) {
+                        // The first class type, if none is chosen yet: the marks to go back to
+                        classTypeId = classTypeList.get(1).getId();
+                        bundle.putBoolean(KEY_RATING, true);
+                    }
                     bundle.putLong(Constants.KEY_CLASS_TYPE_ID, classTypeId);
                     if (groupId != null) {
                         bundle.putLong(Constants.KEY_GROUP_ID, groupId);
@@ -124,18 +135,25 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
     }
 
     /**
-     * The class types of this group and subject this semester; all of them until they have
-     * classes, or when asked. More is there only if it shows more.
+     * Rating first, once there is a class type and the group and subject are known. Then the
+     * class types of this group and subject this semester; all of them until they have classes,
+     * or when asked. More is there only if it shows more.
      */
     private void showList() {
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         List<StudyClassType> allClassTypes = dbHelper.classTypes.getAll(TableClassTypes.KEY_ABBR);
         List<StudyClassType> current = showAll || (subjectId == null && groupId == null)
                 ? allClassTypes : dbHelper.classTypes.getAllWithCurrentClasses(subjectId, groupId);
-        List<StudyClassType> classTypeList =
-                new ArrayList<StudyClassType>(current.isEmpty() ? allClassTypes : current);
-        gridView.setAdapter(new ClassTypeChoiceAdapter(
-                getActivity(), classTypeList, classTypeList.size() < allClassTypes.size(), true));
+        classTypeList = new ArrayList<StudyClassType>(current.isEmpty() ? allClassTypes : current);
+        boolean isMore = classTypeList.size() < allClassTypes.size();
+        if (groupId != null && subjectId != null && !classTypeList.isEmpty()) {
+            classTypeList.add(0, new StudyClassType(TILE_RATING,
+                                                    getString(R.string.rating_tile_summary),
+                                                    getString(R.string.menu_blank_type_summary),
+                                                    -1));
+        }
+        gridView.setAdapter(new ClassTypeChoiceAdapter(getActivity(), classTypeList, isMore,
+                                                       true));
     }
 
     @Override

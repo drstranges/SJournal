@@ -13,7 +13,8 @@ Priorities:
 ## P1
 
 - [ ] 7.3 Make the averages easy to find. Asked for since 2013; the averages exist only in
-      the summary (rating) view. Add a visible way to get there from the journal.
+      the summary (rating) view. Add a visible way to get there from the journal. The class type
+      panel now has a Rating tile and the button then reads "Rating"; see if that's enough.
 - [ ] 5.9 Saving a style asks for the profile name every time. Save to the current profile
       directly and ask for a name only for "Save as" (`blank/BlankStyleFragment.java`).
 

@@ -198,8 +198,11 @@ class BlankSetup {
         showChoice(R.id.btn_group_choice, R.string.group, n.group, done[0], next == 0);
         showChoice(R.id.btn_subject_choice, R.string.subject,
                    wide ? n.subject : n.subjectShort, done[1], next == 1);
+        // The rating is chosen in the class type panel, and shown in its button
+        boolean isRating = !isSetupShown && fragment.isBlankSummary;
         showChoice(R.id.btn_class_type_choice, R.string.class_type,
-                   wide ? n.classType : n.classTypeShort, done[2], next == 2);
+                   isRating ? fragment.getString(R.string.menu_blank_type_summary)
+                           : wide ? n.classType : n.classTypeShort, done[2], next == 2);
         if (!isSetupShown) return;
 
         int doneCount = (done[0] ? 1 : 0) + (done[1] ? 1 : 0) + (done[2] ? 1 : 0);

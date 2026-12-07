@@ -3,6 +3,7 @@ package com.drprog.sjournal.usecase;
 import android.view.View;
 
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.dialogs.ClassTypeChoiceFragment;
 import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.blank.BlankTagHandler.CeilType;
 import com.drprog.sjournal.db.entity.Student;
@@ -81,9 +82,13 @@ public class FirstJournalUseCaseTest {
                      app.text(R.id.blankSetupProgressText));
         assertTrue(app.isShown(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
 
-        // 3. A class type: the journal is made
+        // 3. A class type: the journal is made. No Rating until there is a class type
+        assertEquals(List.of((long) BaseChoiceAdapter.TYPE_ADD),
+                     app.tiles(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, BaseChoiceAdapter.TYPE_ADD);
         app.form("dialog").type(R.id.edit1, "Lab").type(R.id.edit2, "Laboratory").ok();
+        assertEquals(ClassTypeChoiceFragment.TILE_RATING,
+                     (long) app.tiles(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE).get(0));
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE,
                        onlyItem(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
 

@@ -112,8 +112,9 @@ public class ChoicePanelsTest {
         start();
         List<String> tiles = tiles(ClassTypeChoiceFragment.newInstance(
                 fragment(), BlankFragment.CODE_DIALOG_CHOICE_CLASS_TYPE, VM, KN21));
-        assertEquals(tiles.toString(), 3 + 2, tiles.size());
-        assertEquals(MORE, tiles.get(3));
+        assertEquals(tiles.toString(), 1 + 3 + 2, tiles.size());
+        assertEquals("Rating first", "-3", tiles.get(0));
+        assertEquals(MORE, tiles.get(4));
     }
 
     @Test
@@ -123,8 +124,9 @@ public class ChoicePanelsTest {
         start();
         List<String> tiles = tiles(ClassTypeChoiceFragment.newInstance(
                 fragment(), BlankFragment.CODE_DIALOG_CHOICE_CLASS_TYPE, VM, groupId));
-        assertEquals(tiles.toString(), 4 + 1, tiles.size());
-        assertEquals(ADD, tiles.get(4));
+        assertEquals(tiles.toString(), 1 + 4 + 1, tiles.size());
+        assertEquals("Rating first", "-3", tiles.get(0));
+        assertEquals(ADD, tiles.get(5));
     }
 
     @Test
