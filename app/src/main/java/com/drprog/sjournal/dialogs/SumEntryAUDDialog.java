@@ -229,6 +229,12 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         if (textColor != null) { btnColorSelect.setTextColor(textColor); }
         classTypeId = summaryEntry.getClassTypeId();
         classId = summaryEntry.getClassId();
+        // A class column may have no class type saved, or an old one if the class's type was
+        // changed later: the type is the class's own, or the class isn't in the list to select.
+        if (classId != null) {
+            StudyClass studyClass = dbHelper.classes.get(classId);
+            if (studyClass != null) { classTypeId = studyClass.getClassTypeId(); }
+        }
         setClassTypeSpinner(classTypeId);
         //setClassesSpinner(classId);
         ruleList = dbHelper.rules.getRules(argEntryId);
