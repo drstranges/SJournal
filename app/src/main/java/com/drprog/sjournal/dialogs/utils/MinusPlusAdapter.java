@@ -17,7 +17,13 @@ public class MinusPlusAdapter<T> extends BaseChoiceAdapter {
         void onRemoved(Object item);
     }
 
+    /** Asked before an item is taken off: call {@code remove} to take it off. */
+    public interface OnRemoveRequestListener {
+        void onRemoveRequest(Object item, Runnable remove);
+    }
+
     private OnRemovedListener onRemovedListener;
+    private OnRemoveRequestListener onRemoveRequestListener;
 
     public MinusPlusAdapter(Context context, int itemRes, List<T> itemList, Integer itemMoreRes,
             Integer itemAddRes) {
@@ -28,6 +34,15 @@ public class MinusPlusAdapter<T> extends BaseChoiceAdapter {
         this.onRemovedListener = listener;
     }
 
+    public void setOnRemoveRequestListener(OnRemoveRequestListener listener) {
+        this.onRemoveRequestListener = listener;
+    }
+
+    /** Whether this item has a minus. */
+    protected boolean isRemovable(Object item) {
+        return true;
+    }
+
     @Override
     protected ViewHolder createViewHolder() {
         return new ViewHolder();
@@ -36,18 +51,31 @@ public class MinusPlusAdapter<T> extends BaseChoiceAdapter {
     private class ViewHolder implements BaseChoiceAdapter.ViewHolder {
         int listPosition = -1;
         TextView title;
+        ImageButton minusBtn;
 
         @Override
         public void initFields(View v) {
             this.title = (TextView) v.findViewById(android.R.id.text1);
-            ImageButton minusBtn = (ImageButton) v.findViewById(android.R.id.button1);
+            minusBtn = (ImageButton) v.findViewById(android.R.id.button1);
             minusBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if (itemList != null && !itemList.isEmpty() && listPosition >= 0) {
-                        Object item = itemList.remove(listPosition);
-                        notifyDataSetChanged();
-                        if (onRemovedListener != null) onRemovedListener.onRemoved(item);
+                    if (itemList == null || listPosition < 0 || listPosition >= itemList.size()) {
+                        return;
+                    }
+                    final Object item = itemList.get(listPosition);
+                    Runnable remove = new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!itemList.remove(item)) return;
+                            notifyDataSetChanged();
+                            if (onRemovedListener != null) onRemovedListener.onRemoved(item);
+                        }
+                    };
+                    if (onRemoveRequestListener != null) {
+                        onRemoveRequestListener.onRemoveRequest(item, remove);
+                    } else {
+                        remove.run();
                     }
                 }
             });
@@ -55,8 +83,10 @@ public class MinusPlusAdapter<T> extends BaseChoiceAdapter {
 
         @Override
         public void setFields(int position) {
-            this.title.setText(itemList.get(position).toString());
+            Object item = itemList.get(position);
+            this.title.setText(item.toString());
             this.listPosition = position;
+            minusBtn.setVisibility(isRemovable(item) ? View.VISIBLE : View.INVISIBLE);
         }
     }
 

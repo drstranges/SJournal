@@ -71,6 +71,15 @@ public class TableRuleManagement {
         }
     }
 
+    public static int countEntries(SQLiteDatabase db, long ruleId, Long exceptEntryId) {
+        String sqlQ = "select count(distinct " + KEY_SUMMARY_ENTRY_ID + ") from " + TABLE_NAME
+                + " where " + KEY_RULE_ID + " = ? and " + KEY_SUMMARY_ENTRY_ID + " != ?;";
+        String except = String.valueOf(exceptEntryId != null ? exceptEntryId : -1L);
+        try (Cursor cur = db.rawQuery(sqlQ, new String[]{String.valueOf(ruleId), except})) {
+            return DataCheck.checkCursor(cur) ? cur.getInt(0) : 0;
+        }
+    }
+
     public static boolean exists(SQLiteDatabase db, long entryId, long ruleId) {
         final String[] args = new String[]{String.valueOf(entryId), String.valueOf(ruleId)};
         int res = 0;

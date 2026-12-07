@@ -82,6 +82,11 @@ public class TableRules extends SQLBaseTable<Rule> {
     }
 
 
+    /** How many columns use the rule, but this one (null: count them all). */
+    public int countEntries(long ruleId, Long exceptEntryId) {
+        return TableRuleManagement.countEntries(sqlDatabase, ruleId, exceptEntryId);
+    }
+
     public long addRuleToEntry(long entryId, long ruleId) {
         return TableRuleManagement.insert(sqlDatabase, entryId, ruleId);
     }

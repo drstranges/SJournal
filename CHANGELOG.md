@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   its marks again.
 - A "?" in the rating column dialog explains columns, rules and averages, with an example of a
   100-point rating. The dialog also says that the first rule that matches gives the points.
+- Rules can be deleted from the rule picker with their ✕. It asks first, and says how many
+  other columns use the rule: they lose it too.
 
 ### Changed
 - In the rating, an empty cell or an absence gets the "otherwise" points, or none when the

@@ -21,6 +21,8 @@ import org.robolectric.annotation.Config;
 
 import java.util.List;
 
+import static org.junit.Assert.assertNotNull;
+import static org.robolectric.Shadows.shadowOf;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -681,6 +683,61 @@ public class SummaryUseCaseTest {
     }
 
     @Test
+    public void ruleInThePicker_canBeDeleted_andLeavesTheColumnsThatUsedIt() {
+        openSummary();
+        long used = columnWithRule(">", "4", "1");
+        Rule rule = app.db().rules.getRules(used).get(0);
+
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        tapPlus(form);
+        android.widget.ListView picker = app.alert().getListView();
+        deleteInPicker(picker, rule.toString());
+
+        assertEquals(app.string(R.string.rule_delete_confirm, rule.toString()) + "\n\n"
+                     + app.quantityString(R.plurals.rule_delete_used, 1, 1),
+                     shadowOf(app.alert()).getMessage().toString());
+        app.confirm();
+
+        assertNull("deleted", app.db().rules.get(rule.getId()));
+        assertTrue("the column lost it", app.db().rules.getRules(used).isEmpty());
+        assertFalse("not in the picker", pickerItems(picker).contains(rule.toString()));
+    }
+
+    @Test
+    public void ruleInThePicker_staysWhenDeletingIsCancelled() {
+        openSummary();
+        long used = columnWithRule(">", "4", "1");
+        Rule rule = app.db().rules.getRules(used).get(0);
+
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        tapPlus(app.form(SumEntryAUDDialog.TAG));
+        android.widget.ListView picker = app.alert().getListView();
+        deleteInPicker(picker, rule.toString());
+        android.app.AlertDialog confirmation = app.alert();
+        confirmation.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+        app.settle();
+
+        assertNotNull(app.db().rules.get(rule.getId()));
+        assertEquals(1, app.db().rules.getRules(used).size());
+        assertTrue(pickerItems(picker).contains(rule.toString()));
+    }
+
+    @Test
+    public void otherwiseInThePicker_cannotBeDeleted() {
+        openSummary();
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        removeRule(form, otherwise(0));
+        tapPlus(form);
+        android.widget.ListView picker = app.alert().getListView();
+
+        assertEquals(otherwise(0), pickerItems(picker).get(0));
+        assertEquals(View.INVISIBLE, picker.getAdapter().getView(0, null, picker)
+                .findViewById(android.R.id.button1).getVisibility());
+    }
+
+    @Test
     public void help_explainsTheRating() {
         openSummary();
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
@@ -762,6 +819,39 @@ public class SummaryUseCaseTest {
             if (adapter.getItem(i) != null) shown.add(adapter.getItem(i).toString());
         }
         return shown;
+    }
+
+    /** A saved column of L1 with one new rule; returns its id. */
+    private long columnWithRule(String sign, String argument, String points) {
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1"));
+        openNewRule(form, sign);
+        ruleArgument().setText(argument);
+        rulePoints().setText(points);
+        app.confirm();
+        form.ok();
+        return entries().get(entries().size() - 1).getId();
+    }
+
+    private List<String> pickerItems(android.widget.ListView picker) {
+        List<String> items = new java.util.ArrayList<String>();
+        android.widget.ListAdapter adapter = picker.getAdapter();
+        for (int i = 0; i < adapter.getCount(); i++) {
+            if (adapter.getItem(i) != null) items.add(adapter.getItem(i).toString());
+        }
+        return items;
+    }
+
+    /** Taps the ✕ of a rule in the rule picker. */
+    private void deleteInPicker(android.widget.ListView picker, String shown) {
+        int position = pickerItems(picker).indexOf(shown);
+        assertTrue(shown + " in " + pickerItems(picker), position >= 0);
+        android.view.View minus = picker.getAdapter().getView(position, null, picker)
+                .findViewById(android.R.id.button1);
+        assertEquals(View.VISIBLE, minus.getVisibility());
+        minus.performClick();
+        app.settle();
     }
 
     /** Taps the + under the rules. */
