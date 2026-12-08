@@ -254,6 +254,7 @@
     <string name="copy_into_clipboard">Copy</string>
     <string name="toast_copied_to_clipboard">Copied!</string>
     <string name="menu_export">Export</string>
+    <string name="menu_export_csv">To CSV</string>
     <string name="menu_export_img">To Image</string>
 
     <string name="dialog_version_restriction_message">Not available in free version!</string>

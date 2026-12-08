@@ -395,7 +395,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             R.id.menu_subject_add, R.id.menu_subject_update, R.id.menu_subject_delete,
             R.id.menu_class_type_add, R.id.menu_class_type_update, R.id.menu_class_type_delete,
             R.id.menu_student_add, R.id.menu_student_update, R.id.menu_student_delete,
-            R.id.menu_student_import, R.id.menu_blank_style, R.id.menu_export_img);
+            R.id.menu_student_import, R.id.menu_blank_style, R.id.menu_export_img,
+            R.id.menu_export_csv);
 
     private void onMenuItem(int itemId) {
         if (itemId == R.id.menu_blank_group_select) {
@@ -441,6 +442,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         } else if (itemId == R.id.menu_export_img) {
             if (!RunUtils.showMessageIfFree(getFragmentManager())) {
                 export.exportImg(selection, isBlankSummary);
+            }
+        } else if (itemId == R.id.menu_export_csv) {
+            if (!RunUtils.showMessageIfFree(getFragmentManager())) {
+                export.exportCsv(selection, isBlankSummary);
             }
         }
     }
@@ -773,6 +778,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (export.onActivityResult(requestCode, resultCode, data)) refreshBlank();
+        if (requestCode == BlankExport.REQUEST_CODE_PICK_CSV_LOCATION) {
+            export.onCsvPicked(resultCode, data, selection, isBlankSummary);
+        } else if (export.onActivityResult(requestCode, resultCode, data)) {
+            refreshBlank();
+        }
     }
 }

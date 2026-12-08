@@ -48,7 +48,7 @@ class ClassColumns implements BlankColumns {
         return new StudyMark(studentId, classId, StudyMark.TYPE_NO_MARK);
     }
 
-    private static String formatDate(Context context, String dateToFormat) {
+    static String formatDate(Context context, String dateToFormat) {
         String finalDateTime = "";
         if (dateToFormat != null) {
             try {

@@ -22,10 +22,6 @@ None open.
       left is kept in the journals of past semesters but no longer listed in the new one. Now a
       student is in a group for all its semesters (`GroupManagement` has no semester), so taking
       them out of the group or deleting them takes them out of the past semesters too.
-- [ ] 6.1 CSV export of a journal (classes, marks, absences) and of its summary, to open in a
-      spreadsheet (also asked in Play reviews). Export now saves only a PNG image (pro). An
-      unfinished CSV stub, never offered in the UI, was removed in `4ef6d71`; its commented-out
-      draft is in git history (`blank/ExportUtils.java`).
 - [ ] 7.5 Term or quarter final grades: term start and end dates and a final-grade column.
 - [ ] 7.6 Homework for a class, tied to its date (also asked by users directly): a column next to
       the class or a line in its header. A class already has a Note field
@@ -164,6 +160,12 @@ Probably done already; check and close.
       the date for a class without one.
 - [x] 5.13 Student names start with a capital letter: the name fields use `textCapWords`
       (`res/layout/dialog_student.xml`).
+
+### 6. Features
+
+- [x] 6.1 CSV export of a journal (pro): ⋮ → Export → To CSV saves the marks or the rating
+      shown, a row per student, ";"-separated UTF-8 with a BOM (`blank/JournalCsv.java`). The
+      free version offers the pro version instead.
 
 ### 7. Google Play reviews
 

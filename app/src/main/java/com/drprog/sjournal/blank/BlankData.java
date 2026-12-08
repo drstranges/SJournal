@@ -33,6 +33,8 @@ public class BlankData {
     final boolean isSummary;
     final List<Dimensions> dimensionsList;
     String topText;
+    /** The group's current semester: the one shown. */
+    int semester;
     /** What the choice bar shows for this blank. */
     BlankSetup.Names names;
     List<StudyClass> classList;
@@ -80,6 +82,7 @@ public class BlankData {
         topText = studyGroup.getCode() + "  |  " +
                 studySubject.toString() + "  |  " +
                 studyClassType.getAbbr();
+        semester = studyGroup.getSemester();
         classList = dbHelper.classes.getClasses(groupId, subjectId, classTypeId,
                                                 studyGroup.getSemester());
         studentList = dbHelper.students.getStudentsByGroupId(groupId);
@@ -97,6 +100,7 @@ public class BlankData {
         StudySubject studySubject = dbHelper.subjects.get(subjectId);
         if (studyGroup == null || studySubject == null) return false;
         studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        semester = studyGroup.getSemester();
         // The class type is not part of the summary, but stays chosen in the choice bar
         names = BlankSetup.Names.of(groupId, subjectId, classTypeId, studyGroup,
                                     studentList.size(), studySubject,
@@ -112,7 +116,10 @@ public class BlankData {
             if (entry.getClassId() != null) {
                 StudyClass studyClass = dbHelper.classes.get(entry.getClassId());
                 if (studyClass != null) {
-                    entry.setText(studyClass.getAbbr());
+                    // A class without a short title: its date, not an empty header
+                    String abbr = studyClass.getAbbr();
+                    entry.setText(abbr != null && !abbr.isEmpty() ? abbr
+                                          : ClassColumns.formatDate(context, studyClass.getDate()));
                 } else {
                     entry.setText(context.getString(R.string.summary_entry_deleted));
                 }

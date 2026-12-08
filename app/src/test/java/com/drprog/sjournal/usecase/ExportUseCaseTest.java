@@ -140,6 +140,42 @@ public class ExportUseCaseTest {
         assertNull(shadowOf(app.activity).getNextStartedActivityForResult());
     }
 
+    @Test
+    public void journal_savedAsCsv_forASpreadsheet() throws IOException {
+        assumeFalse(BuildConfig.IS_VERSION_FREE);
+        File csv = new File(app.context.getCacheDir(), "journal.csv");
+        csv.delete();
+        app.launch();
+
+        app.menu(R.id.menu_export_csv);
+        ShadowActivity.IntentForResult request =
+                shadowOf(app.activity).getNextStartedActivityForResult();
+        assertTrue("a file is asked for", request != null);
+        assertEquals("text/csv", request.intent.getType());
+        assertTrue(request.intent.getStringExtra(Intent.EXTRA_TITLE)
+                           .matches("IT-11_Math_Lab_\\d{4}-\\d{2}-\\d{2}\\.csv"));
+
+        pick(request, csv);
+        app.settle();
+
+        String text = new String(java.nio.file.Files.readAllBytes(csv.toPath()),
+                                 java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue("with a BOM, for Excel", text.startsWith("\uFEFF"));
+        assertTrue(text, text.contains("\r\n1;;Adams;Ann;;5;0\r\n"));
+        assertEquals(app.string(R.string.toast_blank_export_success), app.toast());
+    }
+
+    @Test
+    public void freeVersion_csv_offersTheProVersion() {
+        assumeTrue(BuildConfig.IS_VERSION_FREE);
+        app.launch();
+
+        app.menu(R.id.menu_export_csv);
+
+        assertTrue(app.fragment("dialog") instanceof VersionRestrictionDialog);
+        assertNull(shadowOf(app.activity).getNextStartedActivityForResult());
+    }
+
     private ShadowActivity.IntentForResult exportMenu() {
         app.menu(R.id.menu_export_img);
         ShadowActivity.IntentForResult request =

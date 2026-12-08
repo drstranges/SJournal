@@ -49,6 +49,7 @@
     <item android:id="@+id/menu_export" android:title="@string/menu_export" android:showAsAction="never" android:orderInCategory="16">
         <menu>
             <item android:id="@+id/menu_export_img" android:title="@string/menu_export_img" android:icon="@drawable/ic_menu_image" android:orderInCategory="1"/>
+            <item android:id="@+id/menu_export_csv" android:title="@string/menu_export_csv" android:icon="@drawable/ic_menu_sheet" android:orderInCategory="2"/>
 
         </menu>
     </item>

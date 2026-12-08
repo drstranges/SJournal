@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Export to CSV (full version): ⋮ → Export → To CSV saves the journal shown for a spreadsheet.
+  The first line is the group, subject, class type (or "Rating") and semester; then a row per
+  student with the number, Student ID, last, first and middle name, then a column per class
+  (its short title and date) with the marks as shown and the student's absences, and a last
+  row with the absences of each class. The rating gives each column's points, then Results
+  and Avg. Fields are separated by ";" and the file is UTF-8 with a BOM, so Excel shows
+  Cyrillic names right. The free version offers the full version instead.
 - Paste a list of students: ⋮ → Students → Import… (and "Import a list" on an empty journal)
   has Paste next to From a file. Rows copied from a spreadsheet keep their columns, and lines
   like "Potter Harry James" or "1. Potter Harry" from a document work too. The list can be

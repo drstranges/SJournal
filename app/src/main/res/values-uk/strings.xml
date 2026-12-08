@@ -252,6 +252,7 @@
     <string name="copy_into_clipboard">Скопіювати</string>
     <string name="toast_copied_to_clipboard">Скопійовано!</string>
     <string name="menu_export">Експорт</string>
+    <string name="menu_export_csv">Таблицею (.csv)</string>
     <string name="menu_export_img">Зображення (.png)</string>
     <string name="dialog_version_restriction_message">Не доступно в безкоштовній версії!</string>
 

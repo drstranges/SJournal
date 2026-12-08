@@ -12,7 +12,15 @@ import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.utils.BackgroundTasks;
 import com.drprog.sjournal.utils.RunUtils;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 /**
  * Exports the blank shown. The user picks the file first; the blank is then reloaded and
@@ -20,6 +28,7 @@ import com.drprog.sjournal.utils.RunUtils;
  */
 class BlankExport {
     static final int REQUEST_CODE_PICK_EXPORT_LOCATION = 302;
+    static final int REQUEST_CODE_PICK_CSV_LOCATION = 303;
 
     private static final String KEY_EXPORT_KEY = "KEY_EXPORT_KEY";
     private static final String KEY_EXPORT_FILE_URI = "KEY_EXPORT_FILE_URI";
@@ -49,11 +58,55 @@ class BlankExport {
 
     /** Asks where to save the blank as an image. */
     void exportImg(BlankSelection selection, boolean isSummary) {
+        String fileName = fileName(selection, isSummary);
+        if (fileName != null) pickLocationToSaveFile(fileName);
+    }
+
+    /** Asks where to save the blank as CSV, see {@link JournalCsv}. */
+    void exportCsv(BlankSelection selection, boolean isSummary) {
+        String fileName = fileName(selection, isSummary);
+        if (fileName == null) return;
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("text/csv");
+        intent.putExtra(Intent.EXTRA_TITLE, fileName + "_"
+                + new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date()) + ".csv");
+        fragment.startActivityForResult(intent, REQUEST_CODE_PICK_CSV_LOCATION);
+    }
+
+    /**
+     * Saves the blank shown as CSV into the file picked: loaded and written in the background,
+     * so it needn't be drawn.
+     */
+    void onCsvPicked(int resultCode, Intent data, BlankSelection selection, boolean isSummary) {
+        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) return;
+        final Uri uri = data.getData();
+        final Context context = fragment.getActivity().getApplicationContext();
+        final Long groupId = selection.groupId;
+        final Long subjectId = selection.subjectId;
+        final Long classTypeId = selection.classTypeId;
+        BackgroundTasks.execute(() -> {
+            BlankData blank = BlankData.load(context, groupId, subjectId, classTypeId, isSummary);
+            if (blank == null) return false;
+            String csv = JournalCsv.BOM + JournalCsv.of(context, blank);
+            try (OutputStream out = context.getContentResolver().openOutputStream(uri, "wt")) {
+                if (out == null) return false;
+                out.write(csv.getBytes(StandardCharsets.UTF_8));
+                return true;
+            } catch (IOException e) {
+                return false;
+            }
+        }, saved -> RunUtils.showToast(context, saved ? R.string.toast_blank_export_success
+                : R.string.error), e -> RunUtils.showToast(context, R.string.error));
+    }
+
+    /** "IT-11_Math_Lab" for the blank shown; null, with a toast, if none is. */
+    private String fileName(BlankSelection selection, boolean isSummary) {
         Context context = fragment.getActivity();
         if (selection.groupId == null || selection.subjectId == null ||
                 (selection.classTypeId == null && !isSummary)) {
             RunUtils.showToast(context, R.string.toast_blank_not_selected);
-            return;
+            return null;
         }
 
         String fileName = "";
@@ -72,8 +125,7 @@ class BlankExport {
                 fileName += "_" + classType.getAbbr();
             }
         }
-        if(fileName.isEmpty()) return;
-        pickLocationToSaveFile(fileName);
+        return fileName.isEmpty() ? null : fileName;
     }
 
     private void pickLocationToSaveFile(String filename) {
