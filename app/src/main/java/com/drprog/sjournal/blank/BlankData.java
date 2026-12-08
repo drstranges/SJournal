@@ -49,6 +49,16 @@ public class BlankData {
     }
 
     /**
+     * What a class is called in the rating: its short title, or its date if it has none, so
+     * it is never an empty header or an empty line to choose.
+     */
+    public static String classTitle(Context context, StudyClass studyClass) {
+        String abbr = studyClass.getAbbr();
+        return abbr != null && !abbr.trim().isEmpty() ? abbr
+                : ClassColumns.formatDate(context, studyClass.getDate());
+    }
+
+    /**
      * Loads a blank of classes, or the summary blank if {@code isSummary}. Call it off the main
      * thread.
      *
@@ -116,10 +126,7 @@ public class BlankData {
             if (entry.getClassId() != null) {
                 StudyClass studyClass = dbHelper.classes.get(entry.getClassId());
                 if (studyClass != null) {
-                    // A class without a short title: its date, not an empty header
-                    String abbr = studyClass.getAbbr();
-                    entry.setText(abbr != null && !abbr.isEmpty() ? abbr
-                                          : ClassColumns.formatDate(context, studyClass.getDate()));
+                    entry.setText(classTitle(context, studyClass));
                 } else {
                     entry.setText(context.getString(R.string.summary_entry_deleted));
                 }

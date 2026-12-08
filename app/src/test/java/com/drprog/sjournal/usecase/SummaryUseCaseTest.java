@@ -88,6 +88,32 @@ public class SummaryUseCaseTest {
     }
 
     @Test
+    public void classWithoutAShortTitle_isChosenByItsDate() throws Exception { // an empty line
+        long untitled = journal.addClass(null, "2026-09-15");
+        openSummary();
+
+        app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        form.select(R.id.spinner2, labType());
+
+        android.widget.Spinner classes = (android.widget.Spinner) form.view(R.id.spinner3);
+        String date = android.text.format.DateFormat.getDateFormat(app.context).format(
+                com.drprog.sjournal.db.TableClasses.dateFormat.parse("2026-09-15"));
+        int checked = 0;
+        for (int i = 0; i < classes.getCount(); i++) {
+            StudyClass item = (StudyClass) classes.getItemAtPosition(i);
+            String expected = item.getId() == untitled ? date : item.getAbbr();
+            assertFalse(expected.isEmpty());
+            assertEquals(expected, ((android.widget.TextView) classes.getAdapter()
+                    .getView(i, null, classes)).getText().toString());
+            assertEquals(expected, ((android.widget.TextView) classes.getAdapter()
+                    .getDropDownView(i, null, classes)).getText().toString());
+            checked++;
+        }
+        assertEquals("Absences, L1, L2 and the class without a short title", 4, checked);
+    }
+
+    @Test
     public void absences_turnedIntoPointsByARule() {
         journal.absent(bob, lab1);
         app.db().marks.delete(app.db().marks.get(bob, lab1).getId());

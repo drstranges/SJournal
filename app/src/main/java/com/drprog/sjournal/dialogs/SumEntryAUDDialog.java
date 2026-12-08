@@ -19,6 +19,7 @@ import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import com.drprog.sjournal.blank.BlankData;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.TableRules;
 import com.drprog.sjournal.db.entity.Rule;
@@ -457,9 +458,28 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         final List<StudyClass> classList = dbHelper.classes
                 .getClasses(argGroupId, argSubjectId, classTypeId, studyGroup.getSemester());
         classList.add(0, studyClass);
+        // A class without a short title shows its date, as in the rating's header
         ArrayAdapter<StudyClass> classAdapter =
                 new ArrayAdapter<StudyClass>(getActivity(), android.R.layout.simple_spinner_item,
-                                             classList);
+                                             classList) {
+                    @Override
+                    public View getView(int position, View convertView, ViewGroup parent) {
+                        return titled(super.getView(position, convertView, parent), position);
+                    }
+
+                    @Override
+                    public View getDropDownView(int position, View convertView,
+                            ViewGroup parent) {
+                        return titled(super.getDropDownView(position, convertView, parent),
+                                      position);
+                    }
+
+                    private View titled(View view, int position) {
+                        ((TextView) view).setText(
+                                BlankData.classTitle(getContext(), getItem(position)));
+                        return view;
+                    }
+                };
         classAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerClass.setAdapter(classAdapter);
         if (id != null) {
