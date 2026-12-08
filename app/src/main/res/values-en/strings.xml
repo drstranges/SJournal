@@ -111,6 +111,12 @@
     <string name="color">Color</string>
     <string name="dialog_color_choice">Select the color</string>
     <string name="dialog_class_add_title">New class</string>
+    <string name="roll_call_today">Today</string>
+    <string name="roll_call_add_class">Add class</string>
+    <string name="roll_call_hint">Tap who is absent.</string>
+    <string name="roll_call_hint_kinds">Tap who is absent. Each tap: %1$s → present.</string>
+    <string name="roll_call_absent_count">%1$d absent</string>
+    <string name="roll_call_present_count">· %1$d present</string>
     <string name="dialog_class_update_title">Edit class</string>
     <string name="dialog_class_delete_title">Delete class</string>
     <string name="create">Create</string>

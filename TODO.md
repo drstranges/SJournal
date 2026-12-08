@@ -160,6 +160,11 @@ Probably done already; check and close.
       the date for a class without one.
 - [x] 5.13 Student names start with a capital letter: the name fields use `textCapWords`
       (`res/layout/dialog_student.xml`).
+- [x] 5.16 Roll call: choose the kind of absence. With several absence symbols each tap on a
+      student puts the next one, e.g. "н" → "нп" → present again (`AbsenceSymbols.after`). The
+      dialog is titled "New class" with the date as a button, so a class with its absentees can
+      be added for another day, and counts the absent and the present
+      (`dialogs/AddClassWithAbsentDialog.java`).
 
 ### 6. Features
 

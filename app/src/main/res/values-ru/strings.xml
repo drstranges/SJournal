@@ -110,6 +110,12 @@
     <string name="color">Цвет</string>
     <string name="dialog_color_choice">Выбор цвета</string>
     <string name="dialog_class_add_title">Новое занятие</string>
+    <string name="roll_call_today">Сегодня</string>
+    <string name="roll_call_add_class">Добавить занятие</string>
+    <string name="roll_call_hint">Нажмите на тех, кого нет.</string>
+    <string name="roll_call_hint_kinds">Нажмите на тех, кого нет. Каждое нажатие: %1$s → присутствует.</string>
+    <string name="roll_call_absent_count">Отсутствуют: %1$d</string>
+    <string name="roll_call_present_count">· присутствуют: %1$d</string>
     <string name="dialog_class_update_title">Изменить занятие</string>
     <string name="dialog_class_delete_title">Удалить занятие</string>
     <string name="create">Создать</string>

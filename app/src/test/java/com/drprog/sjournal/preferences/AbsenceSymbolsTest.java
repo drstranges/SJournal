@@ -47,4 +47,16 @@ public class AbsenceSymbolsTest {
         assertEquals("нп", excused.getSymbol());
         assertEquals("нп", symbols.shownFor(excused));
     }
+
+    @Test
+    public void after_goesThroughTheKinds_thenBackToNone() {
+        AbsenceSymbols symbols = AbsenceSymbols.parse("н, нп", "a");
+        assertEquals("н", symbols.after(null));
+        assertEquals("нп", symbols.after("н"));
+        assertNull(symbols.after("нп"));
+
+        AbsenceSymbols single = AbsenceSymbols.parse("Н", "a");
+        assertEquals("Н", single.after(null));
+        assertNull(single.after("Н"));
+    }
 }

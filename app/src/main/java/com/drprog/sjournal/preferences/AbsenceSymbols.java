@@ -70,6 +70,15 @@ public final class AbsenceSymbols {
         return symbols.size() > 1;
     }
 
+    /**
+     * The symbol a tap puts after this one, where taps go through the kinds as in the roll
+     * call: the first after none (null), and none after the last.
+     */
+    public String after(String symbol) {
+        int next = symbol == null ? 0 : symbols.indexOf(symbol) + 1;
+        return next < symbols.size() ? symbols.get(next) : null;
+    }
+
     /** What an absence shows: its own symbol, or the first one for a plain absence. */
     public String shownFor(StudyMark absence) {
         String own = absence != null ? absence.getSymbol() : null;

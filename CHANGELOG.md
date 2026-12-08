@@ -46,6 +46,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   can give them different points, e.g. [ = н ] ⇒ -2 and [ = нп ] ⇒ 0.
 
 ### Changed
+- New class (the roll call) lets you choose the kind of absence. With several absence symbols
+  in Settings, each tap on a student puts the next one, e.g. "a" → "ea" → present again; with
+  one symbol a tap marks the absence, as before. The date is a button next to the title, so a
+  class with its absentees can be added for another day. Absent students are tinted and show
+  their symbol instead of the red and green rows, and a line above the buttons counts the
+  absent and the present.
 - Table style: Save saves to the current profile without asking for its name. "Save as…" makes
   a new profile, offering a free name like "My style 2". On Default, which stays as it is,
   Save asks for a new profile's name too.
