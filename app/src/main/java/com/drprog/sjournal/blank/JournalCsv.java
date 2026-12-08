@@ -33,7 +33,7 @@ import java.util.Map;
 final class JournalCsv {
     static final char SEPARATOR = ';';
     /** Lets Excel know the file is UTF-8: Cyrillic names show right. */
-    static final String BOM = "﻿";
+    static final String BOM = "\uFEFF";
 
     private JournalCsv() {
     }
