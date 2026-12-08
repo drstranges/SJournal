@@ -58,6 +58,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   class with its absentees can be added for another day. Absent students are tinted and show
   their symbol instead of the red and green rows, and a line above the buttons counts the
   absent and the present.
+- The student dialog always shows the Student ID field; left empty, the student has none.
+  Its switch and Settings → General → Student ID ("Enter Student ID manually") are gone: they
+  chose between typing the ID and a generated one, and no ID is generated any more.
 - Table style: Save saves to the current profile without asking for its name. "Save as…" makes
   a new profile, offering a free name like "My style 2". On Default, which stays as it is,
   Save asks for a new profile's name too.

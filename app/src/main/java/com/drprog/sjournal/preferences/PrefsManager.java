@@ -33,10 +33,6 @@ public class PrefsManager {
 //    // 2: dinamic scale
 //    // 3: user scale
 
-    public static final String PREFS_MANUAL_STUDENT_ID = "PREFS_MANUAL_STUDENT_ID";
-    // true: Manual
-    // false: Auto
-
     public static final String PREFS_CALENDAR_SYNC = "PREFS_CALENDAR_SYNC";
     // true: Sync with Calendar
     // false: No Sync

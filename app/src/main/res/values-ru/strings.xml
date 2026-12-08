@@ -71,8 +71,6 @@
     <string name="note">Примечание</string>
     <string name="note_hint">Любой текст</string>
     <string name="dialog_student_add_title">Новый студент</string>
-    <string name="preference_general_auto_student_id_summary">Определять id студента вручную</string>
-    <string name="preference_general_auto_student_id_title">ID студентов</string>
     <string name="preferences_header_general_title">Общие</string>
     <string name="preferences_header_general_summary">Общие настройки</string>
     <string name="dialog_student_add_group_not_selected">Укажите группу студента!</string>

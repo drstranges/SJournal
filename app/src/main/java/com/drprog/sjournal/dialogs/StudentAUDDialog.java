@@ -19,11 +19,9 @@ import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
-import android.widget.Switch;
 import android.widget.Toast;
 
 import com.drprog.sjournal.db.SQLiteJournalHelper;
@@ -32,7 +30,6 @@ import com.drprog.sjournal.db.TableStudents;
 import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
-import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.RunUtils;
 
@@ -50,7 +47,6 @@ public class StudentAUDDialog extends BaseAUDDialog {
     private Long argStudentId;
     private Long argGroupId;
 
-    private Switch viewSwitchId;
     /** The Student ID: any text, e.g. "A-1024"; not the key of the student in the DB. */
     private EditText viewId;
     private EditText viewLastName;
@@ -224,8 +220,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
                 new Student(null, lastName, firstName, middleName, email, phoneMob,
                             phoneHome,
                             note);
-        // The Student ID only if its field is shown
-        if (viewSwitchId.isChecked()) studentNew.setNumber(numberOf(viewId));
+        studentNew.setNumber(numberOf(viewId));
         long res = dbHelper.students.insert(studentNew);
         if (res == -1) {
             showNotify(null, R.string.error);
@@ -315,8 +310,8 @@ public class StudentAUDDialog extends BaseAUDDialog {
                 Student studentNew =
                         new Student(argStudentId, lastName, firstName, middleName, email,
                                     phoneMob, phoneHome, note);
-                // The Student ID as typed; switched off, the student has none
-                if (viewSwitchId.isChecked()) studentNew.setNumber(numberOf(viewId));
+                // The Student ID as typed; left empty, the student has none
+                studentNew.setNumber(numberOf(viewId));
                 long res = dbHelper.students.update(argStudentId, studentNew);
                 if ((res > 0) && (!selectedGroupList.isEmpty())) {
                     dbHelper.students.deleteStudentFromAllGroup(studentNew.getId());
@@ -352,8 +347,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
         }
 
         btnOk.setText(R.string.delete);
-        viewSwitchId.setChecked(false);
-        viewSwitchId.setEnabled(false);
+        viewId.setEnabled(false);
         viewFirstName.setEnabled(false);
         viewLastName.setEnabled(false);
         viewMiddleName.setEnabled(false);
@@ -401,7 +395,6 @@ public class StudentAUDDialog extends BaseAUDDialog {
         //Inflate Layout
         View v = inflater.inflate(R.layout.dialog_student, container, false);
         //Find Views
-        viewSwitchId = (Switch) v.findViewById(R.id.switchId);
         viewId = (EditText) v.findViewById(R.id.editId);
         viewLastName = (EditText) v.findViewById(R.id.editLastName);
         viewFirstName = (EditText) v.findViewById(R.id.editFirstName);
@@ -445,19 +438,6 @@ public class StudentAUDDialog extends BaseAUDDialog {
                 copyToClipboard(phone);
             }
         });
-        //SwitchIdSet
-        viewSwitchId.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                viewId.setEnabled(isChecked);
-                viewId.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-                // Switched off, the Student ID is taken off
-                if (!isChecked) viewId.setText(null);
-                viewNote.setLines(isChecked ? 4 : 3);
-            }
-        });
-        viewSwitchId.setChecked(PrefsManager.getInstance(getActivity()).getPrefs()
-                                        .getBoolean(PrefsManager.PREFS_MANUAL_STUDENT_ID, false));
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         allGroupsList = dbHelper.groups.getAll(TableGroups.KEY_CODE);
         checkedItems = new boolean[allGroupsList.size()];
@@ -524,8 +504,6 @@ public class StudentAUDDialog extends BaseAUDDialog {
                 checkedItems[i] = selectedGroupList.contains(allGroupsList.get(i));
             }
             viewId.setText(student.getNumber());
-            // The field is shown if the student has a Student ID, whatever the setting says
-            viewSwitchId.setChecked(student.getNumber() != null && !student.getNumber().isEmpty());
             viewLastName.setText(student.getLastName());
             viewFirstName.setText(student.getFirstName());
             viewMiddleName.setText(student.getMiddleName());

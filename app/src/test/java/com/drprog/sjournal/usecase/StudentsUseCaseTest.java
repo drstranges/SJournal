@@ -75,23 +75,8 @@ public class StudentsUseCaseTest {
     }
 
     @Test
-    public void studentId_switchedOff_isTakenOff() {
-        long brown = journal.student(0);
-        Student withId = app.db().students.get(brown);
-        withId.setNumber("A-1024");
-        app.db().students.update(brown, withId);
+    public void studentId_notTyped_isNone() {
         app.launch();
-
-        app.tap(app.studentCell(brown));
-        app.menuItem(UPDATE);
-        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
-        android.widget.Switch idSwitch = (android.widget.Switch) form.view(R.id.switchId);
-        idSwitch.setChecked(false);
-        idSwitch.setChecked(true);
-        assertEquals("switched off, the field was emptied", "", form.text(R.id.editId));
-        idSwitch.setChecked(false);
-        form.ok();
-        assertNull(app.db().students.get(brown).getNumber());
 
         app.menu(R.id.menu_student_add);
         app.form(BlankFragment.KEY_DIALOG_AUD)
@@ -116,29 +101,35 @@ public class StudentsUseCaseTest {
     }
 
     @Test
-    public void studentIdField_inTheEditDialog_shownIfTheStudentHasOne() {
+    public void studentIdField_isAlwaysShown() {
         long brown = journal.student(0);
         long adams = journal.addStudent("Adams", journal.groupId);
         Student withId = app.db().students.get(brown);
         withId.setNumber("A-1024");
         app.db().students.update(brown, withId);
-        app.launch(); // "Enter Student ID manually" is off
+        app.launch();
 
         app.tap(app.studentCell(brown));
         app.menuItem(UPDATE);
         JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
-        assertTrue(((android.widget.Switch) form.view(R.id.switchId)).isChecked());
         assertEquals(android.view.View.VISIBLE, form.view(R.id.editId).getVisibility());
         assertEquals("A-1024", form.text(R.id.editId));
         form.view(R.id.button_cancel).performClick();
 
-        // On, but Adams has none: hidden
-        app.givenPref(PrefsManager.PREFS_MANUAL_STUDENT_ID, true);
+        // Adams has none: shown, empty
         app.tap(app.studentCell(adams));
         app.menuItem(UPDATE);
         form = app.form(BlankFragment.KEY_DIALOG_AUD);
-        assertFalse(((android.widget.Switch) form.view(R.id.switchId)).isChecked());
-        assertEquals(android.view.View.GONE, form.view(R.id.editId).getVisibility());
+        assertEquals(android.view.View.VISIBLE, form.view(R.id.editId).getVisibility());
+        assertTrue(form.view(R.id.editId).isEnabled());
+        assertEquals("", form.text(R.id.editId));
+        form.view(R.id.button_cancel).performClick();
+
+        // A new student
+        app.menu(R.id.menu_student_add);
+        form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        assertEquals(android.view.View.VISIBLE, form.view(R.id.editId).getVisibility());
+        assertTrue(form.view(R.id.editId).isEnabled());
     }
 
     @Test
@@ -211,12 +202,11 @@ public class StudentsUseCaseTest {
     }
 
     @Test
-    public void studentId_typedInIfSetInSettings_anyText_notUnique() {
+    public void studentId_typedIn_anyText_notUnique() {
         long brown = journal.student(0);
         Student withId = app.db().students.get(brown);
         withId.setNumber("A-1");
         app.db().students.update(brown, withId);
-        app.givenPref(PrefsManager.PREFS_MANUAL_STUDENT_ID, true);
         app.launch();
 
         app.menu(R.id.menu_student_add);
@@ -421,7 +411,6 @@ public class StudentsUseCaseTest {
         Student withId = app.db().students.get(brown);
         withId.setNumber("A-1024");
         app.db().students.update(brown, withId);
-        app.givenPref(PrefsManager.PREFS_MANUAL_STUDENT_ID, true);
         app.launch();
 
         app.tap(app.studentCell(brown));
@@ -443,7 +432,6 @@ public class StudentsUseCaseTest {
     @Test
     public void studentIdNumber_keptAsItIs_isNotTaken() {
         long brown = journal.student(0);
-        app.givenPref(PrefsManager.PREFS_MANUAL_STUDENT_ID, true);
         app.launch();
 
         app.tap(app.studentCell(brown));

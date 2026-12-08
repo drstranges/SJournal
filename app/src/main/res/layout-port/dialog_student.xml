@@ -13,12 +13,9 @@
             android:padding="@dimen/padding_4dp"
             >
 
-            <Switch
-                android:id="@+id/switchId"
-                android:layout_width="fill_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:singleLine="true"
                 android:text="@string/student_id"
                 android:textAppearance="?android:attr/textAppearanceSmall"
                 android:textStyle="bold"/>
@@ -235,6 +232,7 @@
 
             <EditText
                 android:id="@+id/editNote"
+                android:lines="4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"

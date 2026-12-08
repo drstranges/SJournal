@@ -69,8 +69,6 @@
     <string name="note">Note</string>
     <string name="note_hint">Any text</string>
     <string name="dialog_student_add_title">New student</string>
-    <string name="preference_general_auto_student_id_summary">Enter Student ID manually</string>
-    <string name="preference_general_auto_student_id_title">Student ID</string>
     <string name="preferences_header_general_title">General</string>
     <string name="preferences_header_general_summary">General Settings</string>
     <string name="dialog_student_add_group_not_selected">Select groups!</string>
