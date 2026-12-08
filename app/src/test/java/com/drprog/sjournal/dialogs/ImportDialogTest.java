@@ -14,6 +14,7 @@ import android.text.Spanned;
 import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.ListView;
 
@@ -224,6 +225,85 @@ public class ImportDialogTest {
 
         assertEquals("Шевченко Тарас\nУкраїнка Леся", text());
         assertEquals(2, listedStudents());
+    }
+
+    @Test
+    public void pasteAboveOtherLines_keepsThemApart() { // was one student of two
+        copy("Шевченко Тарас");
+        dialog().getView().findViewById(R.id.pasteButton).performClick();
+        ((EditText) dialog().getView().findViewById(R.id.importText)).setSelection(0);
+        copy("Українка Леся");
+        dialog().getView().findViewById(R.id.pasteButton).performClick();
+        runAllTasks();
+
+        assertEquals("Українка Леся\nШевченко Тарас", text());
+        assertEquals(2, listedStudents());
+    }
+
+    @Test
+    public void anotherGroupChosen_noImportUntilTheListIsCheckedAgainstIt() {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
+        long id = dbHelper.students.insert(
+                new Student(null, "Шевченко", "Тарас", null, null, null, null, null));
+        dbHelper.students.insertStudentInGroup(id, groupId);
+        copy("Шевченко Тарас\nУкраїнка Леся");
+        dialog().getView().findViewById(R.id.pasteButton).performClick();
+        runAllTasks();
+        assertEquals(context.getString(R.string.import_summary, 1, 1), summary());
+
+        Spinner groups = (Spinner) dialog().getView().findViewById(R.id.spinner3);
+        int other = groups.getSelectedItemPosition() == 0 ? 1 : 0;
+        long otherGroupId = ((StudyGroup) groups.getItemAtPosition(other)).getId();
+        int before = dbHelper.students.getStudentsByGroupId(otherGroupId).size();
+        groups.setSelection(other);
+        groups.getOnItemSelectedListener().onItemSelected(groups, null, other, other);
+
+        assertFalse("the list is of the group before",
+                    dialog().getView().findViewById(R.id.button_ok).isEnabled());
+        runAllTasks();
+        assertEquals("nobody is in the other group yet",
+                     context.getString(R.string.import_summary, 2, 0), summary());
+        dialog().getView().findViewById(R.id.button_ok).performClick();
+        runAllTasks();
+
+        assertEquals(before + 2, dbHelper.students.getStudentsByGroupId(otherGroupId).size());
+        assertEquals("the group before is as it was", 1, studentsInGroup());
+    }
+
+    @Test
+    public void whileAFileIsRead_theTextIsLocked_andAnEditWaitingDoesNotDropIt() {
+        EditText box = (EditText) dialog().getView().findViewById(R.id.importText);
+        View progress = dialog().getView().findViewById(R.id.progressBar);
+        box.setText("Шевченко Тарас"); // to be read when typing pauses
+
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+        assertFalse(box.isEnabled());
+        assertFalse(dialog().getView().findViewById(R.id.pasteButton).isEnabled());
+        assertEquals(View.VISIBLE, progress.getVisibility());
+        shadowOf(Looper.getMainLooper()).idleFor(
+                Duration.ofMillis(ImportDialog.EDIT_DELAY_MS));
+        runAllTasks();
+
+        assertEquals("the file, not the text before", STUDENTS_IN_FILE, listedStudents());
+        assertEquals(View.GONE, progress.getVisibility());
+        assertTrue(box.isEnabled());
+        assertTrue(dialog().getView().findViewById(R.id.pasteButton).isEnabled());
+    }
+
+    @Test
+    public void rotatedWhileAFileIsRead_theFileIsShownAllTheSame() {
+        dialog().onActivityResult(301, Activity.RESULT_OK, new Intent().setData(file));
+
+        controller.recreate();
+        idle();
+        assertEquals(View.VISIBLE,
+                     dialog().getView().findViewById(R.id.progressBar).getVisibility());
+        runAllTasks();
+
+        assertEquals(STUDENTS_IN_FILE, listedStudents());
+        assertEquals(View.GONE,
+                     dialog().getView().findViewById(R.id.progressBar).getVisibility());
+        assertTrue(dialog().getView().findViewById(R.id.importText).isEnabled());
     }
 
     @Test

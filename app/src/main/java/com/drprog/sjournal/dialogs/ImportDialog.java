@@ -64,6 +64,8 @@ public class ImportDialog extends BaseDialogFragment {
     private int encodingPos;
     /** Only the latest reading of the list is shown. */
     private int readingNumber;
+    /** A file is being read: its text will replace the text box's, which is locked meanwhile. */
+    private boolean readingFile;
     private boolean isImporting;
     private volatile boolean isImportCancelled;
     private String pendingImportResult;
@@ -173,7 +175,13 @@ public class ImportDialog extends BaseDialogFragment {
             Long groupId = groupList.get(position).getId();
             if (groupId.equals(selectedGroupId)) return;
             selectedGroupId = groupId;
-            if (importText.length() > 0) readText();
+            // Not until the list is read again: its statuses are of the group before
+            btnOk.setEnabled(false);
+            if (readingFile) {
+                readFile();
+            } else if (importText.length() > 0) {
+                readText();
+            }
         }));
 
         adapterListView = new StudentImportListAdapter(getActivity(), studentList);
@@ -192,7 +200,9 @@ public class ImportDialog extends BaseDialogFragment {
 
             @Override
             public void afterTextChanged(Editable s) {
-                if (settingText) return;
+                // Not an edit: the file's text being set, or, while a file is read (the box is
+                // locked then), the text restored after a rotation. It would drop the file
+                if (settingText || readingFile) return;
                 // Not the list being imported any more
                 readingNumber++;
                 btnOk.setEnabled(false);
@@ -205,6 +215,9 @@ public class ImportDialog extends BaseDialogFragment {
 
         if (isImporting) {
             preImportExecute();
+        } else if (readingFile) {
+            // Rotated while a file was being read: its text had no views to go to
+            readFile();
         }
     }
 
@@ -248,19 +261,23 @@ public class ImportDialog extends BaseDialogFragment {
                                            importText.getSelectionEnd()));
         String insert = text.toString();
         if (start > 0 && editable.charAt(start - 1) != '\n') insert = "\n" + insert;
+        if (end < editable.length() && editable.charAt(end) != '\n' && !insert.endsWith("\n")) {
+            insert += "\n";
+        }
         editable.replace(start, end, insert);
         readText();
     }
 
     /** Reads the file into the text box and lists its students. */
     private void readFile() {
+        // An edit waiting to be read would make this reading stale, and the file be dropped
+        importText.removeCallbacks(readEditedText);
         clearLists();
         encodingRow.setVisibility(View.VISIBLE);
         String charsetName = (String) spinnerEncoding.getSelectedItem();
         if (charsetName == null) charsetName = "UTF-8";
 
-        progressBar.setIndeterminate(true);
-        progressBar.setVisibility(View.VISIBLE);
+        showReadingFile(true);
         final int number = ++readingNumber;
         final String charset = charsetName;
         final Uri uri = fileUri;
@@ -275,9 +292,9 @@ public class ImportDialog extends BaseDialogFragment {
             }
             return new Preview(text, dbHelper, groupId);
         }, preview -> {
+            // Stale: a newer reading of the file shows it. No views: it is read again with them
             if (getView() == null || number != readingNumber) return;
-            progressBar.setIndeterminate(false);
-            progressBar.setVisibility(View.GONE);
+            showReadingFile(false);
             settingText = true;
             importText.setText(preview.text);
             settingText = false;
@@ -288,9 +305,21 @@ public class ImportDialog extends BaseDialogFragment {
         }, null);
     }
 
+    /**
+     * The progress bar while a file is read. The text box and Paste are locked then: the
+     * file's text replaces the box's, and an edit would only make the reading stale.
+     */
+    private void showReadingFile(boolean reading) {
+        readingFile = reading;
+        progressBar.setIndeterminate(reading);
+        progressBar.setVisibility(reading ? View.VISIBLE : View.GONE);
+        importText.setEnabled(!reading);
+        pasteButton.setEnabled(!reading);
+    }
+
     /** Lists the students of the text box. */
     private void readText() {
-        if (getView() == null || isImporting) return;
+        if (getView() == null || isImporting || readingFile) return;
         importText.removeCallbacks(readEditedText);
         final int number = ++readingNumber;
         final String text = importText.getText().toString();
@@ -413,6 +442,13 @@ public class ImportDialog extends BaseDialogFragment {
             return;
         }
         final long groupId = ((StudyGroup) o).getId();
+        if (selectedGroupId == null || groupId != selectedGroupId) {
+            // The list was checked against another group: read it again first
+            selectedGroupId = groupId;
+            btnOk.setEnabled(false);
+            readText();
+            return;
+        }
         if (isImporting) return;
         isImporting = true;
         isImportCancelled = false;
