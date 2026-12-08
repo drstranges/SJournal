@@ -145,7 +145,9 @@ public class SummaryEntry extends BaseJournalEntity {
 
     /**
      * Points of a class's cell: a mark as it is when there are no rules; else the first rule
-     * that matches, or {@link #getOtherwise()}. An empty cell or an absence is matched by text
+     * that matches, or {@link #getOtherwise()}. A mark tries every rule, the text ones too: a
+     * 5 is not "Н", so "≠ Н" matches it (up to v0.11.0 marks skipped text rules; kept on
+     * purpose, so the order of rules matters). An empty cell or an absence is matched by text
      * rules only (e.g. "≠ +" or "= Н"), then gets "otherwise" too. Without "otherwise", a cell
      * that no rule matched has no points: it doesn't lower the average.
      *

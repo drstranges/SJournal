@@ -52,6 +52,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In the rating, an empty cell or an absence gets the "otherwise" points, or none when the
   column has no "otherwise": then it no longer lowers the average, so a 5 and an absence
   average 5, not 2.5. Text rules match them, e.g. [ = н ] ⇒ -2; a rule with a number doesn't.
+- In the rating, a mark is matched by text rules with ≠ too: a 5 is not "н", so [ ≠ н ] ⇒ 1
+  now gives it 1 point. Before, marks skipped text rules, and a column with only that rule
+  gave a mark 0. Ratings with such a rule before the rules for marks change: with
+  [ ≠ + ] ⇒ 0, [ = 5 ] ⇒ 10 a 5 gets 0, not 10. Add the rules for marks first.
 - A rating cell with 0 points shows "0", not an empty cell, and counts in the average. The
   average is empty when a student has no cells with points.
 - A rating column of absences without rules shows the number of absences but doesn't add it
