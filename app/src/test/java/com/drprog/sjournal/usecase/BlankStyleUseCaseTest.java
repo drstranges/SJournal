@@ -342,6 +342,29 @@ public class BlankStyleUseCaseTest {
     }
 
     @Test
+    public void styleChangedWhileSaving_theChangeStays_stillToBeSaved() { // it was dropped
+        setNameStyle(20, 200, BOLD);
+        saveProfile("Large");
+        setNameStyle(24, 200, BOLD);
+        int red = app.context.getResources().getIntArray(R.array.colors_value)[3];
+
+        styleView(R.id.button_save).performClick(); // saved in the background, not yet
+        shadowOf(Looper.getMainLooper()).idle();
+        Spinner colours = (Spinner) styleView(R.id.spinner1);
+        colours.setSelection(3);
+        colours.getOnItemSelectedListener()
+                .onItemSelected(colours, null, 3, colours.getItemIdAtPosition(3));
+        app.settle();
+
+        assertEquals(app.string(R.string.dialog_profile_save_success), app.toast());
+        assertEquals("the colour chosen meanwhile is still shown", red,
+                     ((ColorDrawable) app.blankLayout().getChildAt(0).getBackground())
+                             .getColor());
+        assertTrue("and still to be saved", isEditedPrompted());
+        assertEquals(24f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
     public void profileChanged_savedToIt_withoutAskingTheName() {
         setNameStyle(20, 200, BOLD);
         saveProfile("Large");
