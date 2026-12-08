@@ -181,21 +181,38 @@ public class MarkAUDDialog extends BaseAUDDialog {
         return rootView;
     }
 
+    /**
+     * "Potter H. J. - L1 (2026-09-01)": the student, then the class. A class without a short
+     * title is its date alone, "Potter H. J. - 2026-09-01". A name that is empty, as a middle
+     * name imported from a file with that column empty, has no initial.
+     */
+    static String title(Student student, StudyClass studyClass) {
+        StringBuilder sb = new StringBuilder(student.getLastName() != null
+                                                     ? student.getLastName().trim() : "");
+        appendInitial(sb, student.getFirstName());
+        appendInitial(sb, student.getMiddleName());
+        String abbr = studyClass.getAbbr() != null ? studyClass.getAbbr().trim() : "";
+        String date = studyClass.getDate() != null ? studyClass.getDate() : "";
+        sb.append(" - ");
+        if (abbr.isEmpty()) {
+            sb.append(date);
+        } else {
+            sb.append(abbr);
+            if (!date.isEmpty()) sb.append(" (").append(date).append(")");
+        }
+        return sb.toString();
+    }
+
+    private static void appendInitial(StringBuilder sb, String name) {
+        String trimmed = name != null ? name.trim() : "";
+        if (!trimmed.isEmpty()) sb.append(' ').append(trimmed.charAt(0)).append('.');
+    }
+
     @Override
     protected View dlgAUD(int dialogType, LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
 
-        if (getDialog() != null) {
-            final StringBuilder sb = new StringBuilder(student.getLastName());
-            sb.append(' ');
-            sb.append(student.getFirstName().charAt(0)).append(". ");
-            if (student.getMiddleName() != null) {
-                sb.append(student.getMiddleName().charAt(0)).append('.');
-            }
-            sb.append(" - ").append(studyClass.getAbbr());
-            sb.append(" (").append(studyClass.getDate()).append(")");
-            getDialog().setTitle(sb.toString());
-        }
+        if (getDialog() != null) getDialog().setTitle(title(student, studyClass));
         //Inflate Layout
         View v = inflater.inflate(R.layout.dialog_mark, container, false);
         //Find Views
@@ -317,7 +334,10 @@ public class MarkAUDDialog extends BaseAUDDialog {
         String defaultSymbol = null;
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         StudyMark studyMark = dbHelper.marks.get(argStudentId, argClassId);
-        if (studyMark != null) defaultSymbol = studyMark.getSymbol();
+        // Not a kind of absence, e.g. "нп": OK would save it as a symbol, no longer an absence
+        if (studyMark != null && studyMark.getType() == StudyMark.TYPE_SYMBOL) {
+            defaultSymbol = studyMark.getSymbol();
+        }
         final EditText editText = new EditText(getActivity());
         editText.setId(android.R.id.edit);
         editText.setHint(R.string.dialog_mark_symbol_enter_hint);
