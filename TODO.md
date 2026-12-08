@@ -18,12 +18,6 @@ None open.
 
 - [ ] 5.2 Automatic backups. Name backup files from the date and time instead of asking for a
       name, which can't reuse an existing one anyway.
-- [ ] 5.3 Letters in student ID numbers (also asked in Play reviews). The ID typed in
-      the student dialog is the `students` primary key that marks and group membership refer to,
-      so it can't become text. Add an optional text "Student number" column instead (e.g.
-      `A-1024`): DB upgrade, student dialog, CSV import, and where names are shown. Keep the
-      integer key internal and consider hiding the ID switch. Since `d595795` the ID field takes
-      whole numbers only.
 - [ ] 5.15 Hide a student from the current semester instead of deleting them: a student who
       left is kept in the journals of past semesters but no longer listed in the new one. Now a
       student is in a group for all its semesters (`GroupManagement` has no semester), so taking
@@ -153,6 +147,12 @@ Probably done already; check and close.
 - [x] 5.9 Saving a style asked for the profile name every time. Save now saves to the current
       profile; "Save as…" asks for a new name, and so does Save on Default
       (`blank/BlankStyleFragment.java`).
+- [x] 5.3 Letters in Student IDs (also asked in Play reviews). The Student ID in the student
+      dialog is any text now, e.g. `A-1024`, and doesn't have to be unique; the key that marks
+      and groups refer to is the app's own and isn't shown. DB version 6 adds
+      `Students.Number` and copies each student's old ID into it. The list import takes it
+      from a first column with a digit; Settings → Blank → Student IDs shows it after the name
+      in the journal.
 - [x] 5.4 Kinds of absence: Settings → Blank → Absence symbols takes several, separated by
       commas, e.g. "н, нп" for an excused absence. With more than one, the absence tile of the
       mark picker opens a list of them. A plain absence (the first) is stored without a symbol;

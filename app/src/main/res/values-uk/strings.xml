@@ -21,6 +21,8 @@
     <string name="preference_blank_symbol_format_dialog_title">Формат тексту</string>
     <string name="dialog_absence_kind_title">Відсутність</string>
     <string name="error_absence_symbol_too_long">Не збережено: «%1$s» довше за %2$d символи</string>
+    <string name="preference_blank_student_id_title">ID студентів</string>
+    <string name="preference_blank_student_id_summary">Показувати ID студента після імені, наприклад Іваненко І. · A-1024</string>
     <string name="preference_blank_absent_symbol_title">Символи відсутності</string>
     <string name="preference_blank_absent_symbol_summary">Через кому, наприклад н, нп для відсутності з поважної причини. Перший — просто відсутність; до 3 символів кожен</string>
     <string name="preferences_title">Налаштування</string>
@@ -52,8 +54,8 @@
     <string name="dialog_subject_delete_title">Видалити дисципліну</string>
 
     <string name="dialog_student_delete_are_you_sure">Будуть видалені всі записи, пов\'язані зі студентом у всіх групах!\nВсе одно видаляти?</string>
-    <string name="student_id">Номер залікової книжки</string>
-    <string name="student_id_hint">id студента</string>
+    <string name="student_id">ID студента</string>
+    <string name="student_id_hint">наприклад A-1024</string>
     <string name="name_last">Прізвище</string>
     <string name="name_last_hint">Введіть прізвище студента</string>
     <string name="name_first">Ім\'я </string>
@@ -73,8 +75,6 @@
     <string name="preference_general_auto_student_id_title">ID студентів</string>
     <string name="preferences_header_general_title">Загальні</string>
     <string name="preferences_header_general_summary">Загальні налаштування</string>
-    <string name="error_student_id_exist">ID вже використаний! Введіть інше значення!</string>
-    <string name="error_student_id_invalid">ID має бути цілим числом, більшим за 0!</string>
     <string name="dialog_student_add_group_not_selected">Вкажіть групу студента!</string>
     <string name="dialog_student_select_groups_title">Групи студента</string>
     <string name="dialog_student_update_title">Змінити студента</string>
@@ -157,7 +157,7 @@
     <string name="dialog_encode">Кодування:</string>
     <string name="dialog_group_list_empty">Список порожній…</string>
     <string name="dialog_import_group_not_selected">Група не вибрана!\nІмпорт не можливий!</string>
-    <string name="dialog_result_format">Імпортовано %1$d з %2$d.\nЗгенеровано %3$d нових id для студентів!\n\nПравила імпорту:\n- записи, що містять помилки, імпортовані не будуть!\n- при збігу id студента з наявними в базі, запис доданий не буде!\n-для записів без id останні будуть згенеровані автоматично з випадкових чисел!</string>
+    <string name="dialog_result_format">Імпортовано %1$d з %2$d.</string>
     <string name="dialog_import_successful">Імпорт завершено!</string>
     <string name="dialog_import_data_empty">Дані про студентів не розпізнано…\nПеревірте структуру файлу!</string>
     <string name="menu_blank_style">Стиль таблиці</string>
@@ -315,13 +315,11 @@
     <string name="import_paste">Вставити</string>
     <string name="import_from_file">З файлу</string>
     <string name="import_text_hint">Один студент на рядок: прізвище, ім\'я, по батькові. Щоб додати й примітки, розділіть стовпці «;» або вставте рядки з таблиці.</string>
-    <string name="import_empty_list">Вставте список, скопійований з таблиці чи документа, або виберіть файл CSV.\n\nСтовпці по порядку: ID (необов\'язково), прізвище, ім\'я, по батькові, e-mail, телефон 1, телефон 2, примітка. Розділені табуляцією, «;» або «,». Наприклад:\nШевченко; Тарас; Григорович; taras@example.com; ; ; Староста</string>
+    <string name="import_empty_list">Вставте список, скопійований з таблиці чи документа, або виберіть файл CSV.\n\nСтовпці по порядку: ID студента, як-от A-1024 (необов\'язково), прізвище, ім\'я, по батькові, e-mail, телефон 1, телефон 2, примітка. Розділені табуляцією, «;» або «,». Наприклад:\nШевченко; Тарас; Григорович; taras@example.com; ; ; Староста</string>
     <string name="import_clipboard_empty">Нічого вставити: спершу скопіюйте список.</string>
     <string name="import_summary">Буде імпортовано: %1$d. Пропущено: %2$d.</string>
     <string name="import_status_in_group">Вже є в цій групі</string>
     <string name="import_status_listed_twice">Повторюється у списку</string>
-    <string name="import_status_id_used">Цей ID вже використаний</string>
-    <string name="import_status_id_invalid">ID має бути цілим числом, більшим за 0</string>
     <string name="import_status_no_name">Потрібні прізвище та ім\'я</string>
     <string name="student_save_and_next">Зберегти й далі</string>
     <string name="student_added">Додано: %1$s</string>

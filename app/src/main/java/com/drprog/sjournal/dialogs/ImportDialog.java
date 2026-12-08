@@ -347,8 +347,8 @@ public class ImportDialog extends BaseDialogFragment {
     }
 
     /**
-     * A STATUS_ of {@link StudentImportListAdapter} for each student: invalid; with the ID of a
-     * student in the DB; already in the group, by name; listed before, by name or ID; or OK.
+     * A STATUS_ of {@link StudentImportListAdapter} for each student: invalid; already in the
+     * group, by name; listed before, by name; or OK. Student IDs don't have to be unique.
      */
     static int[] statuses(SQLiteJournalHelper dbHelper, List<Student> students, Long groupId) {
         Set<String> inGroup = new HashSet<String>();
@@ -358,19 +358,15 @@ public class ImportDialog extends BaseDialogFragment {
             }
         }
         Set<String> listed = new HashSet<String>();
-        Set<Long> listedIds = new HashSet<Long>();
         int[] statuses = new int[students.size()];
         for (int i = 0; i < students.size(); i++) {
             Student student = students.get(i);
             String key = nameKey(student);
-            Long id = student.getId();
             if (student.isValid() != Student.CODE_VALID) {
                 statuses[i] = StudentImportListAdapter.STATUS_INVALID;
-            } else if (id != null && dbHelper.students.exists(id)) {
-                statuses[i] = StudentImportListAdapter.STATUS_ID_USED;
             } else if (inGroup.contains(key)) {
                 statuses[i] = StudentImportListAdapter.STATUS_IN_GROUP;
-            } else if (!listed.add(key) || (id != null && !listedIds.add(id))) {
+            } else if (!listed.add(key)) {
                 statuses[i] = StudentImportListAdapter.STATUS_LISTED_TWICE;
             } else {
                 statuses[i] = StudentImportListAdapter.STATUS_OK;
@@ -446,8 +442,7 @@ public class ImportDialog extends BaseDialogFragment {
                         });
                     }
                 });
-                return String.format(resultFormat, result.numImported, listed,
-                                     result.numGeneratedId);
+                return String.format(resultFormat, result.numImported, listed);
             } catch (SQLException e) {
                 e.printStackTrace();
                 return errorText;
@@ -526,7 +521,6 @@ public class ImportDialog extends BaseDialogFragment {
 
     static class ImportResult {
         int numImported;
-        int numGeneratedId;
     }
 
     /**
@@ -546,13 +540,11 @@ public class ImportDialog extends BaseDialogFragment {
                 for (int pos = 0; pos < students.size(); pos++) {
                     if (progress.isCancelled()) break;
                     Student student = students.get(pos);
-                    if (student.isValid() == Student.CODE_VALID
-                            && !dbHelper.students.exists(student.getId())) {
+                    if (student.isValid() == Student.CODE_VALID) {
                         long studentId = dbHelper.students.insert(student);
                         if (studentId != -1) {
                             if (dbHelper.students.insertStudentInGroup(studentId, groupId) != -1) {
                                 result.numImported++;
-                                if (student.getId() == null) result.numGeneratedId++;
                             } else {
                                 // Don't leave a student without a group
                                 dbHelper.students.delete(studentId);

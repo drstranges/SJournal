@@ -52,14 +52,14 @@ public class ImportStudentsTest {
     public void importsValidNewStudentsIntoGroup() {
         List<Student> students = newStudents(30);
         Student existing = dbHelper.students.getAll(null).get(0);
-        students.add(new Student(existing.getId(), "Вже", "Є", null, null, null, null, null));
         students.add(new Student(null, "", "Без прізвища", null, null, null, null, null));
-        students.add(new Student(777001L, "Коваль", "Ірина", null, null, null, null, null));
+        Student sameId = new Student(null, "Коваль", "Ірина", null, null, null, null, null);
+        sameId.setNumber(existing.getNumber()); // Student IDs don't have to be unique
+        students.add(sameId);
 
         ImportDialog.ImportResult result = importStudents(students, new Progress());
 
         assertEquals(31, result.numImported);
-        assertEquals(30, result.numGeneratedId);
         assertEquals(31, dbHelper.students.getStudentsByGroupId(groupId).size());
         assertEquals(studentsBefore + 31, dbHelper.students.getAll(null).size());
         assertFalse(dbHelper.isFrozen());

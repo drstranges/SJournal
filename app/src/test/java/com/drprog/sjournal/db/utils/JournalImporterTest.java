@@ -31,7 +31,8 @@ public class JournalImporterTest {
         Student student = parseOne("12;Шевченко;Тарас;Григорович;taras@example.com;"
                                            + "+38 (050) 123-45-67;044 123 45 67;Поет");
 
-        assertEquals(Long.valueOf(12), student.getId());
+        assertNull("the key is the app's own", student.getId());
+        assertEquals("12", student.getNumber());
         assertEquals("Шевченко", student.getLastName());
         assertEquals("Тарас", student.getFirstName());
         assertEquals("Григорович", student.getMiddleName());
@@ -52,6 +53,28 @@ public class JournalImporterTest {
     }
 
     @Test
+    public void studentId_isAFirstColumnWithADigit() {
+        Student withLetters = parseOne("A-1024;Шевченко;Тарас;Григорович");
+        assertNull(withLetters.getId());
+        assertEquals("A-1024", withLetters.getNumber());
+        assertEquals("Шевченко", withLetters.getLastName());
+        assertEquals("Григорович", withLetters.getMiddleName());
+
+        Student tabs = parseOne("КН-7/24\tШевченко\tТарас");
+        assertEquals("КН-7/24", tabs.getNumber());
+        assertEquals("Тарас", tabs.getFirstName());
+
+        Student bySpaces = parseOne("A-1024 Шевченко Тарас Григорович");
+        assertEquals("A-1024", bySpaces.getNumber());
+        assertEquals("Шевченко", bySpaces.getLastName());
+        assertEquals("Григорович", bySpaces.getMiddleName());
+
+        Student none = parseOne("Шевченко;Тарас");
+        assertNull(none.getNumber());
+        assertEquals("Шевченко", none.getLastName());
+    }
+
+    @Test
     public void withoutId() {
         Student student = parseOne("Шевченко;Тарас;;;;;Поет");
 
@@ -67,7 +90,7 @@ public class JournalImporterTest {
     public void commaSeparated() {
         Student student = parseOne("7,Шевченко,Тарас");
 
-        assertEquals(Long.valueOf(7), student.getId());
+        assertEquals("7", student.getNumber());
         assertEquals("Шевченко", student.getLastName());
         assertEquals("Тарас", student.getFirstName());
     }
@@ -83,7 +106,7 @@ public class JournalImporterTest {
     @Test
     public void leadingEmptyColumnsAreSkipped() {
         Student withId = parseOne(";;12;Шевченко;Тарас");
-        assertEquals(Long.valueOf(12), withId.getId());
+        assertEquals("12", withId.getNumber());
         assertEquals("Шевченко", withId.getLastName());
         assertEquals("Тарас", withId.getFirstName());
 
@@ -133,7 +156,7 @@ public class JournalImporterTest {
     public void spacesAroundFieldsAreTrimmed() {
         Student student = parseOne(" 12 ; Шевченко ; Тарас ;; taras@example.com ");
 
-        assertEquals(Long.valueOf(12), student.getId());
+        assertEquals("12", student.getNumber());
         assertEquals("Шевченко", student.getLastName());
         assertEquals("Тарас", student.getFirstName());
         assertEquals("taras@example.com", student.getEmail());
@@ -143,11 +166,12 @@ public class JournalImporterTest {
     }
 
     @Test
-    public void idTooBigForLong_isShownAsInvalidId() {
+    public void longStudentId_isText_asItIs() {
         Student student = parseOne("123456789012345678901;Шевченко;Тарас");
 
-        assertEquals("the column is still the ID", "Шевченко", student.getLastName());
-        assertEquals(Student.CODE_ERROR_ID, student.isValid());
+        assertEquals("123456789012345678901", student.getNumber());
+        assertEquals("Шевченко", student.getLastName());
+        assertEquals(Student.CODE_VALID, student.isValid());
     }
 
     @Test
@@ -156,7 +180,7 @@ public class JournalImporterTest {
         Student student = parseOne("\"12\";\"Шевченко\";\"Тарас\";;;;;"
                                            + "\"Поет; художник, \"\"Кобзар\"\"\"");
 
-        assertEquals(Long.valueOf(12), student.getId());
+        assertEquals("12", student.getNumber());
         assertEquals("Шевченко", student.getLastName());
         assertEquals("Тарас", student.getFirstName());
         assertEquals("Поет; художник, \"Кобзар\"", student.getNote());
@@ -166,7 +190,7 @@ public class JournalImporterTest {
     public void quotedFields_commaSeparated() {
         Student student = parseOne("7,\"Шевченко\",Тарас,,,,,\"Поет; художник, маляр\"");
 
-        assertEquals(Long.valueOf(7), student.getId());
+        assertEquals("7", student.getNumber());
         assertEquals("Шевченко", student.getLastName());
         assertEquals("Тарас", student.getFirstName());
         assertEquals("Поет; художник, маляр", student.getNote());
@@ -244,7 +268,7 @@ public class JournalImporterTest {
     public void tabSeparated_asCopiedFromASpreadsheet() {
         Student student = parseOne("12\tШевченко\tТарас\tГригорович\t\t\t\tПоет, художник");
 
-        assertEquals(Long.valueOf(12), student.getId());
+        assertEquals("12", student.getNumber());
         assertEquals("Шевченко", student.getLastName());
         assertEquals("Тарас", student.getFirstName());
         assertEquals("Григорович", student.getMiddleName());
@@ -267,7 +291,7 @@ public class JournalImporterTest {
         assertEquals("Jose de la Concordia", longMiddleName.getMiddleName());
 
         Student withId = parseOne("12 Шевченко Тарас Григорович");
-        assertEquals(Long.valueOf(12), withId.getId());
+        assertEquals("12", withId.getNumber());
         assertEquals("Шевченко", withId.getLastName());
         assertEquals("Григорович", withId.getMiddleName());
     }

@@ -29,7 +29,6 @@ import java.util.List;
 public class StudentImportListAdapter extends BaseAdapter {
     public static final int STATUS_OK = 0;
     public static final int STATUS_INVALID = 1;
-    public static final int STATUS_ID_USED = 2;
     public static final int STATUS_IN_GROUP = 3;
     public static final int STATUS_LISTED_TWICE = 4;
 
@@ -102,22 +101,18 @@ public class StudentImportListAdapter extends BaseAdapter {
 
     private String reason(int status, Student student) {
         switch (status) {
-            case STATUS_ID_USED:
-                return context.getString(R.string.import_status_id_used);
             case STATUS_IN_GROUP:
                 return context.getString(R.string.import_status_in_group);
             case STATUS_LISTED_TWICE:
                 return context.getString(R.string.import_status_listed_twice);
             default:
-                return (student.isValid() & Student.CODE_ERROR_ID) != 0
-                        ? context.getString(R.string.import_status_id_invalid)
-                        : context.getString(R.string.import_status_no_name);
+                return context.getString(R.string.import_status_no_name);
         }
     }
 
-    /** The ID and the notes, as they are. */
+    /** The Student ID and the notes, as they are. */
     private static String details(Student student) {
-        return join(" · ", student.getId() != null ? "ID " + student.getId() : null,
+        return join(" · ", student.getNumber() != null ? "ID " + student.getNumber() : null,
                     student.getEmail(), student.getMobilePhone(), student.getPhone(),
                     student.getNote());
     }

@@ -13,6 +13,13 @@ final class StudentNameFormat {
     private StudentNameFormat() {
     }
 
+    /** The name, then the Student ID if it has one, e.g. "Potter H. · A-1024". */
+    static String format(Student student, int format, boolean withNumber) {
+        String name = format(student, format);
+        String number = student.getNumber();
+        return withNumber && number != null && !number.isEmpty() ? name + " · " + number : name;
+    }
+
     static String format(Student student, int format) {
         String middleName = student.getMiddleName();
         if (middleName == null || middleName.equals("")) {

@@ -51,17 +51,18 @@ public class JournalImporter {
     }
 
     /**
-     * One student per line: [id;]last name;first name;middle name;email;mobile;phone;note,
+     * One student per line: [Student ID;]last name;first name;middle name;email;mobile;phone;
+     * note,
      * separated by ';', ',' or tabs (rows copied from a spreadsheet). Leading empty columns are
      * skipped. A field can be quoted as in CSV ("a;b", "a ""b"""), and a quoted field can go on
      * over several lines. A line with no separator, e.g. "Potter Harry James" from a document,
-     * is split at spaces: [id] last name, first name, and the rest is the middle name. Numbering
-     * as in a list, "1." or "1)", is dropped.
+     * is split at spaces: [Student ID] last name, first name, and the rest is the middle name.
+     * Numbering as in a list, "1." or "1)", is dropped. A Student ID has a digit, e.g. "1024" or
+     * "A-1024", which a name never has.
      */
     public static List<Student> parseStudents(List<String> stringList) {
         List<Student> studentList = new ArrayList<Student>();
         String[] splitStrings;
-        boolean isWithId;
         String pending = null;
         for (int line = 0; line < stringList.size(); line++) {
             // Tabs separate the columns of a spreadsheet; other control characters are noise
@@ -85,16 +86,13 @@ public class JournalImporter {
                 initPos++;
             }
             if (splitStrings.length < initPos + FIELD_ID + 1) continue;
-            isWithId = isNumeric(splitStrings[initPos + FIELD_ID]);
             Student student = new Student();
-            if (isWithId) {
-                try {
-                    student.setId(Long.parseLong(splitStrings[initPos + FIELD_ID]));
-                } catch (NumberFormatException e) {
-                    // Too long: shown as an invalid ID in the preview and not imported
-                    student.setId(-1L);
-                }
-            } else { initPos--; }
+            if (splitStrings.length > initPos + 1 && isStudentId(splitStrings[initPos])) {
+                student.setNumber(splitStrings[initPos]);
+                initPos++;
+            }
+            // The fields after the Student ID: the last name at FIELD_LAST_NAME
+            initPos -= FIELD_LAST_NAME;
             int length = splitStrings.length - initPos;
             if (length > FIELD_LAST_NAME) {
                 student.setLastName(splitStrings[initPos + FIELD_LAST_NAME]);
@@ -188,7 +186,7 @@ public class JournalImporter {
         return !inQuotes;
     }
 
-    /** [id] last name, first name, then the rest as the middle name. */
+    /** [Student ID] last name, first name, then the rest as the middle name. */
     private static List<String> splitWords(String text) {
         List<String> fields = new ArrayList<String>();
         if (text.isEmpty()) return fields;
@@ -198,7 +196,8 @@ public class JournalImporter {
             int space = indexOfSpace(rest);
             if (space < 0 || fields.size() == max - 1) break;
             String word = rest.substring(0, space);
-            if (fields.isEmpty() && isNumeric(word)) max = 4;
+            // A Student ID before the names
+            if (fields.isEmpty() && isStudentId(word)) max = 4;
             fields.add(word);
             rest = rest.substring(space).trim();
         }
@@ -213,8 +212,9 @@ public class JournalImporter {
         return -1;
     }
 
-    public static boolean isNumeric(String str) {
-        return str.matches("\\d+");  //match a number with optional '-' and decimal.
+    /** A word with a digit, e.g. "1024" or "A-1024": no name looks like that. */
+    static boolean isStudentId(String str) {
+        return str.matches("\\S*\\d\\S*");
     }
 
     private static String textOrNull(String field) {

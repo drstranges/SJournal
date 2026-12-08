@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
     private static boolean isDbOperationRunning;
     private static Integer dbOperationResultMessage;
     private static boolean refreshBlankAfterDbOperation;
+    /** Settings were opened: the journal is drawn again with them on coming back. */
+    private boolean refreshBlankAfterSettings;
     private static MainActivity resumedActivity;
 
 
@@ -102,6 +104,12 @@ public class MainActivity extends Activity {
         super.onResume();
         resumedActivity = this;
         showDbOperationResult();
+        if (refreshBlankAfterSettings) {
+            refreshBlankAfterSettings = false;
+            BlankFragment blankFragment = (BlankFragment)
+                    getFragmentManager().findFragmentByTag(BlankFragment.TAG);
+            if (blankFragment != null) blankFragment.refreshBlank();
+        }
         //SQLiteJournalHelper.getInstance(getApplicationContext(), true);
     }
 
@@ -185,6 +193,7 @@ public class MainActivity extends Activity {
         try{
             Intent intent = new Intent(MainActivity.this, com.drprog.sjournal.PrefsActivity.class);
             startActivity(intent);
+            refreshBlankAfterSettings = true;
         }catch (ActivityNotFoundException e){
             RunUtils.showToast(this,R.string.error);
         }

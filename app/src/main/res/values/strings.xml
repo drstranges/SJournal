@@ -20,6 +20,8 @@
     <string name="preference_blank_symbol_format_dialog_title">Note format</string>
     <string name="dialog_absence_kind_title">Absence</string>
     <string name="error_absence_symbol_too_long">Not saved: “%1$s” is longer than %2$d characters</string>
+    <string name="preference_blank_student_id_title">Student IDs</string>
+    <string name="preference_blank_student_id_summary">Show the Student ID after the name, e.g. Potter H. · A-1024</string>
     <string name="preference_blank_absent_symbol_title">Absence symbols</string>
     <string name="preference_blank_absent_symbol_summary">Absences, separated by commas, e.g. a, ea for an excused absence. The first is a plain absence; up to 3 characters each</string>
     <string name="preferences_title">Settings</string>
@@ -51,7 +53,7 @@
 
     <string name="dialog_student_delete_are_you_sure">This will erase all records associated with the student in all groups!\nAll power to delete?</string>
     <string name="student_id">Student ID</string>
-    <string name="student_id_hint">Unique id</string>
+    <string name="student_id_hint">e.g. A-1024</string>
     <string name="name_last">Last Name</string>
     <string name="name_last_hint">Enter the last name</string>
     <string name="name_first">First Name</string>
@@ -71,8 +73,6 @@
     <string name="preference_general_auto_student_id_title">Student ID</string>
     <string name="preferences_header_general_title">General</string>
     <string name="preferences_header_general_summary">General Settings</string>
-    <string name="error_student_id_exist">ID is already in use! Please, enter new value!</string>
-    <string name="error_student_id_invalid">ID must be a whole number greater than 0!</string>
     <string name="dialog_student_add_group_not_selected">Select groups!</string>
     <string name="dialog_student_select_groups_title">Student\'s groups</string>
     <string name="dialog_student_update_title">Edit student</string>
@@ -152,7 +152,7 @@
     <string name="dialog_encode">Encode:</string>
     <string name="dialog_group_list_empty">List is empty…</string>
     <string name="dialog_import_group_not_selected">The Group is not selected!\nImport not available!</string>
-    <string name="dialog_result_format">Imported %1$d of %2$d.\nGenerated new id for %3$d student(s)!\n\nThe right of imports:\n- Records that contain errors will be not imported!\n- in coincidence with the student id available in the database, the record will not be added!\n-for records without id, it will be automatically generated from a random number!</string>
+    <string name="dialog_result_format">Imported %1$d of %2$d.</string>
     <string name="dialog_import_successful">Import successfully completed!</string>
     <string name="dialog_import_data_empty">Data not recognized…\nCheck the file structure!</string>
     <string name="menu_blank_style">Table style</string>
@@ -310,13 +310,11 @@
     <string name="import_paste">Paste</string>
     <string name="import_from_file">From a file</string>
     <string name="import_text_hint">One student per line: last name, first name, middle name. To add notes too, separate the columns with “;” or paste rows from a spreadsheet.</string>
-    <string name="import_empty_list">Paste a list copied from a spreadsheet or a document, or pick a CSV file.\n\nColumns, in this order: ID (optional), last name, first name, middle name, e-mail, phone 1, phone 2, note. Separated by tabs, “;” or “,”. For example:\nPotter; Harry; James; harry@example.com; ; ; The Boy Who Lived</string>
+    <string name="import_empty_list">Paste a list copied from a spreadsheet or a document, or pick a CSV file.\n\nColumns, in this order: Student ID such as A-1024 (optional), last name, first name, middle name, e-mail, phone 1, phone 2, note. Separated by tabs, “;” or “,”. For example:\nPotter; Harry; James; harry@example.com; ; ; The Boy Who Lived</string>
     <string name="import_clipboard_empty">Nothing to paste: copy the list first.</string>
     <string name="import_summary">To import: %1$d. Skipped: %2$d.</string>
     <string name="import_status_in_group">Already in this group</string>
     <string name="import_status_listed_twice">Listed twice</string>
-    <string name="import_status_id_used">This ID is already in use</string>
-    <string name="import_status_id_invalid">The ID must be a whole number greater than 0</string>
     <string name="import_status_no_name">Needs a last and a first name</string>
     <string name="student_save_and_next">Save &amp; next</string>
     <string name="student_added">Added: %1$s</string>

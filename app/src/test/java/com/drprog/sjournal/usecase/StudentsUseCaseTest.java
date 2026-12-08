@@ -18,6 +18,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -70,6 +71,73 @@ public class StudentsUseCaseTest {
                      (long) app.db().groups.getGroupsByStudentId(added.getId()).get(0).getId());
         assertEquals(2, app.cells(CeilType.STUDENT).size());
         assertTrue(app.studentCell(added.getId()).getText().toString().startsWith("Adams"));
+    }
+
+    @Test
+    public void studentId_switchedOff_isTakenOff() {
+        long brown = journal.student(0);
+        Student withId = app.db().students.get(brown);
+        withId.setNumber("A-1024");
+        app.db().students.update(brown, withId);
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        android.widget.Switch idSwitch = (android.widget.Switch) form.view(R.id.switchId);
+        idSwitch.setChecked(false);
+        idSwitch.setChecked(true);
+        assertEquals("switched off, the field was emptied", "", form.text(R.id.editId));
+        idSwitch.setChecked(false);
+        form.ok();
+        assertNull(app.db().students.get(brown).getNumber());
+
+        app.menu(R.id.menu_student_add);
+        app.form(BlankFragment.KEY_DIALOG_AUD)
+                .type(R.id.editLastName, "Adams").type(R.id.editFirstName, "John").ok();
+        assertNull("none typed", student("Adams").getNumber());
+    }
+
+    @Test
+    public void studentIds_shownAfterTheNames_whenSetInSettings() {
+        Student brown = app.db().students.get(journal.student(0));
+        brown.setNumber("A-1024");
+        app.db().students.update(brown.getId(), brown);
+        app.launch();
+        String name = app.studentCell(brown.getId()).getText().toString();
+        assertFalse(name, name.contains("A-1024"));
+
+        // Turned on in Settings: shown on coming back, without restarting the app
+        app.menu(R.id.menu_settings);
+        app.givenPref(PrefsManager.PREFS_BLANK_STUDENT_ID, true);
+        app.backgroundAndBack();
+        assertEquals(name + " · A-1024", app.studentCell(brown.getId()).getText().toString());
+    }
+
+    @Test
+    public void studentIdField_inTheEditDialog_shownIfTheStudentHasOne() {
+        long brown = journal.student(0);
+        long adams = journal.addStudent("Adams", journal.groupId);
+        Student withId = app.db().students.get(brown);
+        withId.setNumber("A-1024");
+        app.db().students.update(brown, withId);
+        app.launch(); // "Enter Student ID manually" is off
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        assertTrue(((android.widget.Switch) form.view(R.id.switchId)).isChecked());
+        assertEquals(android.view.View.VISIBLE, form.view(R.id.editId).getVisibility());
+        assertEquals("A-1024", form.text(R.id.editId));
+        form.view(R.id.button_cancel).performClick();
+
+        // On, but Adams has none: hidden
+        app.givenPref(PrefsManager.PREFS_MANUAL_STUDENT_ID, true);
+        app.tap(app.studentCell(adams));
+        app.menuItem(UPDATE);
+        form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        assertFalse(((android.widget.Switch) form.view(R.id.switchId)).isChecked());
+        assertEquals(android.view.View.GONE, form.view(R.id.editId).getVisibility());
     }
 
     @Test
@@ -142,20 +210,23 @@ public class StudentsUseCaseTest {
     }
 
     @Test
-    public void studentIdNumber_typedInIfSetInSettings_andUnique() {
+    public void studentId_typedInIfSetInSettings_anyText_notUnique() {
+        long brown = journal.student(0);
+        Student withId = app.db().students.get(brown);
+        withId.setNumber("A-1");
+        app.db().students.update(brown, withId);
         app.givenPref(PrefsManager.PREFS_MANUAL_STUDENT_ID, true);
         app.launch();
 
         app.menu(R.id.menu_student_add);
         JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
-        form.type(R.id.editId, String.valueOf(journal.student(0)))
+        form.type(R.id.editId, " A-1 ")
                 .type(R.id.editLastName, "Adams").type(R.id.editFirstName, "John").ok();
-        assertEquals(app.string(R.string.error_student_id_exist),
-                     form.error(R.id.editId).toString());
 
-        form.type(R.id.editId, "20261234").ok();
-        assertNotNull(app.db().students.get(20261234L));
-        assertEquals("Adams", app.db().students.get(20261234L).getLastName());
+        assertFalse("another student's Student ID is fine", app.isShown(BlankFragment.KEY_DIALOG_AUD));
+        Student adams = student("Adams");
+        assertEquals("A-1", adams.getNumber());
+        assertNotEquals("the key is the app's own", brown, (long) adams.getId());
     }
 
     @Test
@@ -296,28 +367,30 @@ public class StudentsUseCaseTest {
     }
 
     @Test
-    public void studentIdNumber_changed_keepsTheirMarksAndGroup() {
+    public void studentId_changed_orTakenOff_keepsTheirMarksAndGroup() {
         long brown = journal.student(0);
-        long adams = journal.addStudent("Adams");
         long lab = journal.addClass("L1", "2026-09-01");
         journal.mark(brown, lab, 8);
+        Student withId = app.db().students.get(brown);
+        withId.setNumber("A-1024");
+        app.db().students.update(brown, withId);
         app.givenPref(PrefsManager.PREFS_MANUAL_STUDENT_ID, true);
         app.launch();
 
         app.tap(app.studentCell(brown));
         app.menuItem(UPDATE);
         JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
-        assertEquals(String.valueOf(brown), form.text(R.id.editId));
-        form.type(R.id.editId, String.valueOf(adams)).ok();
-        assertEquals("another student's", app.string(R.string.error_student_id_exist),
-                     form.error(R.id.editId).toString());
+        assertEquals("A-1024", form.text(R.id.editId));
+        form.type(R.id.editId, "КН-7/24").ok();
 
-        form.type(R.id.editId, "20260001").ok();
+        assertEquals("КН-7/24", app.db().students.get(brown).getNumber());
+        assertEquals(1, app.db().groups.getGroupsByStudentId(brown).size());
+        assertEquals("8", app.mark(brown, lab));
 
-        assertNull(app.db().students.get(brown));
-        assertEquals("Brown", app.db().students.get(20260001L).getLastName());
-        assertEquals(1, app.db().groups.getGroupsByStudentId(20260001L).size());
-        assertEquals("8", app.mark(20260001L, lab));
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        app.form(BlankFragment.KEY_DIALOG_AUD).type(R.id.editId, "").ok();
+        assertNull(app.db().students.get(brown).getNumber());
     }
 
     @Test

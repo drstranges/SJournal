@@ -56,6 +56,8 @@ public class PrefsManager {
     // 1: Abbr
     // 2: Date
     public static final String PREFS_BLANK_NAME_FORMAT = "PREFS_BLANK_NAME_FORMAT";
+    /** Student IDs after the names in the journal. */
+    public static final String PREFS_BLANK_STUDENT_ID = "PREFS_BLANK_STUDENT_ID";
     // 0: LastName F. M.
     // 1: LastName FirstName MiddleName
     // 2: LastName FirstName M.

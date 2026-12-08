@@ -24,7 +24,7 @@ import java.util.Locale;
 public class SQLiteJournalHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "SJournalDB.db";
-    public static final int DB_VERSION = 5;
+    public static final int DB_VERSION = 6;
 
     //private static final String OLD_DB_NAME = "SJournalDB.db";
     //private static final String DB_TEST = "com.drprog.test.tdb";    // Test db-file
@@ -114,6 +114,13 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         }
         if (oldVersion >= 3 && oldVersion < 5) {
             TableRules.addHidden(db);
+        }
+        if (oldVersion >= 3 && oldVersion < 6) {
+            TableStudents.addNumber(db);
+        }
+        if (oldVersion < 6) {
+            // Students migrated from version 2 above too
+            TableStudents.fillNumbersFromIds(db);
         }
         //Log.d(TAG_DEBUG, "-----SQLiteJournalHelper.onUpgrade-----");
     }

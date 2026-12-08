@@ -57,6 +57,12 @@
             android:entryValues="@array/preference_values_10"
             android:dialogTitle="@string/preference_blank_name_format_dialog_title" />
 
+        <CheckBoxPreference
+            android:key="PREFS_BLANK_STUDENT_ID"
+            android:defaultValue="false"
+            android:title="@string/preference_blank_student_id_title"
+            android:summary="@string/preference_blank_student_id_summary" />
+
         <ListPreference
             android:key="PREFS_BLANK_SYMBOL_FORMAT"
             android:defaultValue="0"

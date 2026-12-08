@@ -25,6 +25,8 @@ public class TableStudents extends SQLBaseTable<Student> {
     public static final String KEY_PHONE_MOB = "MobPhone";
     public static final String KEY_PHONE = "Phone";
     public static final String KEY_NOTE = "Note";
+    /** The Student ID shown and typed in the dialog: any text, e.g. "A-1024"; not KEY_ID. */
+    public static final String KEY_NUMBER = "Number";
     private static final String SCRIPT_CREATE_TABLE = "create table " + TABLE_NAME + " ( " +
             KEY_ID + " integer primary key autoincrement, " +
             KEY_NAME_LAST + " text not null, " +
@@ -33,10 +35,21 @@ public class TableStudents extends SQLBaseTable<Student> {
             KEY_EMAIL + " text, " +
             KEY_PHONE_MOB + " text, " +
             KEY_PHONE + " text, " +
-            KEY_NOTE + " text);";
+            KEY_NOTE + " text, " +
+            KEY_NUMBER + " text);";
 
     protected static void onCreateDb(SQLiteDatabase db) {
         db.execSQL(SCRIPT_CREATE_TABLE);
+    }
+
+    protected static void addNumber(SQLiteDatabase db) {
+        db.execSQL("alter table " + TABLE_NAME + " add column " + KEY_NUMBER + " text");
+    }
+
+    /** Before version 6 the Student ID was the key itself: it is kept as the text. */
+    protected static void fillNumbersFromIds(SQLiteDatabase db) {
+        db.execSQL("update " + TABLE_NAME + " set " + KEY_NUMBER + " = cast(" + KEY_ID
+                           + " as text) where " + KEY_NUMBER + " is null");
     }
 
     protected static void onUpgradeDb(SQLiteDatabase db, int oldVersion, int newVersion) {
@@ -59,6 +72,7 @@ public class TableStudents extends SQLBaseTable<Student> {
         item.setMobilePhone(cur.getString(cur.getColumnIndexOrThrow(KEY_PHONE_MOB)));
         item.setPhone(cur.getString(cur.getColumnIndexOrThrow(KEY_PHONE)));
         item.setNote(cur.getString(cur.getColumnIndexOrThrow(KEY_NOTE)));
+        item.setNumber(cur.getString(cur.getColumnIndexOrThrow(KEY_NUMBER)));
         return item;
     }
 
@@ -73,6 +87,8 @@ public class TableStudents extends SQLBaseTable<Student> {
         if (item.getMobilePhone() != null) { cv.put(KEY_PHONE_MOB, item.getMobilePhone()); }
         if (item.getPhone() != null) { cv.put(KEY_PHONE, item.getPhone()); }
         if (item.getNote() != null) { cv.put(KEY_NOTE, item.getNote()); }
+        // Put even if null: a number taken off in the dialog is cleared
+        cv.put(KEY_NUMBER, item.getNumber());
         return cv;
     }
 

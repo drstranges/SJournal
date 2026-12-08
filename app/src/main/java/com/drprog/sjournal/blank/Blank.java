@@ -325,6 +325,7 @@ public class Blank {
         int nameFormat = Integer.valueOf(getPrefs()
                                                  .getString(PrefsManager.PREFS_BLANK_NAME_FORMAT,
                                                             "0"));
+        boolean withNumber = getPrefs().getBoolean(PrefsManager.PREFS_BLANK_STUDENT_ID, false);
         BlankTagHandler tagHandler;
         if ((studentList != null) && (!studentList.isEmpty())) {
             for (int i = 0; i < studentList.size(); i++) {
@@ -341,7 +342,8 @@ public class Blank {
                 layoutLeft.addView(numBody);
                 //Add nameBody
                 TextView nameBody = new TextView(mainContext);
-                nameBody.setText(StudentNameFormat.format(studentList.get(i), nameFormat));
+                nameBody.setText(StudentNameFormat.format(studentList.get(i), nameFormat,
+                                                          withNumber));
                 dimsName.setStyle(nameBody);
                 setClickableView(nameBody, dimsName.getBgColor());
                 //Add tagHandler

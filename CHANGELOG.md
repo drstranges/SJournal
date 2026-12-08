@@ -29,6 +29,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Rules can be taken off the rule picker with their ✕. A rule no column uses is deleted; one
   that columns use is only hidden, and they keep it. Making the same rule again shows it again.
 
+- Student IDs can have letters, e.g. A-1024, and two students can have the same one. A
+  student's ID is kept as it was, but changing it no longer touches their marks. The list
+  import takes it from a first column with a digit, and Settings → Blank → Student IDs shows it
+  after the name in the journal.
 - Kinds of absence: Settings → Blank → Absence symbols takes several, separated by commas,
   e.g. "н, нп" for an excused absence; the first is a plain absence. The absence tile of the
   mark picker then opens a list to choose from. All of them count as absences, and rating rules
@@ -59,6 +63,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   item there, instead of choosing it and moving to the next panel.
 
 ### Fixed
+- Journal settings, such as the name format, show at once on coming back from Settings; the
+  journal used to keep the old look until it was opened again.
 - Editing a rating column of a class showed "Absences - all" with no class, and saving it
   unchanged turned it into a column of all absences, when the column had no class type saved
   or the class's type was changed later.
