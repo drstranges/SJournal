@@ -29,5 +29,8 @@
 local.properties
 /secrets
 /Documents
+# Their names before: a clone may still have them, with the signing keys inside
+secret/
+local-tools/
 *.apk
 *.json
