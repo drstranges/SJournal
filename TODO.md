@@ -40,7 +40,6 @@ None open.
       e.g. with a suffix: "н, нп-" where "нп" is an excused absence left out of the counts.
 - [ ] 5.5 Show the student's number in the group list in the student dialog, so after a pause
       it's clear which student was entered last.
-- [ ] 5.6 Mark a student as the group leader (староста).
 - [ ] 5.8 Read a cell's full text, e.g. an essay topic, when it doesn't fit: show it on tap, or
       allow a different table style per class type.
 - [ ] 5.10 Group details: group code, year of study, form of study (full-time, part-time,
@@ -158,6 +157,10 @@ Probably done already; check and close.
       asked in Play reviews), and it was required when a class was edited. Left empty, it is the
       start of the theme (`db/entity/StudyClass.shortTitle`); "Only short title" headers show
       the date for a class without one.
+- [x] 5.6 Group leader (староста), one per group (`Groups.LeaderId`, DB version 7): set in a
+      student's menu in the journal, shown in bold with ★ after the name (`blank/StudentNameFormat.java`)
+      and named in the first line of the CSV export. A deputy, or a leader per semester, can
+      come with 5.15.
 - [x] 5.13 Student names start with a capital letter: the name fields use `textCapWords`
       (`res/layout/dialog_student.xml`).
 - [x] 5.16 Roll call: choose the kind of absence. With several absence symbols each tap on a

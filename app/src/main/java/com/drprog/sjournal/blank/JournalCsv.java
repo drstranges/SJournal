@@ -21,7 +21,8 @@ import java.util.Map;
  * A journal as CSV, to open in a spreadsheet: what the blank shows, the marks of a class type
  * or the rating.
  * <p>
- * The first line is the group, the subject and the class type (or "Rating"), and the semester.
+ * The first line is the group, the subject and the class type (or "Rating"), the semester, and
+ * the group leader if the group has one ("Group leader: Potter Harry").
  * Then a row per student: number, Student ID, last, first and middle name in columns of their
  * own, then a column per class with the marks as shown (numbers as numbers, symbols and
  * absences as text) and the student's absences; or a column per rating column with its points,
@@ -42,10 +43,17 @@ final class JournalCsv {
     static String of(Context context, BlankData data) {
         List<List<String>> rows = new ArrayList<List<String>>();
         BlankSetup.Names names = data.names;
-        rows.add(Arrays.asList(names.group, names.subject,
-                               data.isSummary ? context.getString(R.string.menu_blank_type_summary)
-                                       : names.classTypeShort,
-                               context.getString(R.string.menu_semester_format, data.semester)));
+        List<String> first = new ArrayList<String>(Arrays.asList(
+                names.group, names.subject,
+                data.isSummary ? context.getString(R.string.menu_blank_type_summary)
+                        : names.classTypeShort,
+                context.getString(R.string.menu_semester_format, data.semester)));
+        Student leader = leaderOf(data);
+        if (leader != null) {
+            first.add(context.getString(R.string.csv_leader, StudentNameFormat
+                    .format(leader, StudentNameFormat.LAST_FIRST)));
+        }
+        rows.add(first);
         if (data.isSummary) {
             addRating(context, data, rows);
         } else {
@@ -60,6 +68,14 @@ final class JournalCsv {
             csv.append("\r\n");
         }
         return csv.toString();
+    }
+
+    private static Student leaderOf(BlankData data) {
+        if (data.leaderId == null || data.studentList == null) return null;
+        for (Student student : data.studentList) {
+            if (data.leaderId.equals(student.getId())) return student;
+        }
+        return null;
     }
 
     private static List<String> studentHeader(Context context) {

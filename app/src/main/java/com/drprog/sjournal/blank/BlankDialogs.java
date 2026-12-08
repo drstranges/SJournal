@@ -9,6 +9,7 @@ import android.content.DialogInterface;
 
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
+import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.dialogs.AddClassWithAbsentDialog;
 import com.drprog.sjournal.dialogs.ClassAUDDialog;
@@ -276,11 +277,19 @@ class BlankDialogs {
     void showStudentContextMenu(final long studentId) {
         final int MENU_ADD = 0;
         final int MENU_UPDATE = 1;
-        final int MENU_DELETE_IN_GROUP = 2;
-        final int MENU_DELETE = 3;
-        final String[] itemList = new String[4];
+        final int MENU_LEADER = 2;
+        final int MENU_DELETE_IN_GROUP = 3;
+        final int MENU_DELETE = 4;
+        final Long groupId = selection().groupId;
+        StudyGroup group = groupId != null
+                ? SQLiteJournalHelper.getWritableInstance(activity()).groups.get(groupId) : null;
+        final boolean isLeader = group != null && group.getLeaderId() != null
+                && group.getLeaderId() == studentId;
+        final String[] itemList = new String[5];
         itemList[MENU_ADD] = activity().getResources().getString(R.string.menu_add);
         itemList[MENU_UPDATE] = activity().getResources().getString(R.string.menu_update);
+        itemList[MENU_LEADER] = activity().getResources().getString(
+                isLeader ? R.string.menu_leader_off : R.string.menu_leader_on);
         itemList[MENU_DELETE_IN_GROUP] =
                 activity().getResources().getString(R.string.menu_delete_in_group);
         itemList[MENU_DELETE] = activity().getResources().getString(R.string.menu_delete_full);
@@ -290,10 +299,13 @@ class BlankDialogs {
             public void onClick(DialogInterface dialog, int which) {
                 switch (which) {
                     case MENU_ADD:
-                        showStudentAUDDialog(BaseAUDDialog.DIALOG_ADD, null, selection().groupId);
+                        showStudentAUDDialog(BaseAUDDialog.DIALOG_ADD, null, groupId);
                         break;
                     case MENU_UPDATE:
                         showStudentAUDDialog(BaseAUDDialog.DIALOG_UPDATE, studentId, null);
+                        break;
+                    case MENU_LEADER:
+                        if (groupId != null) setLeader(groupId, studentId, !isLeader);
                         break;
                     case MENU_DELETE:
                         showStudentAUDDialog(BaseAUDDialog.DIALOG_DELETE, studentId, null);
@@ -305,6 +317,29 @@ class BlankDialogs {
             }
         });
         adb.show();
+    }
+
+    /**
+     * Makes the student the group leader, in place of the one before, or takes them off; says
+     * who the leader was if it was someone else.
+     */
+    private void setLeader(long groupId, long studentId, boolean isLeader) {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(activity());
+        StudyGroup group = dbHelper.groups.get(groupId);
+        if (group == null) return;
+        Long before = group.getLeaderId();
+        dbHelper.groups.setLeader(groupId, isLeader ? studentId : null);
+        fragment.refreshBlank();
+        if (!isLeader) return;
+        Student student = dbHelper.students.get(studentId);
+        Student previous = before != null && before != studentId
+                ? dbHelper.students.get(before) : null;
+        if (student == null) return;
+        String name = StudentNameFormat.format(student, StudentNameFormat.LAST_FIRST);
+        RunUtils.showToast(activity(), previous == null
+                ? activity().getString(R.string.leader_set, name)
+                : activity().getString(R.string.leader_replaced, name, StudentNameFormat
+                        .format(previous, StudentNameFormat.LAST_FIRST)));
     }
 
     private void deleteStudentFromGroup(long studentId) {

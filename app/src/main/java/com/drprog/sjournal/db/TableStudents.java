@@ -110,8 +110,11 @@ public class TableStudents extends SQLBaseTable<Student> {
         return TableGroupManagement.insert(sqlDatabase, groupId, studentId);
     }
 
+    /** Takes the student out of the group, and off as its leader. */
     public long deleteStudentFromGroup(long studentId, long groupId) {
-        return TableGroupManagement.delete(sqlDatabase, groupId, studentId);
+        long res = TableGroupManagement.delete(sqlDatabase, groupId, studentId);
+        TableGroups.clearLeadersOutsideGroups(sqlDatabase);
+        return res;
     }
 
     public long deleteStudentFromAllGroup(long studentId) {

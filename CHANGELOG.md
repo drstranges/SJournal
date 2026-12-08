@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Group leader (староста): a tap on a student's name opens their menu, where "Make group
+  leader ★" shows their name in bold with ★ after it in the journal and the rating, in place of the
+  group's leader before; "Not the group leader" takes it off. A student taken out of the group
+  or deleted is no longer its leader. The CSV export names the leader at the end of the first
+  line. Database version 7 adds the leader to each group; older backups are upgraded when
+  restored.
 - Export to CSV (full version): ⋮ → Export → To CSV saves the journal shown for a spreadsheet.
   The first line is the group, subject, class type (or "Rating") and semester; then a row per
   student with the number, Student ID, last, first and middle name, then a column per class

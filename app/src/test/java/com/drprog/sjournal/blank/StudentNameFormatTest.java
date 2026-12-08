@@ -36,4 +36,13 @@ public class StudentNameFormatTest {
         assertEquals("Українка Леся", StudentNameFormat.format(LESIA, LAST_FIRST));
         assertEquals("Українка Л.", StudentNameFormat.format(LESIA, LAST_F));
     }
+
+    @Test
+    public void theLeader_isMarkedAfterTheName_beforeTheStudentId() {
+        Student student = new Student(3L, "Potter", "Harry", null, null, null, null, null);
+        student.setNumber("A-1024");
+        assertEquals("Potter H. ★ · A-1024", StudentNameFormat.format(student, LAST_F, true, true));
+        assertEquals("Potter H. ★", StudentNameFormat.format(student, LAST_F, false, true));
+        assertEquals("Potter H. · A-1024", StudentNameFormat.format(student, LAST_F, true, false));
+    }
 }

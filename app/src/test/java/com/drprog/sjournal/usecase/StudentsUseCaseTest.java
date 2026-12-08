@@ -34,8 +34,9 @@ public class StudentsUseCaseTest {
     /** The student menu: add, update, delete from this group, delete. */
     private static final int ADD = 0;
     private static final int UPDATE = 1;
-    private static final int DELETE_FROM_GROUP = 2;
-    private static final int DELETE = 3;
+    private static final int LEADER = 2;
+    private static final int DELETE_FROM_GROUP = 3;
+    private static final int DELETE = 4;
 
     private JournalApp app;
     private JournalApp.Journal journal;
@@ -281,6 +282,52 @@ public class StudentsUseCaseTest {
         assertEquals(1, groups.size());
         assertEquals(otherGroup, (long) groups.get(0).getId());
         assertNotNull(app.db().students.get(brown));
+    }
+
+    @Test
+    public void groupLeader_isMarkedWithAStar_andReplacedByTheNextOne() {
+        long brown = journal.student(0);
+        long clark = journal.addStudent("Clark", journal.groupId);
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        assertEquals(app.string(R.string.menu_leader_on), app.alert().getListView()
+                .getAdapter().getItem(LEADER));
+        app.menuItem(LEADER);
+        assertEquals(app.string(R.string.leader_set, "Brown Ann"), app.toast());
+        assertTrue(app.studentCell(brown).getText().toString().endsWith(" ★"));
+        assertTrue("bold", isBold(app.studentCell(brown)));
+        assertFalse(app.studentCell(clark).getText().toString().contains("★"));
+        assertFalse(isBold(app.studentCell(clark)));
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            assertFalse("the ★ leaves the row as high as the others",
+                        app.studentCell(brown).isFallbackLineSpacing());
+        }
+        android.text.Spanned name = (android.text.Spanned) app.studentCell(brown).getText();
+        android.text.style.RelativeSizeSpan[] smaller = name.getSpans(
+                name.length() - 1, name.length(), android.text.style.RelativeSizeSpan.class);
+        assertEquals("the ★ drawn smaller", 1, smaller.length);
+
+        app.tap(app.studentCell(clark));
+        app.menuItem(LEADER);
+        assertEquals(app.string(R.string.leader_replaced, "Clark Ann", "Brown Ann"), app.toast());
+        assertFalse(app.studentCell(brown).getText().toString().contains("★"));
+        assertTrue(app.studentCell(clark).getText().toString().endsWith(" ★"));
+
+        app.tap(app.studentCell(clark));
+        assertEquals(app.string(R.string.menu_leader_off), app.alert().getListView()
+                .getAdapter().getItem(LEADER));
+        app.menuItem(LEADER);
+        assertFalse(app.studentCell(clark).getText().toString().contains("★"));
+        assertFalse(isBold(app.studentCell(clark)));
+        assertEquals(null, app.db().groups.get(journal.groupId).getLeaderId());
+    }
+
+    private static boolean isBold(android.widget.TextView view) {
+        android.graphics.Typeface typeface = view.getTypeface();
+        // A font without a bold face is drawn bold by the paint
+        return typeface != null && (typeface.getStyle() & android.graphics.Typeface.BOLD) != 0
+                || view.getPaint().isFakeBoldText();
     }
 
     @Test

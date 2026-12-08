@@ -138,6 +138,11 @@
 
     <string name="dialog_mark_mark_enter_hint">Enter any mark</string>
     <string name="menu_delete_in_group">Remove from group</string>
+    <string name="menu_leader_on">Make group leader ★</string>
+    <string name="menu_leader_off">Not the group leader</string>
+    <string name="leader_set">%1$s is the group leader</string>
+    <string name="leader_replaced">%1$s is the group leader instead of %2$s</string>
+    <string name="csv_leader">Group leader: %1$s</string>
     <string name="delete_student_only_one_group">Student is enrolled only in this group!\nPossibly only complete deleting!</string>
 
     <string name="menu_delete_full">Delete</string>
@@ -336,7 +341,7 @@
     <!-- The Help dialog, see HelpDialog -->
     <string name="help_title">How it works</string>
     <string name="help_video">Watch the video</string>
-    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or paste the whole list, copied from a spreadsheet or a document: ⋮ → Students → Import…<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
+    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or paste the whole list, copied from a spreadsheet or a document: ⋮ → Students → Import…<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. A student’s menu also makes them the group leader, marked ★. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
     <!-- The journal tabs under the choice bar, see JournalTabs -->
     <string name="journal_tabs">Journal tabs</string>
     <string name="journal_tabs_list">Journals of this semester</string>

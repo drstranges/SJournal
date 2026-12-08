@@ -324,6 +324,8 @@ public class StudentAUDDialog extends BaseAUDDialog {
                         dbHelper.students
                                 .insertStudentInGroup(studentNew.getId(), group.getId());
                     }
+                    // A group the student was taken out of loses them as its leader
+                    dbHelper.groups.clearLeadersOutsideGroups();
                 }
                 if (res == -1) {
                     showNotify(null, R.string.error);

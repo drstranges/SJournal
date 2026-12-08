@@ -39,6 +39,8 @@ public class BlankData {
     BlankSetup.Names names;
     List<StudyClass> classList;
     List<Student> studentList;
+    /** The group leader's student id, or null. */
+    Long leaderId;
     List<StudyMark> markList;
     List<SummaryEntry> summaryEntryList;
     List<BlankTagHandler> tagHandlerList;
@@ -96,6 +98,7 @@ public class BlankData {
         classList = dbHelper.classes.getClasses(groupId, subjectId, classTypeId,
                                                 studyGroup.getSemester());
         studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        leaderId = studyGroup.getLeaderId();
         names = BlankSetup.Names.of(groupId, subjectId, classTypeId, studyGroup,
                                     studentList.size(), studySubject, studyClassType);
         markList = dbHelper.marks.getMarks(groupId, subjectId, classTypeId,
@@ -110,6 +113,7 @@ public class BlankData {
         StudySubject studySubject = dbHelper.subjects.get(subjectId);
         if (studyGroup == null || studySubject == null) return false;
         studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        leaderId = studyGroup.getLeaderId();
         semester = studyGroup.getSemester();
         // The class type is not part of the summary, but stays chosen in the choice bar
         names = BlankSetup.Names.of(groupId, subjectId, classTypeId, studyGroup,
@@ -189,6 +193,6 @@ public class BlankData {
         blank.setDimensionsList(styleOverride != null ? styleOverride : dimensionsList);
         BlankColumns columns = isSummary ? new SummaryColumns(summaryEntryList, tagHandlerList)
                 : new ClassColumns(classList, markList);
-        return blank.draw(topText, studentList, columns);
+        return blank.draw(topText, studentList, leaderId, columns);
     }
 }

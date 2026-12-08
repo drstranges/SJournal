@@ -119,6 +119,16 @@ public class JournalCsvTest {
     }
 
     @Test
+    public void theGroupLeader_isNamedInTheFirstLine() {
+        db.groups.setLeader(group, potter);
+
+        assertEquals("IT-11;Math - Mathematics;Lab;Semester 1;Group leader: Potter Harry",
+                     csv(false).get(0));
+        assertEquals("the rows stay as they were", "2;A-1024;Potter;Harry;James;5;a;1",
+                     csv(false).get(3));
+    }
+
+    @Test
     public void field_quotedOnlyIfItNeedsIt() {
         assertEquals("Potter", JournalCsv.field("Potter"));
         assertEquals("1,5", JournalCsv.field("1,5"));
