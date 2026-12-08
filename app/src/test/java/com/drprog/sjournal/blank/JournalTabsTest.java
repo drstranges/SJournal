@@ -12,6 +12,7 @@ import com.drprog.sjournal.MainActivity;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.entity.StudyClass;
+import com.drprog.sjournal.db.prefs.DimensionsContainer;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudySubject;
@@ -35,6 +36,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -240,6 +242,20 @@ public class JournalTabsTest {
     }
 
     //============================= Helpers ========================================================
+
+    @Test
+    public void blankRedrawnByTheStyleEditor_tabsAreNotLoadedAgain() {
+        open(groupB, subjectY, lecture);
+        Button first = tab(0);
+
+        fragment().refreshBlank(
+                new DimensionsContainer(activity).loadCurrentDimensionProfile());
+        idle();
+
+        assertTrue("nothing is loaded for a redraw", tasks.isEmpty());
+        assertSame("the tabs are not built again", first, tab(0));
+        assertEquals(View.VISIBLE, view(R.id.journalTabs).getVisibility());
+    }
 
     private static long[] journal(List<long[]> journals, long groupId, long subjectId) {
         for (long[] j : journals) if (j[0] == groupId && j[1] == subjectId) return j;

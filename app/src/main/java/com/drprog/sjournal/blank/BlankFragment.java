@@ -555,6 +555,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                     if (generation != loadGeneration) return; // a newer load or no views
                     isLoading = false;
                     blankData = data;
+                    // Here, not in showBlank(): the style editor redraws the blank at each change
+                    journalTabs.show(data != null);
                     showBlank(null);
                 },
                 e -> {
@@ -620,7 +622,6 @@ public class BlankFragment extends Fragment implements DialogClickListener {
      */
     private void showSetup(BlankData data) {
         setup.show(data);
-        journalTabs.show(data != null);
         topChoiceBar.setVisibility(data == null ? View.VISIBLE : topChoiceBarVisibility);
         updateChoiceMenuItems();
     }
