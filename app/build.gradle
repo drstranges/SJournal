@@ -37,8 +37,8 @@ android {
         applicationId = "com.drprog.sjournal"
         minSdk = 24
         targetSdk = 37
-        versionCode = 35
-        versionName = "0.11.0"
+        versionCode = 36
+        versionName = "0.12.0"
 
         // Emulator tests in src/androidTest: ./gradlew preReleaseCheck
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

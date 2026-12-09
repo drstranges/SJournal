@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-09
+
+Version code 36. Group leader, export to CSV, pasting a list of students, journal tabs,
+kinds of absence and clearer rating rules. Needs Android 7.0 or newer.
+
 ### Added
 - Group leader (староста): a tap on a student's name opens their menu, where "Make group
   leader ★" shows their name in bold with ★ after it in the journal and the rating, in place of the
@@ -170,7 +175,8 @@ Version code 32.
 ### Fixed
 - Layout on Android 15+: content is no longer hidden behind the top bar.
 
-[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.11.0...develop
+[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.12.0...develop
+[0.12.0]: https://github.com/drstranges/SJournal/releases/tag/v0.12.0
 [0.11.0]: https://github.com/drstranges/SJournal/releases/tag/v0.11.0
 [0.10.6]: https://github.com/drstranges/SJournal/compare/2baa42e...6979e10
 [0.10.5]: https://github.com/drstranges/SJournal/compare/3462cfd...2baa42e
