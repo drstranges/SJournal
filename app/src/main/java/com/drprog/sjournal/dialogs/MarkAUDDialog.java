@@ -24,6 +24,7 @@ import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
 import com.drprog.sjournal.dialogs.utils.MarkChoiceAdapter;
 import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.preferences.AbsenceSymbols;
 import com.drprog.sjournal.utils.RunUtils;
 
 import java.util.ArrayList;
@@ -43,6 +44,9 @@ public class MarkAUDDialog extends BaseAUDDialog {
 
     private Long argClassId;
     private Long argStudentId;
+    /** The student and the class marked; null if either is gone, and the dialog closes. */
+    private Student student;
+    private StudyClass studyClass;
 
     private TabHost tabHost;
     private GridView gridViewSymbols;
@@ -74,6 +78,17 @@ public class MarkAUDDialog extends BaseAUDDialog {
             argClassId = tagHandler.getClassId();
             argStudentId = tagHandler.getStudentId();
         }
+        // The student or the class can be gone when the dialog is made again, e.g. after the
+        // app comes back from the background: nothing to mark then (this was a crash)
+        if (argStudentId != null && argClassId != null) {
+            SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+            student = dbHelper.students.get(argStudentId);
+            studyClass = dbHelper.classes.get(argClassId);
+        }
+        if (student == null || studyClass == null) {
+            setShowsDialog(false);
+            dismissAllowingStateLoss();
+        }
 //        if (getArguments().containsKey(ARG_CLASS_ID)) {
 //            argClassId = getArguments().getLong(ARG_CLASS_ID);
 //        }
@@ -83,6 +98,13 @@ public class MarkAUDDialog extends BaseAUDDialog {
 
     }
 
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+            Bundle savedInstanceState) {
+        if (student == null || studyClass == null) return null; // closing, see onCreate
+        return super.onCreateView(inflater, container, savedInstanceState);
+    }
 
     @Override
     protected View dlgAdd(View rootView, LayoutInflater inflater, ViewGroup container,
@@ -159,25 +181,38 @@ public class MarkAUDDialog extends BaseAUDDialog {
         return rootView;
     }
 
+    /**
+     * "Potter H. J. - L1 (2026-09-01)": the student, then the class. A class without a short
+     * title is its date alone, "Potter H. J. - 2026-09-01". A name that is empty, as a middle
+     * name imported from a file with that column empty, has no initial.
+     */
+    static String title(Student student, StudyClass studyClass) {
+        StringBuilder sb = new StringBuilder(student.getLastName() != null
+                                                     ? student.getLastName().trim() : "");
+        appendInitial(sb, student.getFirstName());
+        appendInitial(sb, student.getMiddleName());
+        String abbr = studyClass.getAbbr() != null ? studyClass.getAbbr().trim() : "";
+        String date = studyClass.getDate() != null ? studyClass.getDate() : "";
+        sb.append(" - ");
+        if (abbr.isEmpty()) {
+            sb.append(date);
+        } else {
+            sb.append(abbr);
+            if (!date.isEmpty()) sb.append(" (").append(date).append(")");
+        }
+        return sb.toString();
+    }
+
+    private static void appendInitial(StringBuilder sb, String name) {
+        String trimmed = name != null ? name.trim() : "";
+        if (!trimmed.isEmpty()) sb.append(' ').append(trimmed.charAt(0)).append('.');
+    }
+
     @Override
     protected View dlgAUD(int dialogType, LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
 
-        if (argStudentId == null || argClassId == null) return null;
-        final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        Student student = dbHelper.students.get(argStudentId);
-        StudyClass studyClass = dbHelper.classes.get(argClassId);
-        if (getDialog() != null) {
-            final StringBuilder sb = new StringBuilder(student.getLastName());
-            sb.append(' ');
-            sb.append(student.getFirstName().charAt(0)).append(". ");
-            if (student.getMiddleName() != null) {
-                sb.append(student.getMiddleName().charAt(0)).append('.');
-            }
-            sb.append(" - ").append(studyClass.getAbbr());
-            sb.append(" (").append(studyClass.getDate()).append(")");
-            getDialog().setTitle(sb.toString());
-        }
+        if (getDialog() != null) getDialog().setTitle(title(student, studyClass));
         //Inflate Layout
         View v = inflater.inflate(R.layout.dialog_mark, container, false);
         //Find Views
@@ -255,19 +290,11 @@ public class MarkAUDDialog extends BaseAUDDialog {
                 } else if (id == BaseChoiceAdapter.TYPE_ADD) {
                     showMarkChoiceDialog();
                 } else if (id == BaseChoiceAdapter.TYPE_MORE) {
-                    long res = createMark(
-                            new StudyMark(null, argStudentId, argClassId, StudyMark.TYPE_ABSENT,
-                                          null, null, null));
-                    if (res >= 0) {
-                        String absentSymbol = PrefsManager.getInstance(getActivity()).getPrefs()
-                                .getString(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL,
-                                           getActivity().getResources()
-                                                   .getString(R.string.symbol_absent));
-                        tagHandler.setCeilType(BlankTagHandler.CeilType.ABSENT);
-                        tagHandler.setText(absentSymbol);
-                        sendCallbackOk(tagHandler);
-//                                new BlankTagHandler(BlankTagHandler.CeilType.ABSENT,
-//                                                           argClassId, argStudentId, absentSymbol));
+                    AbsenceSymbols absences = AbsenceSymbols.of(getActivity());
+                    if (absences.hasKinds()) {
+                        showAbsenceChoiceDialog(absences);
+                    } else {
+                        saveAbsence(absences, absences.first());
                     }
                 }
             }
@@ -277,11 +304,40 @@ public class MarkAUDDialog extends BaseAUDDialog {
     }
 
 
+    /** The kinds of absence of the setting, e.g. "н" and "нп"; the cell's own is checked. */
+    private void showAbsenceChoiceDialog(final AbsenceSymbols absences) {
+        final List<String> symbols = absences.all();
+        StudyMark current = SQLiteJournalHelper.getWritableInstance(getActivity()).marks
+                .get(argStudentId, argClassId);
+        int checked = current != null && current.getType() == StudyMark.TYPE_ABSENT
+                ? symbols.indexOf(absences.shownFor(current)) : -1;
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.dialog_absence_kind_title)
+                .setSingleChoiceItems(symbols.toArray(new String[0]), checked, (d, which) -> {
+                    d.dismiss();
+                    saveAbsence(absences, symbols.get(which));
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void saveAbsence(AbsenceSymbols absences, String symbol) {
+        StudyMark absence = absences.absence(argStudentId, argClassId, symbol);
+        if (createMark(absence) >= 0) {
+            tagHandler.setCeilType(BlankTagHandler.CeilType.ABSENT);
+            tagHandler.setText(absences.shownFor(absence));
+            sendCallbackOk(tagHandler);
+        }
+    }
+
     private void showSymbolChoiceDialog() {
         String defaultSymbol = null;
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         StudyMark studyMark = dbHelper.marks.get(argStudentId, argClassId);
-        if (studyMark != null) defaultSymbol = studyMark.getSymbol();
+        // Not a kind of absence, e.g. "нп": OK would save it as a symbol, no longer an absence
+        if (studyMark != null && studyMark.getType() == StudyMark.TYPE_SYMBOL) {
+            defaultSymbol = studyMark.getSymbol();
+        }
         final EditText editText = new EditText(getActivity());
         editText.setId(android.R.id.edit);
         editText.setHint(R.string.dialog_mark_symbol_enter_hint);

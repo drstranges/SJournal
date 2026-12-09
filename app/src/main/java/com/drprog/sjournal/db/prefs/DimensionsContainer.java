@@ -1,6 +1,7 @@
 package com.drprog.sjournal.db.prefs;
 
 import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -128,40 +129,52 @@ public class DimensionsContainer {
     }
 
     public long saveDimensionProfile(String profileName) {
-        long res = 0;
-        if ((profileName == null) || (profileName.isEmpty()) || (profileName.matches("[ ]+"))) {
-            return -1;
-        }
-        SQLiteProfileHelper sqlProfile = SQLiteProfileHelper.getInstance(mainContext, true);
-        //sqlProfile.getWritableDatabase();
-//        try {
-        for (Dimensions dims : dimensionsList) {
-            dims.setProfileName(profileName);
-            if (sqlProfile.dimensions.insert(dims) >= 0) res++;
-        }
-        if (res > 0) sqlProfile.dimensions.setCurrentProfile(profileName);
-//        } finally {
-//            sqlProfile.close();
-//        }
-        return res;
+        return saveProfile(mainContext, dimensionsList, profileName, true);
     }
 
     public long updateDimensionProfile(String profileName) {
-        long res = 0;
-        if ((profileName == null) || (profileName.equals("")) || (profileName.matches("[ ]+"))) {
+        return saveProfile(mainContext, dimensionsList, profileName, false);
+    }
+
+    /** Copies of the style's entries, to save while the editor may still change the originals. */
+    public List<Dimensions> snapshot() {
+        List<Dimensions> copies = new ArrayList<Dimensions>();
+        if (dimensionsList != null) {
+            for (Dimensions dims : dimensionsList) copies.add(new Dimensions(dims));
+        }
+        return copies;
+    }
+
+    /**
+     * Saves the style under {@code profileName} and makes it the current profile, in one
+     * transaction: one write to disk instead of one per entry. Each write used to wait for the
+     * disk, which took over 5 s on a slow tablet (an ANR on the main thread). Call it off the
+     * main thread.
+     *
+     * @param isNew insert the profile's entries, else update them
+     * @return the number of entries saved, or -1 if the name is empty
+     */
+    public static long saveProfile(Context context, List<Dimensions> style, String profileName,
+            boolean isNew) {
+        if ((profileName == null) || (profileName.isEmpty()) || (profileName.matches("[ ]+"))) {
             return -1;
         }
-        SQLiteProfileHelper sqlProfile = SQLiteProfileHelper.getInstance(mainContext, true);
-        //sqlProfile.getWritableDatabase();
-//        try {
-        for (Dimensions dims : dimensionsList) {
-            dims.setProfileName(profileName);
-            if (sqlProfile.dimensions.update(dims) >= 0) res++;
+        SQLiteProfileHelper sqlProfile = SQLiteProfileHelper.getInstance(context, true);
+        SQLiteDatabase db = sqlProfile.getWritableDatabase();
+        long res = 0;
+        db.beginTransaction();
+        try {
+            for (Dimensions dims : style) {
+                dims.setProfileName(profileName);
+                long row = isNew ? sqlProfile.dimensions.insert(dims)
+                                 : sqlProfile.dimensions.update(dims);
+                if (row >= 0) res++;
+            }
+            if (res > 0) sqlProfile.dimensions.setCurrentProfile(profileName);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
-        if (res > 0) sqlProfile.dimensions.setCurrentProfile(profileName);
-//        } finally {
-//            sqlProfile.close();
-//        }
         return res;
     }
 

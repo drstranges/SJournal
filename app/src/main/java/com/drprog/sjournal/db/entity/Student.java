@@ -9,7 +9,6 @@ import com.drprog.sjournal.db.utils.BaseJournalEntity;
  */
 public class Student extends BaseJournalEntity {
     public static final int CODE_VALID = 0;
-    public static final int CODE_ERROR_ID = 1;
     public static final int CODE_ERROR_LAST_NAME = 2;
     public static final int CODE_ERROR_FIRST_NAME = 4;
     //private Long id;
@@ -20,6 +19,11 @@ public class Student extends BaseJournalEntity {
     private String mobilePhone;
     private String phone;
     private String note;
+    /**
+     * The Student ID typed in the dialog: any text, e.g. "A-1024", not unique; null if none.
+     * Not {@link #getId()}, the key that marks and groups refer to.
+     */
+    private String number;
 
     public Student() {
     }
@@ -100,6 +104,14 @@ public class Student extends BaseJournalEntity {
         this.note = note;
     }
 
+    public String getNumber() {
+        return number;
+    }
+
+    public void setNumber(String number) {
+        this.number = number;
+    }
+
     @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder(lastName);
@@ -144,7 +156,6 @@ public class Student extends BaseJournalEntity {
     //@return errorCode
     public int isValid() {
         int errorCode = 0;
-        if (id != null && id < 0) { errorCode |= CODE_ERROR_ID; }
         if (lastName == null || lastName.isEmpty()) { errorCode |= CODE_ERROR_LAST_NAME; }
         if (firstName == null || firstName.isEmpty()) { errorCode |= CODE_ERROR_FIRST_NAME; }
         return errorCode;

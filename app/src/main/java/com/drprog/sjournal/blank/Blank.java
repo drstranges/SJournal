@@ -3,9 +3,13 @@ package com.drprog.sjournal.blank;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -48,6 +52,8 @@ public class Blank {
     private Integer bgColor_Table;
     /** The width of the number column in this drawing, or null to wrap its content. */
     private Integer numWidth;
+    /** The ★ of the leader, relative to the name. */
+    static final float LEADER_MARK_SIZE = 0.8f;
 
     private final LinearLayout.MarginLayoutParams layoutParams_MP_WC =
             new LinearLayout.MarginLayoutParams(LinearLayout.MarginLayoutParams.MATCH_PARENT,
@@ -123,14 +129,16 @@ public class Blank {
      * @return a new layout with the views; its click listeners get the clicks on the cells
      */
     //TODO: Reuse Views.
-    LinearLayout draw(String topText, List<Student> studentList, BlankColumns columns) {
+    LinearLayout draw(String topText, List<Student> studentList, Long leaderId,
+            BlankColumns columns) {
         blankLayout = new LinearLayout(mainContext);
         initBaseColors();
         initBlankLayout();
         numWidth = numColumnWidth(studentList == null ? 0 : studentList.size());
         initBaseLayout(topText);
         columns.drawHeaders(this, topScrollLayout);
-        drawStudentViews(studentList, columns.hasAbsentRow(), columns.offersStudentAddRow());
+        drawStudentViews(studentList, leaderId, columns.hasAbsentRow(),
+                         columns.offersStudentAddRow());
         columns.drawRows(this, studentList, bodyRightLayout);
         return blankLayout;
     }
@@ -150,6 +158,28 @@ public class Blank {
                              dimsLeft.getViewWidth() == null ? 0 : dimsLeft.getViewWidth());
         width = Math.max(width, neededWidth(dimsTop, mainContext.getString(R.string.symbol_num)));
         return Math.max(width, neededWidth(dimsLeft, String.valueOf(Math.max(rowCount, 1))));
+    }
+
+    /**
+     * The leader's name: bold on top of the name style (italic kept), and a ★ that leaves the
+     * row as high as the others. The font has no ★, so it comes from a fallback font, which is
+     * taller and bigger: drawn smaller, and without the fallback font's line height.
+     */
+    private static void showAsLeader(TextView nameBody, String name) {
+        Typeface typeface = nameBody.getTypeface();
+        boolean italic = typeface != null && typeface.isItalic();
+        nameBody.setTypeface(typeface, italic ? Typeface.BOLD_ITALIC : Typeface.BOLD);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            nameBody.setFallbackLineSpacing(false);
+        }
+        SpannableString text = new SpannableString(name);
+        int mark = name.lastIndexOf(StudentNameFormat.LEADER_MARK);
+        if (mark >= 0) {
+            text.setSpan(new RelativeSizeSpan(LEADER_MARK_SIZE), mark,
+                         mark + StudentNameFormat.LEADER_MARK.length(),
+                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        nameBody.setText(text);
     }
 
     /** The width a cell of this style needs to show the text in full. */
@@ -196,12 +226,7 @@ public class Blank {
             gd_normal.setColor(bgColor);
             states.addState(new int[]{}, gd_normal);
 
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN) {
-                //noinspection deprecation
-                view.setBackgroundDrawable(states);
-            } else {
-                view.setBackground(states);
-            }
+            view.setBackground(states);
         }
         view.setClickable(true);
         view.setOnClickListener(generalClickListener);
@@ -323,7 +348,7 @@ public class Blank {
 
     //============================= Students =======================================================
 
-    private void drawStudentViews(List<Student> studentList, boolean hasAbsentRow,
+    private void drawStudentViews(List<Student> studentList, Long leaderId, boolean hasAbsentRow,
                                   boolean offersAddRow) {
         //Add number and Students names
         Dimensions dimsNum = dimensionsContainer.findDimensions(KEY_NUM_LEFT);
@@ -331,6 +356,7 @@ public class Blank {
         int nameFormat = Integer.valueOf(getPrefs()
                                                  .getString(PrefsManager.PREFS_BLANK_NAME_FORMAT,
                                                             "0"));
+        boolean withNumber = getPrefs().getBoolean(PrefsManager.PREFS_BLANK_STUDENT_ID, false);
         BlankTagHandler tagHandler;
         if ((studentList != null) && (!studentList.isEmpty())) {
             for (int i = 0; i < studentList.size(); i++) {
@@ -347,8 +373,15 @@ public class Blank {
                 layoutLeft.addView(numBody);
                 //Add nameBody
                 TextView nameBody = new TextView(mainContext);
-                nameBody.setText(StudentNameFormat.format(studentList.get(i), nameFormat));
+                Student student = studentList.get(i);
+                boolean isLeader = leaderId != null && leaderId.equals(student.getId());
+                String name = StudentNameFormat.format(student, nameFormat, withNumber, isLeader);
                 dimsName.setStyle(nameBody);
+                if (isLeader) {
+                    showAsLeader(nameBody, name);
+                } else {
+                    nameBody.setText(name);
+                }
                 setClickableView(nameBody, dimsName.getBgColor());
                 //Add tagHandler
                 tagHandler =

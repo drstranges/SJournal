@@ -135,6 +135,84 @@ public class MarksUseCaseTest {
     }
 
     @Test
+    public void classGoneWhileTheMarkDialogIsOpen_theDialogCloses() { // was a crash (Play vitals)
+        tapCell(ann);
+        app.db().classes.delete(lab1);
+
+        app.rotate(); // the dialog is made again, as when the app comes back from the background
+
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_MARK_AUD));
+        assertNull(app.db().marks.get(ann, lab1));
+    }
+
+    @Test
+    public void studentGoneWhileTheMarkDialogIsOpen_theDialogCloses() {
+        tapCell(ann);
+        app.db().students.delete(ann);
+
+        app.rotate();
+
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_MARK_AUD));
+    }
+
+    @Test
+    public void kindsOfAbsence_fromSettings_chosenInASecondList() {
+        app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "н, нп ,");
+        app.relaunch();
+
+        // The absence tile says there is more to choose
+        tapCell(ann).tapItem(R.id.gridViewMarks, ABSENT);
+        assertEquals(app.string(R.string.dialog_absence_kind_title), app.alertTitle());
+        assertEquals(2, app.alert().getListView().getAdapter().getCount());
+        app.checkItems(1);
+        app.settle();
+        assertEquals("нп", app.mark(ann, lab1));
+        assertEquals(CeilType.ABSENT, app.markType(ann, lab1));
+        assertEquals("an excused absence is an absence too", "1", app.absentCount(lab1));
+        assertStored(StudyMark.TYPE_ABSENT, null, "нп");
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_MARK_AUD));
+
+        // A plain absence is stored without a symbol: it follows the setting
+        tapCell(ann).tapItem(R.id.gridViewMarks, ABSENT);
+        assertEquals("its kind is checked", 1,
+                     app.alert().getListView().getCheckedItemPosition());
+        app.checkItems(0);
+        app.settle();
+        assertEquals("н", app.mark(ann, lab1));
+        assertStored(StudyMark.TYPE_ABSENT, null, null);
+
+        app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "Н");
+        app.relaunch();
+        assertEquals("Н", app.mark(ann, lab1));
+    }
+
+    @Test
+    public void kindOfAbsence_takenOffTheSettings_isKeptInTheJournal() {
+        app.db().marks.insert(new StudyMark(null, ann, lab1, StudyMark.TYPE_ABSENT, null, "нп",
+                                            null));
+        app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "н");
+        app.relaunch();
+
+        assertEquals("нп", app.mark(ann, lab1));
+        tapCell(ann).tapItem(R.id.gridViewMarks, ABSENT); // one kind: no second list
+        assertEquals("н", app.mark(ann, lab1));
+    }
+
+    @Test
+    public void kindOfAbsence_isNotOfferedAsANoteToTypeIn() { // OK made the absence a note
+        app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "н, нп");
+        app.db().marks.insert(new StudyMark(null, ann, lab1, StudyMark.TYPE_ABSENT, null, "нп",
+                                            null));
+        app.relaunch();
+
+        tapCell(ann).tapItem(R.id.gridViewSymbols, OTHER_SYMBOL);
+
+        assertEquals("", typedIn());
+        app.enterAndConfirm("");
+        assertStored(StudyMark.TYPE_ABSENT, null, "нп");
+    }
+
+    @Test
     public void ownScaleAndAbsenceSymbol_fromSettings() {
         app.givenPref(PrefsManager.PREFS_MARK_SCALE_USER_SET, "A,B,C");
         app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "n/a");
@@ -233,6 +311,49 @@ public class MarksUseCaseTest {
         assertEquals("well done", typedIn());
         app.enterAndConfirm("better");
         assertStored(StudyMark.TYPE_SYMBOL, null, "better");
+    }
+
+    //============================= The dialog's title =============================================
+
+    @Test
+    public void title_isTheStudentAndTheClass() {
+        tapCell(ann);
+
+        assertEquals("Adams A. - L1 (2026-09-01)", title());
+    }
+
+    @Test
+    public void title_ofAClassWithoutAShortTitle_isItsDate() {
+        for (String abbr : new String[]{null, "", " "}) {
+            long untitled = journal.addClass(abbr, "2026-09-08");
+            app.relaunch();
+
+            app.tap(app.markCell(ann, untitled));
+
+            assertEquals("Adams A. - 2026-09-08", title());
+            app.db().classes.delete(untitled);
+        }
+    }
+
+    @Test
+    public void title_ofAStudentWithAnEmptyMiddleName_asImportedFromAFile() { // was a crash
+        for (String middleName : new String[]{"", " ", "Marie"}) {
+            com.drprog.sjournal.db.entity.Student student = app.db().students.get(ann);
+            student.setMiddleName(middleName);
+            app.db().students.update(ann, student);
+            app.relaunch();
+
+            tapCell(ann);
+
+            assertEquals("Marie".equals(middleName) ? "Adams A. M. - L1 (2026-09-01)"
+                                 : "Adams A. - L1 (2026-09-01)", title());
+        }
+    }
+
+    private String title() {
+        android.app.Dialog dialog = ((android.app.DialogFragment) app.fragment(
+                BlankFragment.KEY_DIALOG_MARK_AUD)).getDialog();
+        return String.valueOf(org.robolectric.Shadows.shadowOf(dialog).getTitle());
     }
 
     //============================= What is not saved ==============================================

@@ -23,13 +23,40 @@ class SummaryColumns implements BlankColumns {
     }
 
     private BlankTagHandler findSumTag(long studentId, long entryId) {
+        return findSumTag(tagHandlerList, studentId, entryId);
+    }
+
+    /** The cell of a student in a column; an empty one if there is none. */
+    static BlankTagHandler findSumTag(List<BlankTagHandler> tagHandlerList, long studentId,
+            long entryId) {
         if (tagHandlerList == null) return null;
         for (BlankTagHandler tagHandler : tagHandlerList) {
             if ((tagHandler.getStudentId() == studentId) && (tagHandler.getClassId() == entryId)) {
                 return tagHandler;
             }
         }
+        // A student added after the blank was loaded
         return new BlankTagHandler(BlankTagHandler.CeilType.NO_MARK, entryId, studentId, "");
+    }
+
+    /**
+     * A student's result: the points of the columns counted in it, and how many cells had
+     * points, for the average. A cell without points counts in neither.
+     *
+     * @return {result, cells counted}
+     */
+    static int[] resultOf(long studentId, List<SummaryEntry> entries,
+            List<BlankTagHandler> tagHandlerList) {
+        int result = 0;
+        int counted = 0;
+        for (SummaryEntry entry : entries) {
+            Integer points = findSumTag(tagHandlerList, studentId, entry.getId()).getValue();
+            if (entry.isCountedInResult() && points != null) {
+                result += points;
+                counted++;
+            }
+        }
+        return new int[]{result, counted};
     }
 
     @Override
@@ -131,8 +158,9 @@ class SummaryColumns implements BlankColumns {
                 //Add layoutRight
                 LinearLayout layoutRight = blank.addRow(body);
 
-                resultMark = 0;
-                markNum = 0;
+                int[] totals = resultOf(student.getId(), summaryEntryList, tagHandlerList);
+                resultMark = totals[0];
+                markNum = totals[1];
 
                 for (SummaryEntry entry : summaryEntryList) {
                     //Add markView
@@ -146,10 +174,6 @@ class SummaryColumns implements BlankColumns {
                     }
                     //Add tagHandler and setText
                     tagHandler = findSumTag(student.getId(), entry.getId());
-                    if (entry.isCounted()) {
-                        resultMark += tagHandler.getValue();
-                        markNum++;
-                    }
                     markView.setText(tagHandler.toString());
                     tagHandler.setTextView(markView);
                     blank.setClickListener(markView);
@@ -181,9 +205,9 @@ class SummaryColumns implements BlankColumns {
                 if (isAvgPref){
                     TextView addAvgResultViewBody = new TextView(context);
                     dims.setStyle(addAvgResultViewBody);
-                    float avg = 0;
-                    if(markNum > 0) {avg = (float) resultMark/markNum;}
-                    addAvgResultViewBody.setText(String.format("%.1f",avg));
+                    addAvgResultViewBody.setText(
+                            markNum > 0 ? String.format("%.1f", (float) resultMark / markNum)
+                                    : "");
                     //Add tagHandler
                     tagHandler = new BlankTagHandler(BlankTagHandler.CeilType.NONE, -1);
                     //TODO: Add id

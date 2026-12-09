@@ -20,19 +20,27 @@ public class TableRules extends SQLBaseTable<Rule> {
     public static final String KEY_OPERATOR_ID = "Operator";
     public static final String KEY_ARGUMENT = "Argument";
     public static final String KEY_RESULT = "Result";
+    /** Taken off the rule picker while columns still use it. */
+    public static final String KEY_HIDDEN = "Hidden";
 
     protected static final String SCRIPT_CREATE_TABLE = "create table " + TABLE_NAME + " ( " +
             KEY_ID + " integer primary key autoincrement, " +
             //KEY_SUMMARY_ENTRY_ID + " integer not null, " +
             KEY_OPERATOR_ID + " integer not null, " +
             KEY_ARGUMENT + " text, " +
-            KEY_RESULT + " integer not null default 0" +
+            KEY_RESULT + " integer not null default 0, " +
+            KEY_HIDDEN + " integer not null default 0" +
             ");";
 
 
     protected static void onCreateDb(SQLiteDatabase db) {
         db.execSQL(SCRIPT_CREATE_TABLE);
 
+    }
+
+    protected static void addHidden(SQLiteDatabase db) {
+        db.execSQL("alter table " + TABLE_NAME + " add column " + KEY_HIDDEN
+                           + " integer not null default 0");
     }
 
     protected static void onUpgradeDb(SQLiteDatabase db, int oldVersion, int newVersion) {
@@ -81,6 +89,38 @@ public class TableRules extends SQLBaseTable<Rule> {
         return itemList;
     }
 
+
+    /** The rules the picker offers: not hidden. */
+    public List<Rule> getShown(String orderBy) {
+        return getList(KEY_HIDDEN + " = 0", null, orderBy);
+    }
+
+    /**
+     * Takes a rule off the picker: deletes it if no column uses it, or else hides it, and the
+     * columns keep it.
+     *
+     * @return whether it was deleted
+     */
+    public boolean deleteOrHide(long ruleId) {
+        if (TableRuleManagement.countEntries(sqlDatabase, ruleId) == 0) {
+            delete(ruleId);
+            return true;
+        }
+        setHidden(ruleId, true);
+        return false;
+    }
+
+    /** Puts a hidden rule back in the picker, e.g. when the same rule is made again. */
+    public boolean unhide(long ruleId) {
+        return setHidden(ruleId, false) > 0;
+    }
+
+    private int setHidden(long ruleId, boolean hidden) {
+        ContentValues cv = new ContentValues();
+        cv.put(KEY_HIDDEN, hidden ? 1 : 0);
+        return sqlDatabase.update(TABLE_NAME, cv, KEY_ID + " = ? and " + KEY_HIDDEN + " != ?",
+                                  new String[]{String.valueOf(ruleId), hidden ? "1" : "0"});
+    }
 
     public long addRuleToEntry(long entryId, long ruleId) {
         return TableRuleManagement.insert(sqlDatabase, entryId, ruleId);

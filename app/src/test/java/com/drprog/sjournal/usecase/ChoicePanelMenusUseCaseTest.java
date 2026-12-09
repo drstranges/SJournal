@@ -96,13 +96,19 @@ public class ChoicePanelMenusUseCaseTest {
     }
 
     @Test
-    public void classTypeAdded_fromTheBar_opensItsJournalAtOnce() {
+    public void classTypeAdded_fromTheBar_isShownOnThePanel_toBeChosen() {
         app.tap(R.id.btn_class_type_choice);
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, BaseChoiceAdapter.TYPE_ADD);
         app.form("dialog").type(R.id.edit1, "Sem").type(R.id.edit2, "Seminar").ok();
 
+        assertTrue("the panel stays", app.isShown(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
         assertFalse("not started over at the group",
                     app.isShown(BlankFragment.KEY_DIALOG_CHOICE_GROUP));
+        long sem = app.db().classTypes.getAll(null).stream()
+                .filter(type -> "Sem".equals(type.getAbbr())).findFirst().get().getId();
+        assertTrue(app.tiles(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE).contains(sem));
+
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, sem);
         assertEquals("IT-11  |  Math - Math  |  Sem", app.topic());
     }
 

@@ -18,6 +18,8 @@ public class PrefsManager {
             "PREFS_LAST_SELECTED_CLASS_TYPE_ID";
     public static final String PREFS_TOP_CHOICE_PANEL_VISIBILITY =
             "PREFS_TOP_CHOICE_PANEL_VISIBILITY";
+    /** Whether the journal tabs are shown under the choice bar (default true) */
+    public static final String PREFS_JOURNAL_TABS_SHOWN = "PREFS_JOURNAL_TABS_SHOWN";
 //    public static final String PREFS_MARK_SCALE_SET = "PREFS_MARK_SCALE_SET";
 
     //==============================================================================================
@@ -30,10 +32,6 @@ public class PrefsManager {
 //    // 1: 12 {1-12}
 //    // 2: dinamic scale
 //    // 3: user scale
-
-    public static final String PREFS_MANUAL_STUDENT_ID = "PREFS_MANUAL_STUDENT_ID";
-    // true: Manual
-    // false: Auto
 
     public static final String PREFS_CALENDAR_SYNC = "PREFS_CALENDAR_SYNC";
     // true: Sync with Calendar
@@ -54,6 +52,8 @@ public class PrefsManager {
     // 1: Abbr
     // 2: Date
     public static final String PREFS_BLANK_NAME_FORMAT = "PREFS_BLANK_NAME_FORMAT";
+    /** Student IDs after the names in the journal. */
+    public static final String PREFS_BLANK_STUDENT_ID = "PREFS_BLANK_STUDENT_ID";
     // 0: LastName F. M.
     // 1: LastName FirstName MiddleName
     // 2: LastName FirstName M.

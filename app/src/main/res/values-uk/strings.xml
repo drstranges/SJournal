@@ -19,8 +19,12 @@
     <string name="preference_blank_symbol_format">Нотатки</string>
     <string name="preference_blank_symbol_format_summary">Формат текстових заміток в таблиці</string>
     <string name="preference_blank_symbol_format_dialog_title">Формат тексту</string>
-    <string name="preference_blank_absent_symbol_title">Символ \"Відсутній\"</string>
-    <string name="preference_blank_absent_symbol_summary">Символ відмітки відсутніх на занятті (до 3 символів)</string>
+    <string name="dialog_absence_kind_title">Відсутність</string>
+    <string name="error_absence_symbol_too_long">Не збережено: «%1$s» довше за %2$d символи</string>
+    <string name="preference_blank_student_id_title">ID студентів</string>
+    <string name="preference_blank_student_id_summary">Показувати ID студента після імені, наприклад Іваненко І. · A-1024</string>
+    <string name="preference_blank_absent_symbol_title">Символи відсутності</string>
+    <string name="preference_blank_absent_symbol_summary">Через кому, наприклад н, нп для відсутності з поважної причини. Перший — просто відсутність; до 3 символів кожен</string>
     <string name="preferences_title">Налаштування</string>
     <string name="dialog_group_add_hint">Введіть назву нової групи…</string>
     <string name="dialog_subject_add_title_hint">Назва нової дисципліни…</string>
@@ -50,8 +54,8 @@
     <string name="dialog_subject_delete_title">Видалити дисципліну</string>
 
     <string name="dialog_student_delete_are_you_sure">Будуть видалені всі записи, пов\'язані зі студентом у всіх групах!\nВсе одно видаляти?</string>
-    <string name="student_id">Номер залікової книжки</string>
-    <string name="student_id_hint">id студента</string>
+    <string name="student_id">ID студента</string>
+    <string name="student_id_hint">наприклад A-1024</string>
     <string name="name_last">Прізвище</string>
     <string name="name_last_hint">Введіть прізвище студента</string>
     <string name="name_first">Ім\'я </string>
@@ -67,11 +71,8 @@
     <string name="note">Примітка</string>
     <string name="note_hint">Будь-який текст</string>
     <string name="dialog_student_add_title">Новий студент</string>
-    <string name="preference_general_auto_student_id_summary">Визначати id студента вручну</string>
-    <string name="preference_general_auto_student_id_title">ID студентів</string>
     <string name="preferences_header_general_title">Загальні</string>
     <string name="preferences_header_general_summary">Загальні налаштування</string>
-    <string name="error_student_id_exist">ID вже використаний! Введіть інше значення!</string>
     <string name="dialog_student_add_group_not_selected">Вкажіть групу студента!</string>
     <string name="dialog_student_select_groups_title">Групи студента</string>
     <string name="dialog_student_update_title">Змінити студента</string>
@@ -101,12 +102,18 @@
     <string name="menu_student">Студенти</string>
     <string name="dialog_student_select_title">Виберіть студента</string>
     <string name="theme_abbr">Назва</string>
-    <string name="theme_abbr_hint">Введіть скорочену назву теми заняття</string>
+    <string name="theme_abbr_hint">Скорочена назва (необовʼязково)</string>
     <string name="theme">Тема</string>
     <string name="theme_hint">Введіть назву теми</string>
     <string name="color">Колір</string>
     <string name="dialog_color_choice">Вибір кольору</string>
     <string name="dialog_class_add_title">Нове заняття</string>
+    <string name="roll_call_today">Сьогодні</string>
+    <string name="roll_call_add_class">Додати заняття</string>
+    <string name="roll_call_hint">Натисніть на тих, кого немає.</string>
+    <string name="roll_call_hint_kinds">Натисніть на тих, кого немає. Кожне натискання: %1$s → присутній.</string>
+    <string name="roll_call_absent_count">Відсутні: %1$d</string>
+    <string name="roll_call_present_count">· присутні: %1$d</string>
     <string name="dialog_class_update_title">Змінити заняття</string>
     <string name="dialog_class_delete_title">Видалити заняття</string>
     <string name="create">Створити</string>
@@ -130,6 +137,11 @@
 
     <string name="dialog_mark_mark_enter_hint">Введіть будь-яку оцінку</string>
     <string name="menu_delete_in_group">Видалити з групи</string>
+    <string name="menu_leader_on">Зробити старостою ★</string>
+    <string name="menu_leader_off">Більше не староста</string>
+    <string name="leader_set">%1$s — староста групи</string>
+    <string name="leader_replaced">%1$s — староста групи замість %2$s</string>
+    <string name="csv_leader">Староста: %1$s</string>
     <string name="delete_student_only_one_group">Студент зарахований тільки в цю групу!\nМожливе тільки повне видалення!</string>
 
     <string name="menu_delete_full">Видалити повністю</string>
@@ -143,8 +155,7 @@
     <string name="dialog_database_restore_title">Увага!</string>
     <string name="dialog_database_restore_message">Ви збираєтесь відновити базу даних із збереженого раніше файлу. При цьому усі поточні дані будуть видалені і замінені даними із вибраного файлу. Продовжити?</string>
     <string name="dialog_database_backup_list_empty">Збережені копії не знайдені…</string>
-    <string name="dialog_import_students_pick_file_button">Натисніть тут для вибору файлу</string>
-    <string name="menu_import">Імпорт з файлу</string>
+    <string name="menu_import">Імпорт…</string>
     <string name="do_import">Імпортувати</string>
     <string name="error_iofile">Помилка доступу до файлової системи!\nМожливо відсутній зовнішній накопичувач (External SD)</string>
     <string name="dialog_import_students_title">Імпорт студентів</string>
@@ -153,13 +164,11 @@
 
 
     <string name="dialog_encode">Кодування:</string>
-    <string name="dialog_file">Файл:</string>
     <string name="dialog_group_list_empty">Список порожній…</string>
     <string name="dialog_import_group_not_selected">Група не вибрана!\nІмпорт не можливий!</string>
-    <string name="dialog_result_format">Імпортовано %1$d з %2$d.\nЗгенеровано %3$d нових id для студентів!\n\nПравила імпорту:\n- записи, що містять помилки, імпортовані не будуть!\n- при збігу id студента з наявними в базі, запис доданий не буде!\n-для записів без id останні будуть згенеровані автоматично з випадкових чисел!</string>
+    <string name="dialog_result_format">Імпортовано %1$d з %2$d.</string>
     <string name="dialog_import_successful">Імпорт завершено!</string>
     <string name="dialog_import_data_empty">Дані про студентів не розпізнано…\nПеревірте структуру файлу!</string>
-    <string name="import_rule">Формат файлу: csv, де кожен рядок файлу — це інформація про студента у форматі:\n{id;(можна не вказувати)}[Прізвище];[Ім\'я];[По-батькові];{[заметка1]};{[заметка2]};{[заметка3]};{[замітка]}\nПриклад:\n=====================\nІм\'я файлу: Група1.csv\nВміст рядків файлу:\nПоттер;Гаррі;;gp@gmail.com;;;Хлопчик який вижив\n=====================\n*. У формат .csv можна легко імпортувати з Excel та ін.</string>
     <string name="menu_blank_style">Стиль таблиці</string>
     <string name="fragment_blank_style_topic">Назва таблиці</string>
     <string name="study_class">Заняття</string>
@@ -189,7 +198,7 @@
     <string name="style_new_profile_name">Мій стиль</string>
     <string name="dialog_profile_delete_success">Профіль видалено!</string>
     <string name="dialog_dimension_style_set_title">Задайте стиль</string>
-    <string name="save_changes">Зберегти зміни</string>
+    <string name="save_as">Зберегти як…</string>
     <string name="delete_profile">Видалити профіль</string>
     <string name="lesson_abr">Лк</string>
     <string name="lesson_title">Лекція</string>
@@ -252,6 +261,7 @@
     <string name="copy_into_clipboard">Скопіювати</string>
     <string name="toast_copied_to_clipboard">Скопійовано!</string>
     <string name="menu_export">Експорт</string>
+    <string name="menu_export_csv">Таблицею (.csv)</string>
     <string name="menu_export_img">Зображення (.png)</string>
     <string name="dialog_version_restriction_message">Не доступно в безкоштовній версії!</string>
 
@@ -311,10 +321,39 @@
     <string name="blank_setup_change">Змінити</string>
     <string name="blank_setup_restore">Відновити з копії</string>
     <string name="blank_no_students_title">У групі %1$s ще немає студентів</string>
-    <string name="blank_no_students_text">Додайте їх по одному або імпортуйте весь список із файлу.</string>
+    <string name="blank_no_students_text">Додайте їх по одному або вставте чи імпортуйте весь список.</string>
+    <string name="import_paste">Вставити</string>
+    <string name="import_from_file">З файлу</string>
+    <string name="import_text_hint">Один студент на рядок: прізвище, ім\'я, по батькові. Щоб додати й примітки, розділіть стовпці «;» або вставте рядки з таблиці.</string>
+    <string name="import_empty_list">Вставте список, скопійований з таблиці чи документа, або виберіть файл CSV.\n\nСтовпці по порядку: ID студента, як-от A-1024 (необов\'язково), прізвище, ім\'я, по батькові, e-mail, телефон 1, телефон 2, примітка. Розділені табуляцією, «;» або «,». Наприклад:\nШевченко; Тарас; Григорович; taras@example.com; ; ; Староста</string>
+    <string name="import_clipboard_empty">Нічого вставити: спершу скопіюйте список.</string>
+    <string name="import_summary">Буде імпортовано: %1$d. Пропущено: %2$d.</string>
+    <string name="import_status_in_group">Вже є в цій групі</string>
+    <string name="import_status_listed_twice">Повторюється у списку</string>
+    <string name="import_status_no_name">Потрібні прізвище та ім\'я</string>
+    <string name="student_save_and_next">Зберегти й далі</string>
+    <string name="student_added">Додано: %1$s</string>
     <string name="blank_no_students_import">Імпорт списку</string>
     <string name="blank_no_students_add">Додати студента</string>
     <string name="blank_no_classes_title">Занять ще немає</string>
     <string name="blank_no_classes_text">Додайте перше заняття, щоб почати відмічати. Потім можна натискати «+» в кінці рядка заголовків.</string>
     <plurals name="blank_setup_students"><item quantity="one">%1$s · %2$d студент</item><item quantity="few">%1$s · %2$d студенти</item><item quantity="many">%1$s · %2$d студентів</item><item quantity="other">%1$s · %2$d студента</item></plurals>
+    <!-- The Help dialog, see HelpDialog -->
+    <string name="help_title">Як це працює</string>
+    <string name="help_video">Дивитися відео</string>
+    <string name="help_text"><![CDATA[<b>Журнал</b> — це група, дисципліна і вид заняття, наприклад ЕН-12, Фізика, Лабораторна.<br><br><b>1. Відкрийте журнал.</b> Виберіть групу, дисципліну і вид заняття трьома кнопками під панеллю. Нові додаються в тих самих списках.<br><br><b>2. Додайте студентів.</b> Натисніть «+» під прізвищами або вставте весь список, скопійований з таблиці чи документа: ⋮ → Студенти → Імпорт…<br><br><b>3. Додайте заняття.</b> Натисніть <img src="roll_call">, щоб додати сьогоднішнє заняття і позначити відсутніх. Або натисніть «+» в кінці рядка заголовків, щоб вибрати дату.<br><br><b>4. Ставте оцінки.</b> Натисніть на клітинку, щоб поставити оцінку, символ або пропуск. Натисніть на студента чи заняття, щоб змінити їх. У меню студента його можна зробити старостою, він позначений ★. Якщо в налаштуваннях увімкнено «Відкривати клітинки лише довгим натисканням», використовуйте довге натискання.<br><br><b>5. Дивіться середні.</b> Натисніть <img src="summary"> — рейтинг з дисципліни. Натисніть «+», щоб вибрати, які заняття враховувати, наприклад контрольні чи лабораторні. Підсумки і середній бал кожного студента — в останніх стовпцях. <img src="sheet"> повертає до оцінок.<br><br><b>6. Зберігайте копію.</b> ⋮ → База даних → Зберегти записує всі журнали у файл, Відновити повертає їх.]]></string>
+    <!-- The journal tabs under the choice bar, see JournalTabs -->
+    <string name="journal_tabs">Вкладки журналів</string>
+    <string name="journal_tabs_list">Журнали цього семестру</string>
+    <string name="journal_tabs_hide">Сховати вкладки журналів</string>
+    <string name="journal_tabs_hidden">Вкладки журналів приховано. Щоб повернути їх: ⋮ → Вкладки журналів.</string>
+    <string name="undo">Скасувати</string>
+    <string name="rule_otherwise">[ інакше ] ⇒ %d</string>
+    <string name="rule_otherwise_title">Бали, якщо жодне правило не підійшло</string>
+    <string name="sum_entry_rules_hint">Бали дає перше правило, що підходить.</string>
+    <string name="sum_entry_absences_need_rules">Кількість пропусків — не бали: щоб враховувати її, додайте правило, наприклад [ &gt; 3 ] ⇒ 0.</string>
+    <string name="sum_entry_help_title">Як рахується рейтинг</string>
+    <string name="sum_entry_help_text"><![CDATA[<b>Колонка</b> бере клітинки одного заняття: виберіть тип заняття, потім заняття. Або виберіть «Пропуски», щоб порахувати, скільки занять пропустив кожен студент, одного типу або всіх.<br><br><b>Правила</b> перетворюють клітинку на бали. Вони перевіряються згори донизу, і бали дає перше, що підходить. <b>Інакше</b> завжди останнє: бали за клітинку, до якої не підійшло жодне правило, і за порожню чи пропуск теж. Приберіть його хрестиком ✕, щоб такі клітинки не враховувалися: тоді вони не дають балів і не знижують середнє.<br><br><b>До порожньої клітинки або пропуску</b> підходять лише текстові правила, наприклад [ ≠ + ] або [ = %1$s ], а не правило з числом.<br><br><b>До оцінки</b> підходить і текстове правило з ≠: 5 — це не «+», тому [ ≠ + ] дає їй бали. Додавайте правила для оцінок раніше за таке правило.<br><br><b>Без правил</b> оцінка враховується як є. Кількість пропусків без правил показується, але не враховується.<br><br><b>Результат</b> — сума балів студента, <b>Середнє</b> — середнє по клітинках з балами. «Не враховувати в результаті» показує колонку, не враховуючи її.<br><br><b>Приклад: 100 балів</b><br>• Контрольна 1 і 2: [ ≥ 10 ] ⇒ 40, [ ≥ 7 ] ⇒ 25, інакше ⇒ 0<br>• Реферат: [ = + ] ⇒ 10, інакше ⇒ 0 (немає реферату — теж 0)<br>• Пропуски: [ ≤ 3 ] ⇒ 10, інакше ⇒ 0]]></string>
+    <string name="rating_tile_summary">Бали та середні</string>
+    <string name="error_points_invalid">Бали мають бути цілим числом</string>
 </resources>

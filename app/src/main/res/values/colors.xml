@@ -5,8 +5,13 @@ Organized by: Willie Tsang
 
 -->
 <resources>
-    <color name="absent_green">@color/MediumSeaGreen</color>
-    <color name="absent_red">@color/OrangeRed</color>
+    <!-- The roll call, see AddClassWithAbsentDialog: the row and the symbol of an absent student -->
+    <color name="roll_call_absent_row">#FFE9E0</color>
+    <color name="roll_call_absent_mark">#C62F00</color>
+    <color name="roll_call_absent_count">#B32A00</color>
+    <color name="roll_call_secondary_text">#616161</color>
+    <color name="roll_call_divider">#D6D6D6</color>
+    <color name="roll_call_count_bar">#F5F5F5</color>
     <!--android:background="@color/LightGreen">-->
     <!--android:background="@color/MediumSeaGreen">-->
     <!--android:background="@color/DarkSeaGreen">-->

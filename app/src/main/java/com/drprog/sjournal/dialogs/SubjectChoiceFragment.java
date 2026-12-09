@@ -19,6 +19,7 @@ import com.drprog.sjournal.db.TableSubjects;
 import com.drprog.sjournal.db.entity.StudySubject;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
+import com.drprog.sjournal.dialogs.utils.ChoicePanels;
 import com.drprog.sjournal.dialogs.utils.DialogClickListener;
 import com.drprog.sjournal.dialogs.utils.SubjectChoiceAdapter;
 import com.drprog.sjournal.R;
@@ -30,8 +31,10 @@ import java.util.List;
 /**
  * Created by Romka on 27.07.2014.
  */
-public class SubjectChoiceFragment extends DialogFragment {
+public class SubjectChoiceFragment extends DialogFragment implements DialogClickListener {
 
+    private GridView gridView;
+    private boolean showAll;
     private DialogClickListener callback;
     private int requestCode;
     private Long groupId;
@@ -81,20 +84,12 @@ public class SubjectChoiceFragment extends DialogFragment {
         if (getDialog() != null) getDialog().setTitle(R.string.dialog_subject_choice_title);
         final View v = inflater.inflate(R.layout.dialog_grid, container, false);
 
-        final GridView gridView = (GridView) v.findViewById(R.id.grid1);
+        gridView = (GridView) v.findViewById(R.id.grid1);
         registerForContextMenu(gridView);
-        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        // The subjects the group has this semester; all of them until it has classes.
-        // More is there only if it shows more.
-        List<StudySubject> allSubjects = dbHelper.subjects.getAll(TableSubjects.KEY_ABBR);
-        List<StudySubject> current = groupId == null && classTypeId == null ? allSubjects
-                : dbHelper.subjects.getAllWithCurrentClasses(groupId, classTypeId);
-        final List<StudySubject> subjectList =
-                new ArrayList<StudySubject>(current.isEmpty() ? allSubjects : current);
-        SubjectChoiceAdapter adapter = new SubjectChoiceAdapter(
-                getActivity(), subjectList, subjectList.size() < allSubjects.size(), true);
-        gridView.setAdapter(adapter);
-
+        if (savedInstanceState != null) {
+            showAll = savedInstanceState.getBoolean(ChoicePanels.KEY_SHOW_ALL);
+        }
+        showList();
 
         gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -102,23 +97,12 @@ public class SubjectChoiceFragment extends DialogFragment {
                 if (callback == null) return;
 
                 if (id == BaseChoiceAdapter.TYPE_MORE) {
-                    SQLiteJournalHelper dbHelper =
-                            SQLiteJournalHelper.getWritableInstance(getActivity());
-                    subjectList.clear();
-                    subjectList.addAll(dbHelper.subjects.getAll(TableSubjects.KEY_ABBR));
-                    SubjectChoiceAdapter adapter =
-                            new SubjectChoiceAdapter(getActivity(), subjectList, false, true);
-                    gridView.setAdapter(adapter);
-//                        callback.onDialogResult(requestCode,
-//                                                DialogClickListener.DialogResultCode.RESULT_MORE,
-//                                                null);
+                    showAll = true;
+                    showList();
                 } else if (id == BaseChoiceAdapter.TYPE_ADD) {
-                    callback.onDialogResult(requestCode,
-                                            DialogClickListener.DialogResultCode.RESULT_NO,
-                                            null);
-                    // What is added is chosen, as if its tile was tapped
-                    SubjectAUDDialog.newInstance((Fragment) callback, requestCode,
-                                                BaseAUDDialog.DIALOG_ADD, null)
+                    SubjectAUDDialog.newInstance(SubjectChoiceFragment.this,
+                                                 ChoicePanels.CODE_ADD,
+                                                 BaseAUDDialog.DIALOG_ADD, null)
                             .show(getFragmentManager(), "dialog");
                 } else {
                     Bundle bundle = new Bundle();
@@ -139,6 +123,42 @@ public class SubjectChoiceFragment extends DialogFragment {
         });
 
         return v;
+    }
+
+    /**
+     * The subjects the group has this semester; all of them until it has classes, or when
+     * asked. More is there only if it shows more.
+     */
+    private void showList() {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        List<StudySubject> allSubjects = dbHelper.subjects.getAll(TableSubjects.KEY_ABBR);
+        List<StudySubject> current = showAll || (groupId == null && classTypeId == null)
+                ? allSubjects : dbHelper.subjects.getAllWithCurrentClasses(groupId, classTypeId);
+        List<StudySubject> subjectList =
+                new ArrayList<StudySubject>(current.isEmpty() ? allSubjects : current);
+        gridView.setAdapter(new SubjectChoiceAdapter(
+                getActivity(), subjectList, subjectList.size() < allSubjects.size(), true));
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(ChoicePanels.KEY_SHOW_ALL, showAll);
+    }
+
+    /** A subject was added: show it here, to be chosen like the others. */
+    @Override
+    public void onDialogResult(int requestCode, DialogClickListener.DialogResultCode resultCode,
+            Bundle bundle) {
+        Long added = ChoicePanels.addedId(requestCode, resultCode, bundle,
+                                          Constants.KEY_SUBJECT_ID);
+        if (added == null || gridView == null) return;
+        showList();
+        if (!ChoicePanels.contains(gridView, added)) {
+            showAll = true;
+            showList();
+        }
+        ChoicePanels.showItem(gridView, added);
     }
 
     @Override

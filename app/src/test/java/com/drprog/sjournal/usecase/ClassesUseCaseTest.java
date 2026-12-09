@@ -127,18 +127,20 @@ public class ClassesUseCaseTest {
     }
 
     @Test
-    public void classWithoutName_isNotSaved() {
+    public void classWithoutName_takesItFromTheTheme() {
         long lab = journal.addClass("L1", "2026-09-01");
         app.launch();
 
         app.tap(app.classCell(lab));
         app.menuItem(UPDATE);
-        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_CLASS_AUD);
-        form.type(R.id.editAbbr, "").ok();
+        app.form(BlankFragment.KEY_DIALOG_CLASS_AUD)
+                .type(R.id.editAbbr, "")
+                .type(R.id.editTheme, "Graphs and trees")
+                .ok();
 
-        assertNotNull(form.error(R.id.editAbbr));
-        assertTrue(app.isShown(BlankFragment.KEY_DIALOG_CLASS_AUD));
-        assertEquals("L1", app.db().classes.get(lab).getAbbr());
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_CLASS_AUD));
+        assertEquals("Graphs and…", app.db().classes.get(lab).getAbbr());
+        assertTrue(app.classCell(lab).getText().toString().contains("Graphs and…"));
     }
 
     @Test
@@ -197,7 +199,13 @@ public class ClassesUseCaseTest {
         app.tap(R.id.blankPlaceholderButton);
 
         JournalApp.Form form = app.form(AddClassWithAbsentDialog.TAG);
-        form.type(R.id.edit, "L1").checkItem(R.id.list, 0).checkItem(R.id.list, 2).ok();
+        assertEquals(app.string(R.string.roll_call_hint), form.text(R.id.roll_call_hint));
+        form.type(R.id.edit, "L1").tapItem(R.id.list, 0).tapItem(R.id.list, 2);
+        assertEquals(app.string(R.string.roll_call_absent_count, 2),
+                     form.text(R.id.roll_call_absent_count));
+        assertEquals(app.string(R.string.roll_call_present_count, 1),
+                     form.text(R.id.roll_call_present_count));
+        form.ok();
 
         StudyClass added = onlyClass();
         assertEquals("L1", added.getAbbr());
@@ -208,6 +216,73 @@ public class ClassesUseCaseTest {
         assertEquals(CeilType.ABSENT, app.markType(journal.student(2), added.getId()));
         assertEquals("2", app.absentCount(added.getId()));
         assertEquals(View.GONE, app.view(R.id.blankPlaceholder).getVisibility());
+    }
+
+    @Test
+    public void rollCall_aSecondTapPutsTheNextKindOfAbsence_aTapAfterTheLastNone() {
+        app.givenPref(PrefsManager.PREFS_BLANK_ABSENT_SYMBOL, "н, нп");
+        app.launch();
+        app.tap(R.id.blankPlaceholderButton);
+
+        JournalApp.Form form = app.form(AddClassWithAbsentDialog.TAG);
+        assertEquals(app.string(R.string.roll_call_hint_kinds, "н → нп"),
+                     form.text(R.id.roll_call_hint));
+        form.tapItem(R.id.list, 0);
+        form.tapItem(R.id.list, 1).tapItem(R.id.list, 1);
+        form.tapItem(R.id.list, 2).tapItem(R.id.list, 2).tapItem(R.id.list, 2);
+        assertEquals("н", rollCallMark(form, 0));
+        assertEquals("нп", rollCallMark(form, 1));
+        assertNull("present again", rollCallMark(form, 2));
+        assertEquals(app.string(R.string.roll_call_absent_count, 2),
+                     form.text(R.id.roll_call_absent_count));
+
+        // What is marked survives a rotation
+        app.rotate();
+        form = app.form(AddClassWithAbsentDialog.TAG);
+        assertEquals("н", rollCallMark(form, 0));
+        assertEquals("нп", rollCallMark(form, 1));
+        assertNull(rollCallMark(form, 2));
+        form.ok();
+
+        StudyClass added = onlyClass();
+        assertEquals("н", app.mark(journal.student(0), added.getId()));
+        assertNull("a plain absence has no symbol of its own",
+                   app.db().marks.get(journal.student(0), added.getId()).getSymbol());
+        assertEquals("нп", app.mark(journal.student(1), added.getId()));
+        assertEquals("нп", app.db().marks.get(journal.student(1), added.getId()).getSymbol());
+        assertEquals(CeilType.ABSENT, app.markType(journal.student(1), added.getId()));
+        assertEquals(CeilType.NO_MARK, app.markType(journal.student(2), added.getId()));
+        assertEquals("2", app.absentCount(added.getId()));
+    }
+
+    @Test
+    public void rollCall_forAnotherDate() {
+        app.launch();
+        app.tap(R.id.blankPlaceholderButton);
+
+        JournalApp.Form form = app.form(AddClassWithAbsentDialog.TAG);
+        assertTrue(form.text(R.id.button_date),
+                   form.text(R.id.button_date).startsWith(app.string(R.string.roll_call_today)));
+        app.tap(form.view(R.id.button_date));
+        DatePickerDialog picker = (DatePickerDialog) app.latestDialog();
+        picker.updateDate(2026, 8, 15);
+        picker.getButton(DatePickerDialog.BUTTON_POSITIVE).performClick();
+        app.settle();
+        assertFalse(form.text(R.id.button_date),
+                    form.text(R.id.button_date).startsWith(app.string(R.string.roll_call_today)));
+        form.tapItem(R.id.list, 1).ok();
+
+        StudyClass added = onlyClass();
+        assertEquals("2026-09-15", added.getDate());
+        assertEquals(CeilType.ABSENT, app.markType(journal.student(1), added.getId()));
+    }
+
+    /** The absence symbol shown in a row of the roll call, or null for a student present. */
+    private static String rollCallMark(JournalApp.Form form, int position) {
+        android.widget.ListView list = (android.widget.ListView) form.view(R.id.list);
+        View row = list.getAdapter().getView(position, null, list);
+        android.widget.TextView mark = row.findViewById(R.id.roll_call_mark);
+        return mark.getVisibility() == View.VISIBLE ? mark.getText().toString() : null;
     }
 
     @Test

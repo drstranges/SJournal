@@ -16,10 +16,10 @@ import android.widget.GridView;
 import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.TableClassTypes;
-import com.drprog.sjournal.db.TableClasses;
 import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
+import com.drprog.sjournal.dialogs.utils.ChoicePanels;
 import com.drprog.sjournal.dialogs.utils.ClassTypeChoiceAdapter;
 import com.drprog.sjournal.dialogs.utils.DialogClickListener;
 import com.drprog.sjournal.R;
@@ -31,7 +31,15 @@ import java.util.List;
 /**
  * Created by Romka on 28.07.2014.
  */
-public class ClassTypeChoiceFragment extends DialogFragment {
+public class ClassTypeChoiceFragment extends DialogFragment implements DialogClickListener {
+    /** The id of the Rating tile: the rating of the group and subject, not a class type. */
+    public static final long TILE_RATING = -3;
+    /** In the result: the Rating tile was chosen; the class type is the one to go back to. */
+    public static final String KEY_RATING = "rating";
+
+    private GridView gridView;
+    private List<StudyClassType> classTypeList;
+    private boolean showAll;
     private DialogClickListener callback;
     private int requestCode;
     private Long groupId;
@@ -80,19 +88,11 @@ public class ClassTypeChoiceFragment extends DialogFragment {
         if (getDialog() != null) getDialog().setTitle(R.string.dialog_subject_choice_title);
         final View v = inflater.inflate(R.layout.dialog_grid, container, false);
 
-        final GridView gridView = (GridView) v.findViewById(R.id.grid1);
-        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        // The class types of this group and subject this semester; all of them until they
-        // have classes. More is there only if it shows more.
-        List<StudyClassType> allClassTypes =
-                dbHelper.classTypes.getAll(TableClassTypes.KEY_ABBR);
-        List<StudyClassType> current = subjectId == null && groupId == null ? allClassTypes
-                : dbHelper.classTypes.getAllWithCurrentClasses(subjectId, groupId);
-        final List<StudyClassType> classTypeList =
-                new ArrayList<StudyClassType>(current.isEmpty() ? allClassTypes : current);
-        ClassTypeChoiceAdapter adapter = new ClassTypeChoiceAdapter(
-                getActivity(), classTypeList, classTypeList.size() < allClassTypes.size(), true);
-        gridView.setAdapter(adapter);
+        gridView = (GridView) v.findViewById(R.id.grid1);
+        if (savedInstanceState != null) {
+            showAll = savedInstanceState.getBoolean(ChoicePanels.KEY_SHOW_ALL);
+        }
+        showList();
         registerForContextMenu(gridView);
 
         gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -101,28 +101,21 @@ public class ClassTypeChoiceFragment extends DialogFragment {
                 if (callback == null) return;
 
                 if (id == BaseChoiceAdapter.TYPE_MORE) {
-                    SQLiteJournalHelper dbHelper =
-                            SQLiteJournalHelper.getWritableInstance(getActivity());
-                    classTypeList.clear();
-                    classTypeList.addAll(dbHelper.classTypes.getAll(TableClasses.KEY_ABBR));
-                    ClassTypeChoiceAdapter adapter =
-                            new ClassTypeChoiceAdapter(getActivity(), classTypeList, false, true);
-                    gridView.setAdapter(adapter);
-
-//                    callback.onDialogResult(requestCode,
-//                                            DialogClickListener.DialogResultCode.RESULT_MORE,
-//                                            null);
+                    showAll = true;
+                    showList();
                 } else if (id == BaseChoiceAdapter.TYPE_ADD) {
-                    callback.onDialogResult(requestCode,
-                                            DialogClickListener.DialogResultCode.RESULT_NO,
-                                            null);
-                    // What is added is chosen, as if its tile was tapped
-                    ClassTypeAUDDialog.newInstance((Fragment) callback, requestCode,
-                                                BaseAUDDialog.DIALOG_ADD, null)
+                    ClassTypeAUDDialog.newInstance(ClassTypeChoiceFragment.this,
+                                                   ChoicePanels.CODE_ADD,
+                                                   BaseAUDDialog.DIALOG_ADD, null)
                             .show(getFragmentManager(), "dialog");
                 } else {
                     Bundle bundle = new Bundle();
                     long classTypeId = id;
+                    if (id == TILE_RATING) {
+                        // The first class type, if none is chosen yet: the marks to go back to
+                        classTypeId = classTypeList.get(0).getId();
+                        bundle.putBoolean(KEY_RATING, true);
+                    }
                     bundle.putLong(Constants.KEY_CLASS_TYPE_ID, classTypeId);
                     if (groupId != null) {
                         bundle.putLong(Constants.KEY_GROUP_ID, groupId);
@@ -139,6 +132,49 @@ public class ClassTypeChoiceFragment extends DialogFragment {
         });
 
         return v;
+    }
+
+    /**
+     * The class types of this group and subject this semester; all of them until they have
+     * classes, or when asked. Then Rating, once there is a class type and the group and subject
+     * are known. More is there only if it shows more.
+     */
+    private void showList() {
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        List<StudyClassType> allClassTypes = dbHelper.classTypes.getAll(TableClassTypes.KEY_ABBR);
+        List<StudyClassType> current = showAll || (subjectId == null && groupId == null)
+                ? allClassTypes : dbHelper.classTypes.getAllWithCurrentClasses(subjectId, groupId);
+        classTypeList = new ArrayList<StudyClassType>(current.isEmpty() ? allClassTypes : current);
+        boolean isMore = classTypeList.size() < allClassTypes.size();
+        if (groupId != null && subjectId != null && !classTypeList.isEmpty()) {
+            classTypeList.add(new StudyClassType(TILE_RATING,
+                                                    getString(R.string.rating_tile_summary),
+                                                    getString(R.string.menu_blank_type_summary),
+                                                    -1));
+        }
+        gridView.setAdapter(new ClassTypeChoiceAdapter(getActivity(), classTypeList, isMore,
+                                                       true));
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(ChoicePanels.KEY_SHOW_ALL, showAll);
+    }
+
+    /** A class type was added: show it here, to be chosen like the others. */
+    @Override
+    public void onDialogResult(int requestCode, DialogClickListener.DialogResultCode resultCode,
+            Bundle bundle) {
+        Long added = ChoicePanels.addedId(requestCode, resultCode, bundle,
+                                          Constants.KEY_CLASS_TYPE_ID);
+        if (added == null || gridView == null) return;
+        showList();
+        if (!ChoicePanels.contains(gridView, added)) {
+            showAll = true;
+            showList();
+        }
+        ChoicePanels.showItem(gridView, added);
     }
 
     @Override

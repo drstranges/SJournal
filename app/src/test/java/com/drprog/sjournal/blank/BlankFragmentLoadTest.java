@@ -78,14 +78,16 @@ public class BlankFragmentLoadTest {
     @Test
     public void olderLoadFinishingLast_doesNotReplaceNewerBlank() {
         runTasks(0);
+        // The first blank is shown; what it starts (the journal tabs) doesn't matter here
+        tasks.clear();
         StudyGroup otherGroup = SQLiteJournalHelper.getInstance(context).groups.getAll(null).get(1);
         selectBlankOf(otherGroup); // the user picks another group...
         selectBlankOf(SQLiteJournalHelper.getInstance(context).groups.getAll(null).get(0));
         selectBlankOf(otherGroup); // ...and back again quickly
-        assertEquals(4, tasks.size());
+        assertEquals(3, tasks.size());
 
         // The newest load finishes first, the one for the first group last
-        runTasks(3, 1, 2);
+        runTasks(2, 0, 1);
 
         assertTrue(blankShowsGroup(otherGroup));
     }

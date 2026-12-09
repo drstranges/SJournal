@@ -132,8 +132,9 @@ public class ClassAUDDialog extends BaseAUDDialog implements DatePickerDialog.On
         btnOk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String abbr = viewAbbr.getText().toString();
                 String title = viewTheme.getText().toString();
+                // Optional: the start of the theme if left empty
+                String abbr = StudyClass.shortTitle(viewAbbr.getText().toString(), title);
                 String note = viewNote.getText().toString();
                 if (argGroupId == null || argSubjectId == null || argClassTypeId == null) {
                     dismiss();
@@ -168,14 +169,14 @@ public class ClassAUDDialog extends BaseAUDDialog implements DatePickerDialog.On
         btnOk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String abbr = viewAbbr.getText().toString();
                 String theme = viewTheme.getText().toString();
+                // Optional, as when the class is added
+                String abbr = StudyClass.shortTitle(viewAbbr.getText().toString(), theme);
                 String note = viewNote.getText().toString();
                 if (argClassId == null) {
                     dismiss();
                     return;
                 }
-                if (!checkEntry(viewAbbr, abbr, null, null)) return;
                 SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
                 StudyClass studyClass = dbHelper.classes.get(argClassId);
                 String date = TableClasses.dateFormat.format(calendar.getTime());

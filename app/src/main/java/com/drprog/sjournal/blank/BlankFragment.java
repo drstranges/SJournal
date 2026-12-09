@@ -9,7 +9,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.LayoutInflater;
@@ -29,6 +28,7 @@ import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudySubject;
 import com.drprog.sjournal.db.prefs.Dimensions;
+import com.drprog.sjournal.dialogs.ClassTypeChoiceFragment;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.DialogClickListener;
 import com.drprog.sjournal.preferences.PrefsManager;
@@ -95,6 +95,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     private final BlankCellClicks cellClicks = new BlankCellClicks(this, dialogs);
     private final BlankExport export = new BlankExport(this);
     private final BlankSetup setup = new BlankSetup(this, dialogs);
+    private final JournalTabs journalTabs = new JournalTabs(this);
 
     // Built with the current Activity; the data is loaded in the background, see refreshBlank()
     private Blank blank;
@@ -141,8 +142,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                 PrefsManager.getInstance(getActivity()).getPrefs()
                         .edit().putBoolean(PrefsManager.PREFS_CALENDAR_SYNC, false).apply();
                 // Not silently: the user turned it on, and should know why it is off now
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M
-                        || shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) {
+                if (shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) {
                     RunUtils.showToast(getActivity(), getString(R.string.calendar_sync_permission_denied));
                 } else {
                     // Android asks no more (denied twice, or "Don't ask again"): only the
@@ -187,11 +187,9 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (! isSync) return;
 
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (getContext().checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_DENIED) {
-                requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQUEST_CODE_CHECK_CALENDAR_PERMISSION);
-                return;
-            }
+        if (getContext().checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_DENIED) {
+            requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQUEST_CODE_CHECK_CALENDAR_PERMISSION);
+            return;
         }
 
         Boolean isWindow = PrefsManager.getInstance(getActivity()).getPrefs()
@@ -272,6 +270,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         progressBar = (ProgressBar) rootView.findViewById(R.id.progressBar);
         topChoiceBar = (LinearLayout) rootView.findViewById(R.id.topChoiceBar);
         setup.bind(rootView);
+        journalTabs.bind(rootView);
         blank = new Blank(getActivity(), R.string.fio);
 
 
@@ -284,6 +283,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         blank = null;
         blankData = null;
         setup.unbind();
+        journalTabs.unbind();
         // A load still running is for the destroyed views
         loadGeneration++;
         isLoading = false;
@@ -338,6 +338,9 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         this.menu = menu;
         updateBlankTypeMenuItem();
         updateChoiceMenuItems();
+        menu.findItem(R.id.menu_journal_tabs).setChecked(journalTabs.isShown());
+        // The blank may have loaded before the menu was made, or the menu is made again
+        if (blankData != null) refreshSemester(null);
     }
 
     /**
@@ -359,6 +362,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (itemId == R.id.menu_blank_panel_show) {
             // Only shows or hides the choice bar: what is open stays
             showChoicePanel();
+            return true;
+        }
+        if (itemId == R.id.menu_journal_tabs) {
+            journalTabs.setShown(!journalTabs.isShown());
             return true;
         }
         if (!BLANK_MENU_ITEMS.contains(itemId)) return super.onOptionsItemSelected(item);
@@ -388,7 +395,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             R.id.menu_subject_add, R.id.menu_subject_update, R.id.menu_subject_delete,
             R.id.menu_class_type_add, R.id.menu_class_type_update, R.id.menu_class_type_delete,
             R.id.menu_student_add, R.id.menu_student_update, R.id.menu_student_delete,
-            R.id.menu_student_import, R.id.menu_blank_style, R.id.menu_export_img);
+            R.id.menu_student_import, R.id.menu_blank_style, R.id.menu_export_img,
+            R.id.menu_export_csv);
 
     private void onMenuItem(int itemId) {
         if (itemId == R.id.menu_blank_group_select) {
@@ -434,6 +442,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         } else if (itemId == R.id.menu_export_img) {
             if (!RunUtils.showMessageIfFree(getFragmentManager())) {
                 export.exportImg(selection, isBlankSummary);
+            }
+        } else if (itemId == R.id.menu_export_csv) {
+            if (!RunUtils.showMessageIfFree(getFragmentManager())) {
+                export.exportCsv(selection, isBlankSummary);
             }
         }
     }
@@ -543,6 +555,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                     if (generation != loadGeneration) return; // a newer load or no views
                     isLoading = false;
                     blankData = data;
+                    // Here, not in showBlank(): the style editor redraws the blank at each change
+                    journalTabs.show(data != null);
                     showBlank(null);
                 },
                 e -> {
@@ -610,6 +624,18 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         setup.show(data);
         topChoiceBar.setVisibility(data == null ? View.VISIBLE : topChoiceBarVisibility);
         updateChoiceMenuItems();
+    }
+
+    /** Opens a journal, as a journal tab does. */
+    void openJournal(final long groupId, final long subjectId, final long classTypeId) {
+        BlankStyleFragment.whenLeaving(getFragmentManager(), () -> {
+            if (getView() == null) return;
+            // The choice panels and dialogs are for the journal left
+            getFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            selection.set(groupId, subjectId, classTypeId);
+            setup.clearPending();
+            refreshBlank();
+        });
     }
 
     //============================= Blank type and semester ========================================
@@ -681,7 +707,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
     //============================= onDialogResult =================================================
 
-    private void requestChoiceLogic(Bundle bundle) {
+    private void requestChoiceLogic(int requestCode, Bundle bundle) {
         Long subjectId = null;
         Long groupId = null;
         Long classTypeId = null;
@@ -694,12 +720,17 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (bundle.containsKey(Constants.KEY_CLASS_TYPE_ID)) {
             classTypeId = bundle.getLong(Constants.KEY_CLASS_TYPE_ID);
         }
-        // A class type tile comes with the group and subject its panel is for, one just added
-        // comes alone. Outside the setup that panel is for the journal shown: add them as its
-        // tile would, so the new class type opens at once instead of starting over at the group
-        if (classTypeId != null && setup.pending.isEmpty() && selection.isComplete()) {
-            if (groupId == null) groupId = selection.groupId;
-            if (subjectId == null) subjectId = selection.subjectId;
+        // The class type panel has the Rating too: a class type opens the marks
+        Boolean summary = null;
+        if (requestCode == CODE_DIALOG_CHOICE_CLASS_TYPE) {
+            summary = bundle.getBoolean(ClassTypeChoiceFragment.KEY_RATING, false);
+            // The rating of the journal shown keeps its class type, to go back to its marks
+            Long g = groupId != null ? groupId : setup.pending.groupId;
+            Long s = subjectId != null ? subjectId : setup.pending.subjectId;
+            if (summary && selection.classTypeId != null && selection.groupId != null
+                    && selection.groupId.equals(g) && selection.subjectId.equals(s)) {
+                classTypeId = selection.classTypeId;
+            }
         }
         // Steps done one at a time add up, e.g. a subject chosen after the group
         setup.addPending(groupId, subjectId, classTypeId);
@@ -709,6 +740,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                     .popBackStack(KEY_DIALOG_CHOICE, FragmentManager.POP_BACK_STACK_INCLUSIVE);
             selection.set(chosen.groupId, chosen.subjectId, chosen.classTypeId);
             setup.clearPending();
+            if (summary != null && summary != isBlankSummary) {
+                isBlankSummary = summary;
+                updateBlankTypeMenuItem();
+            }
             refreshBlank();
         } else {
             dialogs.showChoiceDialog(chosen.subjectId, chosen.groupId, chosen.classTypeId);
@@ -724,7 +759,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             if (requestCode == CODE_DIALOG_CHOICE_GROUP || requestCode ==
                     CODE_DIALOG_CHOICE_SUBJECT ||
                     requestCode == CODE_DIALOG_CHOICE_CLASS_TYPE) {
-                requestChoiceLogic(bundle);
+                requestChoiceLogic(requestCode, bundle);
             } else if (requestCode == CODE_DIALOG_MARK_AUD) {
                 if (bundle != null &&
                         bundle.containsKey(DialogClickListener.KEY_CALLBACK_BUNDLE_TAG)) {
@@ -744,6 +779,10 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (export.onActivityResult(requestCode, resultCode, data)) refreshBlank();
+        if (requestCode == BlankExport.REQUEST_CODE_PICK_CSV_LOCATION) {
+            export.onCsvPicked(resultCode, data, selection, isBlankSummary);
+        } else if (export.onActivityResult(requestCode, resultCode, data)) {
+            refreshBlank();
+        }
     }
 }

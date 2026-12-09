@@ -18,8 +18,12 @@
     <string name="preference_blank_symbol_format">Notes</string>
     <string name="preference_blank_symbol_format_summary">Format text notes in the table cells</string>
     <string name="preference_blank_symbol_format_dialog_title">Note format</string>
-    <string name="preference_blank_absent_symbol_title">Symbol \"Absent\"</string>
-    <string name="preference_blank_absent_symbol_summary">The absent symbol (up to 3 characters)</string>
+    <string name="dialog_absence_kind_title">Absence</string>
+    <string name="error_absence_symbol_too_long">Not saved: “%1$s” is longer than %2$d characters</string>
+    <string name="preference_blank_student_id_title">Student IDs</string>
+    <string name="preference_blank_student_id_summary">Show the Student ID after the name, e.g. Potter H. · A-1024</string>
+    <string name="preference_blank_absent_symbol_title">Absence symbols</string>
+    <string name="preference_blank_absent_symbol_summary">Absences, separated by commas, e.g. a, ea for an excused absence. The first is a plain absence; up to 3 characters each</string>
     <string name="preferences_title">Settings</string>
     <string name="dialog_group_add_hint">Enter the group code…</string>
     <string name="dialog_subject_add_title_hint">New Subject title…</string>
@@ -49,7 +53,7 @@
 
     <string name="dialog_student_delete_are_you_sure">This will erase all records associated with the student in all groups!\nAll power to delete?</string>
     <string name="student_id">Student ID</string>
-    <string name="student_id_hint">Unique id</string>
+    <string name="student_id_hint">e.g. A-1024</string>
     <string name="name_last">Last Name</string>
     <string name="name_last_hint">Enter the last name</string>
     <string name="name_first">First Name</string>
@@ -65,11 +69,8 @@
     <string name="note">Note</string>
     <string name="note_hint">Any text</string>
     <string name="dialog_student_add_title">New student</string>
-    <string name="preference_general_auto_student_id_summary">Enter Student ID manually</string>
-    <string name="preference_general_auto_student_id_title">Student ID</string>
     <string name="preferences_header_general_title">General</string>
     <string name="preferences_header_general_summary">General Settings</string>
-    <string name="error_student_id_exist">ID is already in use! Please, enter new value!</string>
     <string name="dialog_student_add_group_not_selected">Select groups!</string>
     <string name="dialog_student_select_groups_title">Student\'s groups</string>
     <string name="dialog_student_update_title">Edit student</string>
@@ -99,12 +100,18 @@
     <string name="menu_student">Students</string>
     <string name="dialog_student_select_title">Choose a student</string>
     <string name="theme_abbr">Title</string>
-    <string name="theme_abbr_hint">Enter the short title of class</string>
+    <string name="theme_abbr_hint">Short title (optional)</string>
     <string name="theme">Theme</string>
     <string name="theme_hint">Enter the topic name</string>
     <string name="color">Color</string>
     <string name="dialog_color_choice">Select the color</string>
     <string name="dialog_class_add_title">New class</string>
+    <string name="roll_call_today">Today</string>
+    <string name="roll_call_add_class">Add class</string>
+    <string name="roll_call_hint">Tap who is absent.</string>
+    <string name="roll_call_hint_kinds">Tap who is absent. Each tap: %1$s → present.</string>
+    <string name="roll_call_absent_count">%1$d absent</string>
+    <string name="roll_call_present_count">· %1$d present</string>
     <string name="dialog_class_update_title">Edit class</string>
     <string name="dialog_class_delete_title">Delete class</string>
     <string name="create">Create</string>
@@ -126,6 +133,11 @@
 
     <string name="dialog_mark_mark_enter_hint">Enter any mark</string>
     <string name="menu_delete_in_group">Remove from group</string>
+    <string name="menu_leader_on">Make group leader ★</string>
+    <string name="menu_leader_off">Not the group leader</string>
+    <string name="leader_set">%1$s is the group leader</string>
+    <string name="leader_replaced">%1$s is the group leader instead of %2$s</string>
+    <string name="csv_leader">Group leader: %1$s</string>
     <string name="delete_student_only_one_group">Student is enrolled only in this group!\nPossibly only complete deleting!</string>
 
     <string name="menu_delete_full">Delete</string>
@@ -139,8 +151,7 @@
     <string name="dialog_database_restore_title">Caution!</string>
     <string name="dialog_database_restore_message">You are going to restore DB from file. Your current data will be lost and replaced by selected DB file! Continue?</string>
     <string name="dialog_database_backup_list_empty">Backup files not found…</string>
-    <string name="dialog_import_students_pick_file_button">Click to pick a file"</string>
-    <string name="menu_import">Import from File</string>
+    <string name="menu_import">Import…</string>
     <string name="do_import">Import</string>
     <string name="error_iofile">Error file system access!\nProbably is no external drive (External SD)</string>
     <string name="dialog_import_students_title">Import students</string>
@@ -148,13 +159,11 @@
     <string name="error_file_size_limit">Error! The File is too large!\nThe maximum file size is 50 KB (!)</string>
 
     <string name="dialog_encode">Encode:</string>
-    <string name="dialog_file">File:</string>
     <string name="dialog_group_list_empty">List is empty…</string>
     <string name="dialog_import_group_not_selected">The Group is not selected!\nImport not available!</string>
-    <string name="dialog_result_format">Imported %1$d of %2$d.\nGenerated new id for %3$d student(s)!\n\nThe right of imports:\n- Records that contain errors will be not imported!\n- in coincidence with the student id available in the database, the record will not be added!\n-for records without id, it will be automatically generated from a random number!</string>
+    <string name="dialog_result_format">Imported %1$d of %2$d.</string>
     <string name="dialog_import_successful">Import successfully completed!</string>
     <string name="dialog_import_data_empty">Data not recognized…\nCheck the file structure!</string>
-    <string name="import_rule">File format: csv, where each line is info about a student in format:\n{id; (may be missing)}[Last Name];[First Name];[Middle Name];[note1];[note2];[note3];[note]. Example:\n=====================\nFile name: Group1.csv\nPotter;Harry;;gp@gmail.com;;;The Boy Who Lived\n=====================\n*. In the .csv format can be easily imported any list of students from Excel or other text editor.</string>
     <string name="menu_blank_style">Table style</string>
     <string name="fragment_blank_style_topic">Title</string>
     <string name="study_class">Class</string>
@@ -183,7 +192,7 @@
     <string name="style_new_profile_name">My style</string>
     <string name="dialog_profile_delete_success">Profile has been deleted!</string>
     <string name="dialog_dimension_style_set_title">Specify the style</string>
-    <string name="save_changes">Save changes</string>
+    <string name="save_as">Save as…</string>
     <string name="delete_profile">Delete profile</string>
     <string name="lesson_abr">Les</string>
     <string name="lesson_title">Lesson</string>
@@ -254,6 +263,7 @@
     <string name="copy_into_clipboard">Copy</string>
     <string name="toast_copied_to_clipboard">Copied!</string>
     <string name="menu_export">Export</string>
+    <string name="menu_export_csv">To CSV</string>
     <string name="menu_export_img">To Image</string>
 
     <string name="dialog_version_restriction_message">Not available in free version!</string>
@@ -306,10 +316,39 @@
     <string name="blank_setup_change">Change</string>
     <string name="blank_setup_restore">Restore a backup</string>
     <string name="blank_no_students_title">No students in %1$s yet</string>
-    <string name="blank_no_students_text">Add them one by one, or import the whole list from a file.</string>
+    <string name="blank_no_students_text">Add them one by one, or paste or import the whole list.</string>
+    <string name="import_paste">Paste</string>
+    <string name="import_from_file">From a file</string>
+    <string name="import_text_hint">One student per line: last name, first name, middle name. To add notes too, separate the columns with “;” or paste rows from a spreadsheet.</string>
+    <string name="import_empty_list">Paste a list copied from a spreadsheet or a document, or pick a CSV file.\n\nColumns, in this order: Student ID such as A-1024 (optional), last name, first name, middle name, e-mail, phone 1, phone 2, note. Separated by tabs, “;” or “,”. For example:\nPotter; Harry; James; harry@example.com; ; ; The Boy Who Lived</string>
+    <string name="import_clipboard_empty">Nothing to paste: copy the list first.</string>
+    <string name="import_summary">To import: %1$d. Skipped: %2$d.</string>
+    <string name="import_status_in_group">Already in this group</string>
+    <string name="import_status_listed_twice">Listed twice</string>
+    <string name="import_status_no_name">Needs a last and a first name</string>
+    <string name="student_save_and_next">Save &amp; next</string>
+    <string name="student_added">Added: %1$s</string>
     <string name="blank_no_students_import">Import a list</string>
     <string name="blank_no_students_add">Add a student</string>
     <string name="blank_no_classes_title">No classes yet</string>
     <string name="blank_no_classes_text">Add the first class to start marking. Later you can also tap “+” at the end of the header row.</string>
     <plurals name="blank_setup_students"><item quantity="one">%1$s · %2$d student</item><item quantity="other">%1$s · %2$d students</item></plurals>
+    <!-- The Help dialog, see HelpDialog -->
+    <string name="help_title">How it works</string>
+    <string name="help_video">Watch the video</string>
+    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or paste the whole list, copied from a spreadsheet or a document: ⋮ → Students → Import…<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. A student’s menu also makes them the group leader, marked ★. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
+    <!-- The journal tabs under the choice bar, see JournalTabs -->
+    <string name="journal_tabs">Journal tabs</string>
+    <string name="journal_tabs_list">Journals of this semester</string>
+    <string name="journal_tabs_hide">Hide journal tabs</string>
+    <string name="journal_tabs_hidden">Journal tabs are hidden. To show them again: ⋮ → Journal tabs.</string>
+    <string name="undo">Undo</string>
+    <string name="rule_otherwise">[ otherwise ] ⇒ %d</string>
+    <string name="rule_otherwise_title">Points when no rule matched</string>
+    <string name="sum_entry_rules_hint">The first rule that matches gives the points.</string>
+    <string name="sum_entry_absences_need_rules">A number of absences is not points: add a rule to count it, e.g. [ &gt; 3 ] ⇒ 0.</string>
+    <string name="sum_entry_help_title">How the rating works</string>
+    <string name="sum_entry_help_text"><![CDATA[<b>A column</b> takes the cells of one class: choose its class type, then the class. Or choose “Absences” to count how many classes each student missed, of one class type or of all.<br><br><b>Rules</b> turn a cell into points. They are tried from the top, and the first that matches gives the points. <b>Otherwise</b> is always last: the points of a cell that no rule matched, an empty one or an absence too. Remove it with its ✕ to leave such cells out: then they give no points and don’t lower the average.<br><br><b>An empty cell or an absence</b> is matched by text rules only, e.g. [ ≠ + ] or [ = %1$s ], not by a rule with a number.<br><br><b>A mark</b> is matched by a text rule with ≠ too: a 5 is not “+”, so [ ≠ + ] gives it points. Add the rules for marks before such a rule.<br><br><b>Without rules</b> a mark counts as it is. A number of absences without rules is shown but not counted.<br><br><b>Results</b> is the sum of each student’s points, <b>Avg</b> their average over the cells with points. “Do not count in results” shows a column without counting it.<br><br><b>Example: 100 points</b><br>• Test 1 and Test 2: [ ≥ 10 ] ⇒ 40, [ ≥ 7 ] ⇒ 25, otherwise ⇒ 0<br>• Essay: [ = + ] ⇒ 10, otherwise ⇒ 0 (no essay is 0 too)<br>• Absences: [ ≤ 3 ] ⇒ 10, otherwise ⇒ 0]]></string>
+    <string name="rating_tile_summary">Points and averages</string>
+    <string name="error_points_invalid">Points must be a whole number</string>
 </resources>

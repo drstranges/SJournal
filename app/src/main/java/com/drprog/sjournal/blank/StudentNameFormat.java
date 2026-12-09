@@ -13,6 +13,20 @@ final class StudentNameFormat {
     private StudentNameFormat() {
     }
 
+    /** Marks the group leader, after the name. */
+    static final String LEADER_MARK = "★";
+
+    /**
+     * The name, the leader's mark, then the Student ID if it has one, e.g.
+     * "Potter H. ★ · A-1024".
+     */
+    static String format(Student student, int format, boolean withNumber, boolean isLeader) {
+        String name = format(student, format);
+        if (isLeader) name = name + " " + LEADER_MARK;
+        String number = student.getNumber();
+        return withNumber && number != null && !number.isEmpty() ? name + " · " + number : name;
+    }
+
     static String format(Student student, int format) {
         String middleName = student.getMiddleName();
         if (middleName == null || middleName.equals("")) {

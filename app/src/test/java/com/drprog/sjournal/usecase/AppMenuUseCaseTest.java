@@ -1,5 +1,7 @@
 package com.drprog.sjournal.usecase;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.view.View;
 
@@ -74,11 +76,13 @@ public class AppMenuUseCaseTest {
     }
 
     @Test
-    public void help_isShown_andClosedByATap() {
+    public void help_isShown_andClosedByClose() {
         app.menu(R.id.menu_help);
         HelpDialog help = (HelpDialog) app.fragment("dialog");
+        AlertDialog dialog = (AlertDialog) help.getDialog();
+        assertTrue(dialog.isShowing());
 
-        app.tap(help.getView());
+        app.tap(dialog.getButton(DialogInterface.BUTTON_POSITIVE));
 
         assertFalse(app.isShown("dialog"));
     }

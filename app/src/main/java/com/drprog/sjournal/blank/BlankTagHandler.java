@@ -21,7 +21,8 @@ public class BlankTagHandler implements Serializable {
     private Long classId;
     private Long studentId;
     private String text;
-    private int value = 0;
+    /** The points of a summary cell, or null: none. */
+    private Integer value;
     public BlankTagHandler() {
     }
 
@@ -37,13 +38,13 @@ public class BlankTagHandler implements Serializable {
         this.text = text;
     }
 
-    public int getValue() {
+    public Integer getValue() {
         return value;
     }
 
-    public void setValue(int value) {
+    public void setValue(Integer value) {
         this.value = value;
-        this.text = value != 0 ? String.valueOf(value) : "";
+        this.text = value != null ? String.valueOf(value) : "";
     }
 
     public TextView getTextView() {

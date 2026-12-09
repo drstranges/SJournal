@@ -242,7 +242,8 @@ public class SampleDbGenerator {
                     insertEntry(dbHelper, lectureAbsences, absenceRules, null, false);
                     for (long moduleClassId : modules) {
                         insertEntry(dbHelper,
-                                    new SummaryEntry(semester, groupId, subjectId, null, moduleClassId),
+                                    new SummaryEntry(semester, groupId, subjectId, moduleId,
+                                                     moduleClassId),
                                     moduleRules, COLOR_EXAM_ROW, true);
                     }
                 }

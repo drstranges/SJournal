@@ -64,6 +64,31 @@
         <item name="android:textSize">14sp</item>
     </style>
 
+    <style name="OutlinedButton" parent="android:Widget.Holo.Light.Button">
+        <item name="android:background">@drawable/bg_outlined_button</item>
+        <item name="android:textColor">#FF3F51B5</item>
+        <item name="android:minHeight">@dimen/touched_view_min_height</item>
+        <item name="android:paddingStart">@dimen/margin_16dp</item>
+        <item name="android:paddingEnd">@dimen/margin_16dp</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- A journal tab, see JournalTabs -->
+    <style name="JournalTab">
+        <item name="android:background">@drawable/bg_journal_tab</item>
+        <item name="android:textColor">@color/text_journal_tab</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
     <style name="ChoiceButtonBar" parent="android:Holo.Light.ButtonBar">
         <item name="android:background">@drawable/btn_choice_bg</item>
     </style>
@@ -73,15 +98,6 @@
         <item name="android:layout_margin">1dp</item>
         <item name="android:gravity">center</item>
         <item name="android:background">@drawable/selector_btn_toggle</item>
-    </style>
-
-
-    <style name="Transparent" parent="@android:style/Theme.NoTitleBar">
-        <item name="android:windowContentOverlay">@null</item>
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:backgroundDimEnabled">false</item>
     </style>
 
 </resources>

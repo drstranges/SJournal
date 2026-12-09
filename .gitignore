@@ -27,9 +27,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+/secrets
+/Documents
+# Their names before: a clone may still have them, with the signing keys inside
 secret/
-Documents/
+local-tools/
 *.apk
 *.json
-# Local scripts (Google Play API tools): not published
-local-tools/

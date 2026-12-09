@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -79,6 +80,19 @@ public class BlankStyleUseCaseTest {
         assertTrue(app.fragment("dialog") instanceof DimensionSetDialog);
         assertNull("no student menu", ShadowAlertDialog.getLatestAlertDialog());
         assertEquals("the editor stays", true, app.isShown(BlankStyleFragment.TAG));
+    }
+
+    @Test
+    public void editorClosedUnderTheSizeDialog_okDoesNotCrash_andChangesNothing() {
+        app.tap(nameCell());
+        JournalApp.Form sizeDialog = app.form("dialog").select(R.id.spinner4, 20);
+        app.fm().popBackStackImmediate(); // the editor goes, the dialog stays (Play vitals crash)
+        app.settle();
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+
+        sizeDialog.ok();
+
+        assertEquals(defaultNameSize, nameCell().getTextSize(), 0.01);
     }
 
     @Test
@@ -299,17 +313,93 @@ public class BlankStyleUseCaseTest {
     }
 
     @Test
-    public void profileChanged_andSavedUnderItsName() {
+    public void profileSaved_offTheMainThread() { // writing it on the main thread was an ANR
+        setNameStyle(20, 200, BOLD);
+
+        pressSaveOk("Large");
+        assertFalse("not written by the click", DimensionsContainer.getProfileNames(app.context)
+                .contains("Large"));
+        app.settle(); // the background work runs
+
+        assertEquals(List.of(TableDimensions.STR_DEFAULT, "Large"),
+                     DimensionsContainer.getProfileNames(app.context));
+        assertEquals("Large", DimensionsContainer.getCurrentProfile(app.context));
+        assertEquals(app.string(R.string.dialog_profile_save_success), app.toast());
+    }
+
+    @Test
+    public void editorClosedWhileSaving_theProfileIsSavedAllTheSame() {
+        setNameStyle(20, 200, BOLD);
+
+        pressSaveOk("Large");
+        app.fm().popBackStackImmediate(); // the editor goes before the save ends
+        app.settle();
+
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+        assertEquals("Large", DimensionsContainer.getCurrentProfile(app.context));
+        app.relaunch();
+        assertEquals(20f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void styleChangedWhileSaving_theChangeStays_stillToBeSaved() { // it was dropped
+        setNameStyle(20, 200, BOLD);
+        saveProfile("Large");
+        setNameStyle(24, 200, BOLD);
+        int red = app.context.getResources().getIntArray(R.array.colors_value)[3];
+
+        styleView(R.id.button_save).performClick(); // saved in the background, not yet
+        shadowOf(Looper.getMainLooper()).idle();
+        Spinner colours = (Spinner) styleView(R.id.spinner1);
+        colours.setSelection(3);
+        colours.getOnItemSelectedListener()
+                .onItemSelected(colours, null, 3, colours.getItemIdAtPosition(3));
+        app.settle();
+
+        assertEquals(app.string(R.string.dialog_profile_save_success), app.toast());
+        assertEquals("the colour chosen meanwhile is still shown", red,
+                     ((ColorDrawable) app.blankLayout().getChildAt(0).getBackground())
+                             .getColor());
+        assertTrue("and still to be saved", isEditedPrompted());
+        assertEquals(24f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void profileChanged_savedToIt_withoutAskingTheName() {
         setNameStyle(20, 200, BOLD);
         saveProfile("Large");
 
         setNameStyle(24, 200, BOLD);
-        saveProfile(null); // the name offered is the current profile's
+        ShadowAlertDialog.reset();
+        app.tap(styleView(R.id.button_save));
+        app.settle();
 
+        assertNull("no name asked", ShadowAlertDialog.getLatestAlertDialog());
+        assertEquals(app.string(R.string.dialog_profile_save_success), app.toast());
         assertEquals(List.of(TableDimensions.STR_DEFAULT, "Large"),
                      DimensionsContainer.getProfileNames(app.context));
+        assertFalse(isEditedPrompted());
         app.relaunch();
         assertEquals(24f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void savedAs_aNewProfile_theOldOneKept() {
+        setNameStyle(20, 200, BOLD);
+        saveProfile("Large");
+        setNameStyle(24, 200, BOLD);
+
+        app.tap(styleView(R.id.button_save_as));
+        assertEquals("My style", findEdit(shadowOf(app.alert()).getView()).getText().toString());
+        findEdit(shadowOf(app.alert()).getView()).setText("Huge");
+        app.confirm();
+
+        assertEquals(List.of(TableDimensions.STR_DEFAULT, "Huge", "Large"),
+                     DimensionsContainer.getProfileNames(app.context));
+        assertEquals("Huge", DimensionsContainer.getCurrentProfile(app.context));
+        assertEquals(24f, nameCell().getTextSize(), 0.01);
+        selectProfile("Large");
+        assertEquals(20f, nameCell().getTextSize(), 0.01);
     }
 
     @Test
@@ -559,6 +649,15 @@ public class BlankStyleUseCaseTest {
         assertEquals(app.string(R.string.dialog_save_dimensions_title), app.alertTitle());
         if (name != null) findEdit(shadowOf(dialog).getView()).setText(name);
         app.confirm();
+    }
+
+    /** Names the style in the Save dialog and presses OK, without running background work. */
+    private void pressSaveOk(String name) {
+        app.tap(styleView(R.id.button_save));
+        AlertDialog dialog = app.alert();
+        findEdit(shadowOf(dialog).getView()).setText(name);
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
     }
 
     private void selectProfile(String name) {

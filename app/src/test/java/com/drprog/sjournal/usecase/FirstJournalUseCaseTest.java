@@ -3,6 +3,7 @@ package com.drprog.sjournal.usecase;
 import android.view.View;
 
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.dialogs.ClassTypeChoiceFragment;
 import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.blank.BlankTagHandler.CeilType;
 import com.drprog.sjournal.db.entity.Student;
@@ -19,6 +20,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -59,6 +61,12 @@ public class FirstJournalUseCaseTest {
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_GROUP, BaseChoiceAdapter.TYPE_ADD);
         app.form("dialog").type(R.id.edit, "IT-11").ok();
 
+        // It is on the panel, to be chosen
+        assertEquals(app.string(R.string.blank_setup_progress, 0),
+                     app.text(R.id.blankSetupProgressText));
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_GROUP,
+                       onlyItem(BlankFragment.KEY_DIALOG_CHOICE_GROUP));
+
         // It is chosen, and the subject panel is next
         assertEquals(app.string(R.string.blank_setup_progress, 1),
                      app.text(R.id.blankSetupProgressText));
@@ -68,13 +76,22 @@ public class FirstJournalUseCaseTest {
         // 2. A subject: short and full name
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_SUBJECT, BaseChoiceAdapter.TYPE_ADD);
         app.form("dialog").type(R.id.edit1, "Math").type(R.id.edit2, "Mathematics").ok();
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_SUBJECT,
+                       onlyItem(BlankFragment.KEY_DIALOG_CHOICE_SUBJECT));
         assertEquals(app.string(R.string.blank_setup_progress, 2),
                      app.text(R.id.blankSetupProgressText));
         assertTrue(app.isShown(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
 
-        // 3. A class type: the journal is made
+        // 3. A class type: the journal is made. No Rating until there is a class type
+        assertEquals(List.of((long) BaseChoiceAdapter.TYPE_ADD),
+                     app.tiles(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, BaseChoiceAdapter.TYPE_ADD);
         app.form("dialog").type(R.id.edit1, "Lab").type(R.id.edit2, "Laboratory").ok();
+        List<Long> tiles = app.tiles(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE);
+        assertEquals("Rating after the class type, before Add", ClassTypeChoiceFragment.TILE_RATING,
+                     (long) tiles.get(tiles.size() - 2));
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE,
+                       onlyItem(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
 
         assertEquals(View.GONE, app.view(R.id.blankSetup).getVisibility());
         assertFalse(app.isShown(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
@@ -140,5 +157,15 @@ public class FirstJournalUseCaseTest {
         assertEquals("IT-11  |  Math - Mathematics  |  Lec", app.topic());
         assertEquals("Math", app.text(R.id.btn_subject_choice));
         assertEquals("Lec", app.text(R.id.btn_class_type_choice));
+    }
+
+    /** The one item of a panel, besides Add and More. */
+    private long onlyItem(String panelTag) {
+        List<Long> items = new ArrayList<Long>();
+        for (long id : app.tiles(panelTag)) {
+            if (id >= 0) items.add(id);
+        }
+        assertEquals(items.toString(), 1, items.size());
+        return items.get(0);
     }
 }

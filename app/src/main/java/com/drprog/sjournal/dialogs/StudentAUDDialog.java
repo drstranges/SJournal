@@ -19,11 +19,9 @@ import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
-import android.widget.Switch;
 import android.widget.Toast;
 
 import com.drprog.sjournal.db.SQLiteJournalHelper;
@@ -32,7 +30,6 @@ import com.drprog.sjournal.db.TableStudents;
 import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
-import com.drprog.sjournal.preferences.PrefsManager;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.RunUtils;
 
@@ -50,7 +47,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
     private Long argStudentId;
     private Long argGroupId;
 
-    private Switch viewSwitchId;
+    /** The Student ID: any text, e.g. "A-1024"; not the key of the student in the DB. */
     private EditText viewId;
     private EditText viewLastName;
     private EditText viewFirstName;
@@ -129,57 +126,70 @@ public class StudentAUDDialog extends BaseAUDDialog {
             }
         }
 
-        btnOk.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                boolean switchId = viewSwitchId.isChecked();
-                String studentIdString = viewId.getText().toString();
-                //String groupsString = viewGroups.getText().toString();
-                String lastName = viewLastName.getText().toString();
-                String firstName = viewFirstName.getText().toString();
-                String middleName = viewMiddleName.getText().toString();
-                String email = viewEMail.getText().toString();
-                String phoneMob = viewPhoneMob.getText().toString();
-                String phoneHome = viewPhoneHome.getText().toString();
-                String note = viewNote.getText().toString();
-                Long id = null;
-                SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+        btnOk.setOnClickListener(v -> {
+            if (addStudent() != null) {
+                sendCallbackOk();
+                dismiss();
+            }
+        });
+        Button btnSaveNext = (Button) rootView.findViewById(R.id.button_save_next);
+        btnSaveNext.setVisibility(View.VISIBLE);
+        btnSaveNext.setOnClickListener(v -> {
+            Student added = addStudent();
+            if (added == null) return;
+            // The journal shows the student; the dialog is ready for the next one
+            notifyCallbackOk();
+            RunUtils.showToast(getActivity(), getString(R.string.student_added,
+                    added.getLastName() + " " + added.getFirstName()));
+            for (EditText field : new EditText[]{viewId, viewLastName, viewFirstName,
+                    viewMiddleName, viewEMail, viewPhoneMob, viewPhoneHome, viewNote}) {
+                field.setText(null);
+            }
+            viewLastName.requestFocus();
+        });
 
-                if (switchId) {
-                    if (!checkEntry(viewId, studentIdString, null, null)) {
-                        return;
-                    } else {
-                        id = Long.valueOf(studentIdString);
-                        if (dbHelper.students.get(id) != null) {
-                            showNotify(viewId, R.string.error_student_id_exist);
-                            return;
-                        }
-                    }
-                }
 
-                if (selectedGroupList.isEmpty()) {
-                    showNotify(null, R.string.dialog_student_add_group_not_selected);
-                    return;
-                }
+        return rootView;
+    }
 
-                if (!checkEntry(viewLastName, lastName, null, null)
-                        || !checkEntry(viewFirstName, firstName, null, null)) {
-                    return;
-                }
-                if (middleName != null) {
-                    if (middleName.equals("")) {
-                        middleName = null;
-                    } else if (middleName.charAt(0) == ' ') {
-                        showNotify(viewMiddleName, R.string.error_entry_start_with_space);
-                        return;
-                    }
-                }
+    /**
+     * Checks the form and adds the student to the chosen groups; null if the form has an
+     * error, which is shown then.
+     */
+    private Student addStudent() {
+        //String groupsString = viewGroups.getText().toString();
+        String lastName = viewLastName.getText().toString();
+        String firstName = viewFirstName.getText().toString();
+        String middleName = viewMiddleName.getText().toString();
+        String email = viewEMail.getText().toString();
+        String phoneMob = viewPhoneMob.getText().toString();
+        String phoneHome = viewPhoneHome.getText().toString();
+        String note = viewNote.getText().toString();
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
+
+        if (selectedGroupList.isEmpty()) {
+            showNotify(null, R.string.dialog_student_add_group_not_selected);
+            return null;
+        }
+
+        if (!checkEntry(viewLastName, lastName, null, null)
+                || !checkEntry(viewFirstName, firstName, null, null)) {
+            return null;
+        }
+        if (middleName != null) {
+            if (middleName.equals("")) {
+                middleName = null;
+            } else if (middleName.charAt(0) == ' ') {
+                showNotify(viewMiddleName, R.string.error_entry_start_with_space);
+                return null;
+            }
+        }
 //                    if (email != null) {
 //                        if (email.equals("")) {
 //                            email = null;
 //                        } else if (email.charAt(0) == ' ') {
 //                            showNotify(R.string.error_entry_start_with_space);
-//                            return;
+//                            return null;
 //                        }
 //                    }
 //                    if (phoneMob != null) {
@@ -187,7 +197,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
 //                            phoneMob = null;
 //                        } else if (phoneMob.charAt(0) == ' ') {
 //                            showNotify(R.string.error_entry_start_with_space);
-//                            return;
+//                            return null;
 //                        }
 //                    }
 //                    if (phoneHome != null) {
@@ -195,7 +205,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
 //                            phoneHome = null;
 //                        } else if (phoneHome.charAt(0) == ' ') {
 //                            showNotify(R.string.error_entry_start_with_space);
-//                            return;
+//                            return null;
 //                        }
 //                    }
 //                    if (note != null) {
@@ -203,31 +213,24 @@ public class StudentAUDDialog extends BaseAUDDialog {
 //                            note = null;
 //                        } else if (note.charAt(0) == ' ') {
 //                            showNotify(R.string.error_entry_start_with_space);
-//                            return;
+//                            return null;
 //                        }
 //                    }
-                Student studentNew =
-                        new Student(id, lastName, firstName, middleName, email, phoneMob,
-                                    phoneHome,
-                                    note);
-                long res = dbHelper.students.insert(studentNew);
-                if (res > 0) {
-                    for (StudyGroup group : selectedGroupList) {
-                        dbHelper.students.insertStudentInGroup(res, group.getId());
-                    }
-                }
-                if (res == -1) {
-                    showNotify(null, R.string.error);
-                } else {
-                    sendCallbackOk();
-                    dismiss();
-                }
-
-            }
-        });
-
-
-        return rootView;
+        Student studentNew =
+                new Student(null, lastName, firstName, middleName, email, phoneMob,
+                            phoneHome,
+                            note);
+        studentNew.setNumber(numberOf(viewId));
+        long res = dbHelper.students.insert(studentNew);
+        if (res == -1) {
+            showNotify(null, R.string.error);
+            return null;
+        }
+        for (StudyGroup group : selectedGroupList) {
+            dbHelper.students.insertStudentInGroup(res, group.getId());
+        }
+        studentNew.setId(res);
+        return studentNew;
     }
 
     @Override
@@ -245,8 +248,6 @@ public class StudentAUDDialog extends BaseAUDDialog {
         btnOk.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                boolean switchId = viewSwitchId.isChecked();
-                String studentIdString = viewId.getText().toString();
                 //String groupsString = viewGroups.getText().toString();
                 String lastName = viewLastName.getText().toString();
                 String firstName = viewFirstName.getText().toString();
@@ -255,24 +256,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
                 String phoneMob = viewPhoneMob.getText().toString();
                 String phoneHome = viewPhoneHome.getText().toString();
                 String note = viewNote.getText().toString();
-                Long id;
                 SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-
-                if (switchId) {
-                    if (!checkEntry(viewId, studentIdString, null, null)) {
-                        return;
-                    } else {
-                        id = Long.valueOf(studentIdString);
-                        if (dbHelper.students.get(id) != null) {
-                            if (!studentIdString.equals(argStudentId.toString())) {
-                                showNotify(viewId, R.string.error_student_id_exist);
-                                return;
-                            }
-                        }
-                    }
-                } else {
-                    id = argStudentId;
-                }
 
                 if (selectedGroupList.isEmpty()) {
                     showNotify(null, R.string.dialog_student_add_group_not_selected);
@@ -324,9 +308,10 @@ public class StudentAUDDialog extends BaseAUDDialog {
 //                    }
 //                }
                 Student studentNew =
-                        new Student(id, lastName, firstName, middleName, email, phoneMob,
-                                    phoneHome,
-                                    note);
+                        new Student(argStudentId, lastName, firstName, middleName, email,
+                                    phoneMob, phoneHome, note);
+                // The Student ID as typed; left empty, the student has none
+                studentNew.setNumber(numberOf(viewId));
                 long res = dbHelper.students.update(argStudentId, studentNew);
                 if ((res > 0) && (!selectedGroupList.isEmpty())) {
                     dbHelper.students.deleteStudentFromAllGroup(studentNew.getId());
@@ -334,6 +319,8 @@ public class StudentAUDDialog extends BaseAUDDialog {
                         dbHelper.students
                                 .insertStudentInGroup(studentNew.getId(), group.getId());
                     }
+                    // A group the student was taken out of loses them as its leader
+                    dbHelper.groups.clearLeadersOutsideGroups();
                 }
                 if (res == -1) {
                     showNotify(null, R.string.error);
@@ -360,8 +347,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
         }
 
         btnOk.setText(R.string.delete);
-        viewSwitchId.setChecked(false);
-        viewSwitchId.setEnabled(false);
+        viewId.setEnabled(false);
         viewFirstName.setEnabled(false);
         viewLastName.setEnabled(false);
         viewMiddleName.setEnabled(false);
@@ -409,7 +395,6 @@ public class StudentAUDDialog extends BaseAUDDialog {
         //Inflate Layout
         View v = inflater.inflate(R.layout.dialog_student, container, false);
         //Find Views
-        viewSwitchId = (Switch) v.findViewById(R.id.switchId);
         viewId = (EditText) v.findViewById(R.id.editId);
         viewLastName = (EditText) v.findViewById(R.id.editLastName);
         viewFirstName = (EditText) v.findViewById(R.id.editFirstName);
@@ -453,17 +438,6 @@ public class StudentAUDDialog extends BaseAUDDialog {
                 copyToClipboard(phone);
             }
         });
-        //SwitchIdSet
-        viewSwitchId.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                viewId.setEnabled(isChecked);
-                viewId.setVisibility(isChecked ? View.VISIBLE : View.GONE);
-                viewNote.setLines(isChecked ? 4 : 3);
-            }
-        });
-        viewSwitchId.setChecked(PrefsManager.getInstance(getActivity()).getPrefs()
-                                        .getBoolean(PrefsManager.PREFS_MANUAL_STUDENT_ID, false));
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         allGroupsList = dbHelper.groups.getAll(TableGroups.KEY_CODE);
         checkedItems = new boolean[allGroupsList.size()];
@@ -504,6 +478,12 @@ public class StudentAUDDialog extends BaseAUDDialog {
         return v;
     }
 
+    /** The Student ID typed, trimmed; null if none. */
+    static String numberOf(EditText field) {
+        String number = field.getText().toString().trim();
+        return number.isEmpty() ? null : number;
+    }
+
     private void copyToClipboard(String text) {
         if (text == null || text.isEmpty()) return;
         ClipboardManager clipboard = (ClipboardManager) getActivity().getSystemService(CLIPBOARD_SERVICE);
@@ -523,7 +503,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
             for (int i = 0; i < allGroupsList.size(); i++) {
                 checkedItems[i] = selectedGroupList.contains(allGroupsList.get(i));
             }
-            viewId.setText(String.valueOf(student.getId()));
+            viewId.setText(student.getNumber());
             viewLastName.setText(student.getLastName());
             viewFirstName.setText(student.getFirstName());
             viewMiddleName.setText(student.getMiddleName());

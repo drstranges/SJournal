@@ -3,6 +3,113 @@
 All notable changes to SJournal are listed here, newest first.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+## [0.12.0] - 2026-12-09
+
+Version code 36. Group leader, export to CSV, pasting a list of students, journal tabs,
+kinds of absence and clearer rating rules. Needs Android 7.0 or newer.
+
+### Added
+- Group leader (староста): a tap on a student's name opens their menu, where "Make group
+  leader ★" shows their name in bold with ★ after it in the journal and the rating, in place of the
+  group's leader before; "Not the group leader" takes it off. A student taken out of the group
+  or deleted is no longer its leader. The CSV export names the leader at the end of the first
+  line. Database version 7 adds the leader to each group; older backups are upgraded when
+  restored.
+- Export to CSV (full version): ⋮ → Export → To CSV saves the journal shown for a spreadsheet.
+  The first line is the group, subject, class type (or "Rating") and semester; then a row per
+  student with the number, Student ID, last, first and middle name, then a column per class
+  (its short title and date) with the marks as shown and the student's absences, and a last
+  row with the absences of each class. The rating gives each column's points, then Results
+  and Avg. Fields are separated by ";" and the file is UTF-8 with a BOM, so Excel shows
+  Cyrillic names right. The free version offers the full version instead.
+- Paste a list of students: ⋮ → Students → Import… (and "Import a list" on an empty journal)
+  has Paste next to From a file. Rows copied from a spreadsheet keep their columns, and lines
+  like "Potter Harry James" or "1. Potter Harry" from a document work too. The list can be
+  edited before the import; students already in the group, or listed twice, are skipped.
+  Notes 1–3 and Note come from the columns after the middle name, as any text: Notes 2 and 3
+  used to keep digits only, from when they were phone numbers.
+- "Save & next" in the new student dialog adds the student and clears the form for the next one.
+- Journal tabs: a row of tabs under the Group / Subject / Class type bar, one for each group
+  and subject with classes in the group's current semester, by group and then subject. A tap
+  opens that journal with the class type of its latest class, so switching between journals
+  takes one tap instead of three choices. The × at the end hides the row for good;
+  ⋮ → Journal tabs shows it again.
+- Rating rules end with "[ otherwise ] ⇒ 0": the points of a cell that no rule matched, an
+  empty cell or an absence too. Tap it to change the points; take it off with its ✕ to leave
+  such cells out, and the rule list offers it again.
+- Rating in the class type panel, after the class types, once there is one: it opens the rating of
+  the group and subject, and the class type button then reads "Rating". A class type there opens
+  its marks again.
+- A "?" in the rating column dialog explains columns, rules and averages, with an example of a
+  100-point rating. The dialog also says that the first rule that matches gives the points.
+- Rules can be taken off the rule picker with their ✕. A rule no column uses is deleted; one
+  that columns use is only hidden, and they keep it. Making the same rule again shows it again.
+
+- Student IDs can have letters, e.g. A-1024, and two students can have the same one. A
+  student's ID is kept as it was, but changing it no longer touches their marks. The list
+  import takes it from a first column with a digit, and Settings → Blank → Student IDs shows it
+  after the name in the journal.
+- Kinds of absence: Settings → Blank → Absence symbols takes several, separated by commas,
+  e.g. "н, нп" for an excused absence; the first is a plain absence. The absence tile of the
+  mark picker then opens a list to choose from. All of them count as absences, and rating rules
+  can give them different points, e.g. [ = н ] ⇒ -2 and [ = нп ] ⇒ 0.
+
+### Changed
+- New class (the roll call) lets you choose the kind of absence. With several absence symbols
+  in Settings, each tap on a student puts the next one, e.g. "a" → "ea" → present again; with
+  one symbol a tap marks the absence, as before. The date is a button next to the title, so a
+  class with its absentees can be added for another day. Absent students are tinted and show
+  their symbol instead of the red and green rows, and a line above the buttons counts the
+  absent and the present.
+- The student dialog always shows the Student ID field; left empty, the student has none.
+  Its switch and Settings → General → Student ID ("Enter Student ID manually") are gone: they
+  chose between typing the ID and a generated one, and no ID is generated any more.
+- Table style: Save saves to the current profile without asking for its name. "Save as…" makes
+  a new profile, offering a free name like "My style 2". On Default, which stays as it is,
+  Save asks for a new profile's name too.
+- In the rating, an empty cell or an absence gets the "otherwise" points, or none when the
+  column has no "otherwise": then it no longer lowers the average, so a 5 and an absence
+  average 5, not 2.5. Text rules match them, e.g. [ = н ] ⇒ -2; a rule with a number doesn't.
+- In the rating, a mark is matched by text rules with ≠ too: a 5 is not "н", so [ ≠ н ] ⇒ 1
+  now gives it 1 point. Before, marks skipped text rules, and a column with only that rule
+  gave a mark 0. Ratings with such a rule before the rules for marks change: with
+  [ ≠ + ] ⇒ 0, [ = 5 ] ⇒ 10 a 5 gets 0, not 10. Add the rules for marks first.
+- A rating cell with 0 points shows "0", not an empty cell, and counts in the average. The
+  average is empty when a student has no cells with points.
+- A rating column of absences without rules shows the number of absences but doesn't add it
+  to the result: "Do not count in results" is ticked and locked until a rule is added.
+- The app now needs Android 7.0 or newer (was 5.0). Older devices keep the version they have.
+- A file to import is shown as text, can be edited, and is read again when another encoding is
+  chosen. Each student takes one line in the list, with the reason if they are skipped. The
+  last name is bold, the first name plain and the middle name grey italic, so it shows how a
+  line was split.
+- The Import dialog has a new look: outlined Paste and From a file buttons, a boxed text field,
+  and Cancel and Import at the bottom, always on the screen however long the list.
+- The short title of a class is optional, when it is edited too. Left empty, it is the start
+  of the theme, e.g. "Quadratic…" for "Quadratic equations". With "Only short title" for the
+  class headers, a class with no short title shows its date instead of nothing.
+- Adding a group, subject or class type from its panel keeps the panel open and shows the new
+  item there, instead of choosing it and moving to the next panel.
+
+### Fixed
+- Journal settings, such as the name format, show at once on coming back from Settings; the
+  journal used to keep the old look until it was opened again.
+- Editing a rating column of a class showed "Absences - all" with no class, and saving it
+  unchanged turned it into a column of all absences, when the column had no class type saved
+  or the class's type was changed later.
+- The Semester item was missing from the menu after the app started, until the blank was
+  switched to the rating and back.
+- Crash when a student ID was not a whole number, e.g. `12.5`. The ID field takes digits only
+  and asks for a whole number greater than 0.
+- Editing a student rejected an ID written with leading zeros, e.g. `007` for 7, as already in use.
+- Crash when the style editor was closed while its size dialog stayed open, then OK was pressed.
+- The app could stop responding when a style was saved on a device with slow storage. The
+  style is saved in the background, in one write.
+- Crash when the mark dialog was opened again, e.g. after the app came back from the
+  background, for a class or student that had been deleted. The dialog closes instead.
+
 ## [0.11.0] - 2026-12-06
 
 Version code 35. Easier setup for new users, safer backups, and many fixes found in a code
@@ -68,6 +175,8 @@ Version code 32.
 ### Fixed
 - Layout on Android 15+: content is no longer hidden behind the top bar.
 
+[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.12.0...develop
+[0.12.0]: https://github.com/drstranges/SJournal/releases/tag/v0.12.0
 [0.11.0]: https://github.com/drstranges/SJournal/releases/tag/v0.11.0
 [0.10.6]: https://github.com/drstranges/SJournal/compare/2baa42e...6979e10
 [0.10.5]: https://github.com/drstranges/SJournal/compare/3462cfd...2baa42e

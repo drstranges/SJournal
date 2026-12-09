@@ -107,6 +107,15 @@ public class SemesterUseCaseTest {
         assertEquals(1, app.cells(CeilType.CLASS).size());
     }
 
+    @Test
+    public void semesterItem_isShown_whenTheMenuIsMadeAfterTheJournalLoaded() {
+        app.launch();
+
+        app.rebuildMenu();
+
+        assertEquals(app.string(R.string.menu_semester_format, 1), semesterMenuTitle());
+    }
+
     private void chooseSemester(int semester) {
         app.menu(R.id.menu_semester_select);
         assertEquals(app.string(R.string.dialog_semester_choice_title), app.alertTitle());

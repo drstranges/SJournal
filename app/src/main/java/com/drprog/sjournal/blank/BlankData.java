@@ -4,6 +4,7 @@ import android.content.Context;
 import android.widget.LinearLayout;
 
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.preferences.AbsenceSymbols;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyClass;
@@ -16,7 +17,9 @@ import com.drprog.sjournal.db.prefs.Dimensions;
 import com.drprog.sjournal.db.prefs.DimensionsContainer;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Everything needed to draw a blank, loaded from the DB in the background.
@@ -30,10 +33,14 @@ public class BlankData {
     final boolean isSummary;
     final List<Dimensions> dimensionsList;
     String topText;
+    /** The group's current semester: the one shown. */
+    int semester;
     /** What the choice bar shows for this blank. */
     BlankSetup.Names names;
     List<StudyClass> classList;
     List<Student> studentList;
+    /** The group leader's student id, or null. */
+    Long leaderId;
     List<StudyMark> markList;
     List<SummaryEntry> summaryEntryList;
     List<BlankTagHandler> tagHandlerList;
@@ -41,6 +48,16 @@ public class BlankData {
     private BlankData(boolean isSummary, List<Dimensions> dimensionsList) {
         this.isSummary = isSummary;
         this.dimensionsList = dimensionsList;
+    }
+
+    /**
+     * What a class is called in the rating: its short title, or its date if it has none, so
+     * it is never an empty header or an empty line to choose.
+     */
+    public static String classTitle(Context context, StudyClass studyClass) {
+        String abbr = studyClass.getAbbr();
+        return abbr != null && !abbr.trim().isEmpty() ? abbr
+                : ClassColumns.formatDate(context, studyClass.getDate());
     }
 
     /**
@@ -77,9 +94,11 @@ public class BlankData {
         topText = studyGroup.getCode() + "  |  " +
                 studySubject.toString() + "  |  " +
                 studyClassType.getAbbr();
+        semester = studyGroup.getSemester();
         classList = dbHelper.classes.getClasses(groupId, subjectId, classTypeId,
                                                 studyGroup.getSemester());
         studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        leaderId = studyGroup.getLeaderId();
         names = BlankSetup.Names.of(groupId, subjectId, classTypeId, studyGroup,
                                     studentList.size(), studySubject, studyClassType);
         markList = dbHelper.marks.getMarks(groupId, subjectId, classTypeId,
@@ -94,6 +113,8 @@ public class BlankData {
         StudySubject studySubject = dbHelper.subjects.get(subjectId);
         if (studyGroup == null || studySubject == null) return false;
         studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        leaderId = studyGroup.getLeaderId();
+        semester = studyGroup.getSemester();
         // The class type is not part of the summary, but stays chosen in the choice bar
         names = BlankSetup.Names.of(groupId, subjectId, classTypeId, studyGroup,
                                     studentList.size(), studySubject,
@@ -102,26 +123,33 @@ public class BlankData {
         summaryEntryList = dbHelper.summaryEntries
                 .getEntries(groupId, subjectId, studyGroup.getSemester());
         tagHandlerList = new ArrayList<BlankTagHandler>();
+        String absentSymbol = AbsenceSymbols.of(context).first();
 
         for (SummaryEntry entry : summaryEntryList) {
             entry.ruleList = dbHelper.rules.getRules(entry.getId());
             if (entry.getClassId() != null) {
                 StudyClass studyClass = dbHelper.classes.get(entry.getClassId());
                 if (studyClass != null) {
-                    entry.setText(studyClass.getAbbr());
+                    entry.setText(classTitle(context, studyClass));
                 } else {
                     entry.setText(context.getString(R.string.summary_entry_deleted));
                 }
 
-                List<StudyMark> studyMarkList =
-                        dbHelper.marks.getMarks(groupId, entry.getClassId());
-                for (StudyMark mark : studyMarkList) {
+                // The class is gone: no cells, no "otherwise" points for everyone
+                if (studyClass == null) continue;
+                Map<Long, StudyMark> marksByStudent = new HashMap<Long, StudyMark>();
+                for (StudyMark mark : dbHelper.marks.getMarks(groupId, entry.getClassId())) {
+                    marksByStudent.put(mark.getStudentId(), mark);
+                }
+                // Every student, an empty cell too: a rule may give it points
+                for (Student student : studentList) {
                     BlankTagHandler tagHandler =
                             new BlankTagHandler(BlankTagHandler.CeilType.MARK,
                                                 R.id.blank_class_body);
                     tagHandler.setClassId(entry.getId());
-                    tagHandler.setStudentId(mark.getStudentId());
-                    tagHandler.setValue(entry.applyRules(context, mark));
+                    tagHandler.setStudentId(student.getId());
+                    tagHandler.setValue(entry.pointsOf(marksByStudent.get(student.getId()),
+                                                       absentSymbol));
                     tagHandlerList.add(tagHandler);
                 }
             } else {
@@ -146,7 +174,7 @@ public class BlankData {
                                                                           entry.getSubjectId(),
                                                                           entry.getClassTypeId(),
                                                                           studyGroup.getSemester());
-                    tagHandler.setValue(entry.applyRules(absentNum));
+                    tagHandler.setValue(entry.pointsOfAbsences(absentNum));
                     tagHandlerList.add(tagHandler);
                 }
             }
@@ -165,6 +193,6 @@ public class BlankData {
         blank.setDimensionsList(styleOverride != null ? styleOverride : dimensionsList);
         BlankColumns columns = isSummary ? new SummaryColumns(summaryEntryList, tagHandlerList)
                 : new ClassColumns(classList, markList);
-        return blank.draw(topText, studentList, columns);
+        return blank.draw(topText, studentList, leaderId, columns);
     }
 }

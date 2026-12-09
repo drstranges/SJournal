@@ -5,11 +5,29 @@
               android:layout_width="match_parent"
               android:layout_height="wrap_content">
 
-    <Button
+    <LinearLayout
+        android:orientation="horizontal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/color"
-        android:id="@+id/button_color"/>
+        android:layout_height="wrap_content">
+
+        <Button
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/color"
+            android:id="@+id/button_color"/>
+
+        <Button
+            android:id="@+id/button_help"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="48dp"
+            android:text="\?"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:contentDescription="@string/sum_entry_help_title"/>
+    </LinearLayout>
 
 
     <LinearLayout
@@ -86,11 +104,29 @@
         android:id="@+id/checkBox"/>
 
     <TextView
+        android:id="@+id/text_counted_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:paddingLeft="@dimen/padding_4dp"
+        android:text="@string/sum_entry_absences_need_rules"
+        android:visibility="gone"/>
+
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="?android:attr/textAppearanceSmall"
         android:text="@string/rules"
+        android:paddingLeft="@dimen/padding_4dp"
         android:layout_marginTop="@dimen/padding_top_8dp"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="?android:attr/textAppearanceSmall"
+        android:textColor="?android:attr/textColorSecondary"
+        android:paddingLeft="@dimen/padding_4dp"
+        android:text="@string/sum_entry_rules_hint"/>
 
     <ListView
         android:layout_width="match_parent"

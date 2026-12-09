@@ -1,8 +1,12 @@
 package com.drprog.sjournal.db.utils;
 
 import com.drprog.sjournal.db.entity.Rule;
+import com.drprog.sjournal.db.entity.StudyMark;
+import com.drprog.sjournal.db.entity.SummaryEntry;
 
 import org.junit.Test;
+
+import java.util.Arrays;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -85,6 +89,30 @@ public class RulesTest {
 
         assertEquals(Integer.valueOf(POINTS), rule.applyTo("+"));
         assertNull(rule.applyTo("0"));
+    }
+
+    /** Up to v0.11.0 a mark skipped text rules; now "≠ н" matches a 5, whatever comes after. */
+    @Test
+    public void mark_isMatchedByATextRuleWithNotEqual_soTheOrderOfRulesMatters() {
+        Rule notAbsent = new Rule(CompareSign.NOT_EQUAL, "н", 1);
+        Rule good = new Rule(CompareSign.GREATER_EQUAL, "4", 2);
+        Rule plus = new Rule(CompareSign.EQUAL, "+", POINTS);
+
+        assertEquals("the text rule first", Integer.valueOf(1), pointsOfMark(5, notAbsent, good));
+        assertEquals(Integer.valueOf(1), pointsOfMark(3, notAbsent, good));
+        assertEquals("the number rule first", Integer.valueOf(2), pointsOfMark(5, good, notAbsent));
+        assertEquals(Integer.valueOf(1), pointsOfMark(3, good, notAbsent));
+        assertEquals("the text rule alone", Integer.valueOf(1), pointsOfMark(5, notAbsent));
+        assertEquals("= with a text never matches a mark: otherwise", Integer.valueOf(0),
+                     pointsOfMark(5, plus));
+    }
+
+    private static Integer pointsOfMark(int mark, Rule... rules) {
+        SummaryEntry entry = new SummaryEntry();
+        entry.setRuleList(Arrays.asList(rules));
+        StudyMark studyMark = new StudyMark(1, 1, StudyMark.TYPE_MARK);
+        studyMark.setMark(mark);
+        return entry.pointsOf(studyMark, "н");
     }
 
     private static void assertMatches(CompareSign sign, int x, int y, boolean matches) {

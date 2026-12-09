@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marks a button that opens a choice, e.g. the date of the roll call -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="12dp"
+        android:height="12dp"
+        android:viewportWidth="12"
+        android:viewportHeight="12">
+    <path
+        android:fillColor="#FF616161"
+        android:pathData="M1,4h10L6,10z"/>
+</vector>

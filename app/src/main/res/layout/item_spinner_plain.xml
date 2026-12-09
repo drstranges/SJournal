@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A spinner item in a dialog's form: plain text, not the big coloured one of the top bar -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/text1"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:minHeight="@dimen/touched_view_min_height"
+    android:gravity="center_vertical"
+    android:paddingEnd="8dp"
+    android:paddingStart="8dp"
+    android:singleLine="true"
+    android:textColor="#FF212121"
+    android:textSize="16sp" />

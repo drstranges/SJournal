@@ -9,6 +9,8 @@ public class StudyGroup extends BaseJournalEntity {
     //private Long id;
     private String code = "";
     private int semester = 1;
+    /** The group leader's student id, or null. */
+    private Long leaderId;
     //private String specialtyCode;
     //private String specialty;
 
@@ -61,6 +63,14 @@ public class StudyGroup extends BaseJournalEntity {
 
     public void setSemester(int semester) {
         this.semester = semester;
+    }
+
+    public Long getLeaderId() {
+        return leaderId;
+    }
+
+    public void setLeaderId(Long leaderId) {
+        this.leaderId = leaderId;
     }
 
     @Override

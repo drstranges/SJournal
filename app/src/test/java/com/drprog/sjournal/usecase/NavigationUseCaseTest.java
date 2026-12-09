@@ -3,6 +3,7 @@ package com.drprog.sjournal.usecase;
 import android.view.View;
 
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.dialogs.ClassTypeChoiceFragment;
 import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.blank.BlankTagHandler.CeilType;
 import com.drprog.sjournal.db.entity.StudyClassType;
@@ -106,13 +107,69 @@ public class NavigationUseCaseTest {
         app.menu(R.id.menu_blank_type_select);
         assertEquals("IT-11  |  Math - Math", app.topic());
         assertTrue(app.cells(CeilType.CLASS).isEmpty());
-        assertEquals("Lab", app.text(R.id.btn_class_type_choice));
+        assertEquals("the rating is in the class type panel too", "Rating",
+                     app.text(R.id.btn_class_type_choice));
 
         app.rotate();
         assertEquals("the summary survives rotation", "IT-11  |  Math - Math", app.topic());
 
         app.menu(R.id.menu_blank_type_select);
         assertEquals("IT-11  |  Math - Math  |  Lab", app.topic());
+    }
+
+    @Test
+    public void ratingTile_opensTheRating_andAClassTypeTheMarks() {
+        app.launch();
+        app.tap(R.id.btn_class_type_choice);
+        List<Long> tiles = app.tiles(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE);
+        assertEquals("after the class types (Lab, Lec)",
+                     List.of(labs.classTypeId, lectureType, ClassTypeChoiceFragment.TILE_RATING,
+                             (long) BaseChoiceAdapter.TYPE_ADD), tiles);
+
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE,
+                       ClassTypeChoiceFragment.TILE_RATING);
+
+        assertEquals("IT-11  |  Math - Math", app.topic());
+        assertEquals("Rating", app.text(R.id.btn_class_type_choice));
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
+
+        app.tap(R.id.btn_class_type_choice);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, lectureType);
+
+        assertEquals("IT-11  |  Math - Math  |  Lec", app.topic());
+        assertEquals("Lec", app.text(R.id.btn_class_type_choice));
+    }
+
+    @Test
+    public void ratingTile_keepsTheClassType_toGoBackToItsMarks() {
+        app.launch();
+        app.tap(R.id.btn_class_type_choice);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE,
+                       ClassTypeChoiceFragment.TILE_RATING);
+
+        app.menu(R.id.menu_blank_type_select);
+
+        assertEquals("IT-11  |  Math - Math  |  Lab", app.topic());
+    }
+
+    @Test
+    public void ratingTile_ofAnotherGroup_opensItsRating() {
+        app.launch();
+        app.tap(R.id.btn_class_type_choice);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, lectureType);
+        app.tap(R.id.btn_group_choice);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_GROUP, otherGroup);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_SUBJECT, physics);
+
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE,
+                       ClassTypeChoiceFragment.TILE_RATING);
+
+        assertEquals("IT-12  |  Phys - Physics", app.topic());
+        assertEquals("Rating", app.text(R.id.btn_class_type_choice));
+
+        app.menu(R.id.menu_blank_type_select);
+        assertEquals("the first in its panel, not Lec of the journal left",
+                     "IT-12  |  Phys - Physics  |  Lab", app.topic());
     }
 
     @Test

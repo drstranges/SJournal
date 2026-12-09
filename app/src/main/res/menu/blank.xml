@@ -15,6 +15,7 @@
     <item android:id="@+id/menu_blank_panel_show" android:title="@string/menu_blank_panel_show" android:icon="@drawable/ic_menu_panel" android:showAsAction="ifRoom" android:orderInCategory="10" android:visible="true"/>
 
 
+    <item android:id="@+id/menu_journal_tabs" android:title="@string/journal_tabs" android:checkable="true" android:showAsAction="never" android:orderInCategory="10"/>
     <item android:id="@+id/menu_subject" android:title="@string/menu_subject" android:showAsAction="never" android:orderInCategory="11">
         <menu>
             <item android:id="@+id/menu_subject_add" android:title="@string/menu_add" android:icon="@drawable/ic_menu_add" android:orderInCategory="1"/>
@@ -48,6 +49,7 @@
     <item android:id="@+id/menu_export" android:title="@string/menu_export" android:showAsAction="never" android:orderInCategory="16">
         <menu>
             <item android:id="@+id/menu_export_img" android:title="@string/menu_export_img" android:icon="@drawable/ic_menu_image" android:orderInCategory="1"/>
+            <item android:id="@+id/menu_export_csv" android:title="@string/menu_export_csv" android:icon="@drawable/ic_menu_sheet" android:orderInCategory="2"/>
 
         </menu>
     </item>
