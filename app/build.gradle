@@ -10,6 +10,25 @@ if (secretPropsFile.exists()) {
     }
 }
 
+// The emulator tests (src/androidTest) run against the debug build, or against the release
+// build, minified and signed as it is uploaded: -PtestBuildType=release. preReleaseCheck (below)
+// tests the release whenever the signing key is there.
+def releaseCheckRequested = gradle.startParameter.taskNames.any { it.endsWith('preReleaseCheck') }
+def e2eBuildType = project.findProperty('testBuildType')
+        ?: (releaseCheckRequested && secretPropsFile.exists() ? 'release' : 'debug')
+if (e2eBuildType == 'release' && !secretPropsFile.exists()) {
+    throw new GradleException('The emulator tests of the release need the release signing key')
+}
+// The release tested keeps a few classes for the tests (proguard-e2e-rules.pro): never upload it
+if (e2eBuildType == 'release'
+        && gradle.startParameter.taskNames.any { it =~ /(?i)(bundle|publish|assemble)\w*Release/ }) {
+    throw new GradleException('Build the release to upload in a Gradle run of its own, without ' +
+            'the emulator tests of the release')
+}
+if (releaseCheckRequested && e2eBuildType != 'release') {
+    logger.warn('preReleaseCheck: no signing key, the emulator tests run against the debug build')
+}
+
 android {
     namespace = 'com.drprog.sjournal'
     compileSdk = 37
@@ -20,6 +39,11 @@ android {
         targetSdk = 37
         versionCode = 35
         versionName = "0.11.0"
+
+        // Emulator tests in src/androidTest: ./gradlew preReleaseCheck
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Each test in a process of its own, with the app's data cleared: a fresh install
+        testInstrumentationRunnerArguments clearPackageData: 'true'
     }
 
     // Without secrets/key.secret (CI, a fresh clone) release builds are unsigned
@@ -48,14 +72,20 @@ android {
             minifyEnabled = true
             shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            testProguardFiles 'proguard-test-rules.pro'
+            if (e2eBuildType == 'release') proguardFiles 'proguard-e2e-rules.pro'
 
         }
     }
+
+    testBuildType = e2eBuildType
 
     buildFeatures {
         buildConfig = true
     }
     testOptions {
+        execution = 'ANDROIDX_TEST_ORCHESTRATOR'
+        animationsDisabled = true
         unitTests {
             includeAndroidResources = true
             all {
@@ -65,6 +95,10 @@ android {
                 }
             }
         }
+    }
+    sourceSets {
+        // The sample journal DB of the unit tests, for the emulator tests too
+        androidTest.assets.srcDirs += 'src/test/resources/sample'
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -103,6 +137,22 @@ play {
     defaultToAppBundles.set(true)
 }
 
+def e2eVariant = e2eBuildType == 'release' ? 'Release' : 'Debug'
+
+// Before a release, with an emulator (or a phone) connected: ./gradlew preReleaseCheck
+// The unit tests and lint, then the emulator tests of both versions, see src/androidTest/README.md
+tasks.register('preReleaseCheck') {
+    group = 'verification'
+    description = 'Unit tests, lint and the emulator tests of the free and pro versions'
+    // Unit tests too are of the build type tested
+    dependsOn 'lint', "testFree${e2eVariant}UnitTest", "testPro${e2eVariant}UnitTest",
+            "connectedFree${e2eVariant}AndroidTest", "connectedPro${e2eVariant}AndroidTest"
+}
+// The quick checks first: the emulator tests take minutes
+tasks.matching { it.name ==~ /connected\w*AndroidTest/ }.configureEach {
+    mustRunAfter 'lint', "testFree${e2eVariant}UnitTest", "testPro${e2eVariant}UnitTest"
+}
+
 // Robolectric loads the app's classes in its own class loader: count those too
 tasks.withType(Test).configureEach { Test test ->
     test.extensions.configure(JacocoTaskExtension) {
@@ -114,4 +164,14 @@ tasks.withType(Test).configureEach { Test test ->
 dependencies {
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.18.1'
+
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'androidx.test:rules:1.7.0'
+    androidTestImplementation 'androidx.test:core:1.7.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-intents:3.7.0'
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.4.1'
+    androidTestUtil 'androidx.test:orchestrator:1.6.1'
+    androidTestUtil 'androidx.test.services:test-services:1.6.0'
 }
