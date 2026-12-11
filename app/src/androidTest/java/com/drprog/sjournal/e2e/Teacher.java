@@ -7,6 +7,7 @@ import android.graphics.Rect;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.NumberPicker;
 import android.widget.TextView;
 
 import androidx.lifecycle.Lifecycle;
@@ -179,6 +180,28 @@ final class Teacher extends ExternalResource {
                 description.appendText("menu item " + name);
             }
         };
+    }
+
+    /** Makes another semester the group's current one, with the picker of the Semester item. */
+    void chooseSemester(int semester) {
+        menu(R.id.menu_semester_select);
+        onView(isAssignableFrom(NumberPicker.class)).inRoot(isDialog()).perform(new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isAssignableFrom(NumberPicker.class);
+            }
+
+            @Override
+            public String getDescription() {
+                return "set the picker to " + semester;
+            }
+
+            @Override
+            public void perform(UiController uiController, View view) {
+                ((NumberPicker) view).setValue(semester);
+            }
+        });
+        alertOk();
     }
 
     //============================= Taps and forms =================================================

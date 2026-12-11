@@ -102,6 +102,63 @@ public class StudentsTest {
     }
 
     @Test
+    public void studentWhoLeft_isHiddenFromTheNewSemester_staysInThePastOne_andIsReturned() {
+        journal.addStudent("Adams");
+        journal.mark(journal.student(0), journal.addClass("L1", "2026-03-01"), 8);
+        teacher.launch();
+        teacher.chooseSemester(2);
+        assertEquals(2, teacher.studentNames().size());
+
+        teacher.tapCell(teacher.studentCell("Brown"));
+        teacher.alertItem(teacher.string(R.string.menu_hide_from_semester, 2));
+        onView(withText(teacher.string(R.string.hide_student_message, "Brown Ann", "IT-11", 2)))
+                .inRoot(isDialog()).check(matches(isDisplayed()));
+        teacher.alertOk();
+
+        List<String> names = teacher.studentNames();
+        assertEquals(names.toString(), 1, names.size());
+        assertTrue(names.toString(), names.get(0).startsWith("Adams"));
+
+        // The past semester: still listed, with the mark
+        teacher.chooseSemester(1);
+        assertEquals(2, teacher.studentNames().size());
+        assertEquals("8", teacher.mark("Brown", "L1"));
+
+        // Hidden after the app is opened again too
+        teacher.chooseSemester(2);
+        teacher.relaunch();
+        assertEquals(1, teacher.studentNames().size());
+
+        // Returned from the list of the hidden: asked first, Cancel goes back to the list
+        teacher.menu(R.id.menu_student, R.id.menu_student_hidden);
+        String item = teacher.string(R.string.hidden_student_item, "Brown Ann", 2);
+        teacher.alertItem(item);
+        onView(withText(teacher.string(R.string.return_student_message, "Brown Ann", "IT-11", 2)))
+                .inRoot(isDialog()).check(matches(isDisplayed()));
+        teacher.alertButton(android.R.id.button2);
+        assertEquals(1, teacher.studentNames().size());
+        teacher.alertItem(item);
+        teacher.alertOk();
+
+        names = teacher.studentNames();
+        assertEquals(names.toString(), 2, names.size());
+        assertTrue(names.toString(), names.get(1).startsWith("Brown"));
+    }
+
+    @Test
+    public void hiddenStudentsMenuItem_saysWhenNobodyIsHidden() {
+        teacher.launch();
+
+        teacher.menu(R.id.menu_student, R.id.menu_student_hidden);
+
+        // No list is opened: the journal is still there to tap
+        assertEquals(1, teacher.studentNames().size());
+        teacher.tapCell(teacher.studentCell("Brown"));
+        teacher.alertItem(teacher.string(R.string.menu_update));
+        assertTrue(teacher.isShown(BlankFragment.KEY_DIALOG_AUD));
+    }
+
+    @Test
     public void studentWhoLeft_isDeletedWithTheirMarks_afterAsking() {
         journal.mark(journal.student(0), journal.addClass("L1", "2026-09-01"), 8);
         teacher.launch();
