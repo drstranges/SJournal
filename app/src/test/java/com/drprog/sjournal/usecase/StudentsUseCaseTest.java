@@ -31,12 +31,13 @@ import static org.junit.Assert.assertTrue;
 @Config(sdk = 36)
 public class StudentsUseCaseTest {
 
-    /** The student menu: add, update, delete from this group, delete. */
+    /** The student menu: add, update, leader, hide, delete from this group, delete. */
     private static final int ADD = 0;
     private static final int UPDATE = 1;
     private static final int LEADER = 2;
-    private static final int DELETE_FROM_GROUP = 3;
-    private static final int DELETE = 4;
+    private static final int HIDE = 3;
+    private static final int DELETE_FROM_GROUP = 4;
+    private static final int DELETE = 5;
 
     private JournalApp app;
     private JournalApp.Journal journal;
@@ -311,6 +312,132 @@ public class StudentsUseCaseTest {
         assertFalse(app.studentCell(clark).getText().toString().contains("★"));
         assertFalse(isBold(app.studentCell(clark)));
         assertEquals(null, app.db().groups.get(journal.groupId).getLeaderId());
+    }
+
+    @Test
+    public void studentWhoLeft_isHiddenFromThisSemester_keptInTheOneBefore_andReturned() {
+        long brown = journal.student(0);
+        long clark = journal.addStudent("Clark", journal.groupId);
+        long first = journal.addClass("L1", "2026-03-01");
+        journal.mark(brown, first, 5);
+        StudyGroup group = app.db().groups.get(journal.groupId);
+        group.setSemester(2);
+        app.db().groups.update(journal.groupId, group);
+        long second = journal.addClass("L2", "2026-10-01");
+        journal.mark(brown, second, 4);
+        app.db().groups.setLeader(journal.groupId, brown);
+        app.launch();
+        assertTrue(app.optionsMenu.findItem(R.id.menu_student_hidden).isEnabled());
+
+        // Nobody is hidden yet: the menu item is there and says so
+        app.menu(R.id.menu_student_hidden);
+        assertEquals(app.string(R.string.hidden_students_none), app.toast());
+        assertNull("no list", org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog());
+
+        app.tap(app.studentCell(brown));
+        assertEquals(app.string(R.string.menu_hide_from_semester, 2), app.alert().getListView()
+                .getAdapter().getItem(HIDE));
+        app.menuItem(HIDE);
+        String message = ((android.widget.TextView) app.alert()
+                .findViewById(android.R.id.message)).getText().toString();
+        assertTrue(message, message.contains(
+                app.string(R.string.hide_student_message, "Brown Ann", "IT-11", 2)));
+        assertTrue("says the marks of this semester go too", message.contains(
+                app.string(R.string.hide_student_marks, 2)));
+        app.confirm();
+
+        assertEquals(app.string(R.string.hide_student_done, "Brown Ann"), app.toast());
+        assertEquals("[Clark A.]", app.studentNames().toString());
+        assertEquals("not the leader of a group they left", null,
+                     app.db().groups.get(journal.groupId).getLeaderId());
+        assertNotNull("the mark is kept", app.db().marks.get(brown, second));
+
+        // The semester before: listed, with the mark
+        group = app.db().groups.get(journal.groupId);
+        group.setSemester(1);
+        app.db().groups.update(journal.groupId, group);
+        app.relaunch();
+        assertEquals("[Brown A., Clark A.]", app.studentNames().toString());
+        assertEquals("5", app.mark(brown, first));
+
+        group.setSemester(2);
+        app.db().groups.update(journal.groupId, group);
+        app.relaunch();
+        assertEquals("[Clark A.]", app.studentNames().toString());
+
+        // Returned from the list of the hidden
+        app.menu(R.id.menu_student_hidden);
+        assertEquals(app.string(R.string.hidden_student_item, "Brown Ann", 2),
+                     app.alert().getListView().getAdapter().getItem(0));
+        app.menuItem(0);
+        assertEquals(app.string(R.string.return_student_title), app.alertTitle());
+        assertEquals(app.string(R.string.return_student_message, "Brown Ann", "IT-11", 2),
+                     ((android.widget.TextView) app.alert().findViewById(android.R.id.message))
+                             .getText().toString());
+
+        // Not confirmed: still hidden, and the list of the hidden is shown again
+        app.alert().getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+        app.settle();
+        assertEquals(app.string(R.string.hidden_students_title), app.alertTitle());
+        assertEquals("[Clark A.]", app.studentNames().toString());
+        assertEquals(1, app.db().students.getHiddenStudents(journal.groupId).size());
+
+        app.menuItem(0);
+        app.confirm();
+        assertEquals(app.string(R.string.hidden_student_returned, "Brown Ann"), app.toast());
+        assertEquals("[Brown A., Clark A.]", app.studentNames().toString());
+        assertEquals("the mark is back", "4", app.mark(brown, second));
+    }
+
+    @Test
+    public void withNoJournalChosen_theHiddenStudentsMenuItemIsShownDisabled() {
+        PrefsManager.getInstance(org.robolectric.RuntimeEnvironment.getApplication()).getPrefs()
+                .edit()
+                .remove(PrefsManager.PREFS_LAST_SELECTED_GROUP_ID)
+                .remove(PrefsManager.PREFS_LAST_SELECTED_SUBJECT_ID)
+                .remove(PrefsManager.PREFS_LAST_SELECTED_CLASS_TYPE_ID)
+                .commit();
+        app.launch();
+        assertFalse(app.hasBlank());
+
+        android.view.MenuItem hidden = app.optionsMenu.findItem(R.id.menu_student_hidden);
+        assertTrue(hidden.isVisible());
+        assertFalse(hidden.isEnabled());
+    }
+
+    @Test
+    public void hidingAStudentWithoutMarksThisSemester_saysNothingAboutMarks_andCancelKeepsThem() {
+        long brown = journal.student(0);
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(HIDE);
+        String message = ((android.widget.TextView) app.alert()
+                .findViewById(android.R.id.message)).getText().toString();
+        assertEquals(app.string(R.string.hide_student_message, "Brown Ann", "IT-11", 1), message);
+        app.alert().getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+        app.settle();
+
+        assertEquals("[Brown A.]", app.studentNames().toString());
+        assertTrue(app.db().students.getHiddenStudents(journal.groupId).isEmpty());
+    }
+
+    @Test
+    public void editingAHiddenStudent_keepsThemHidden() {
+        // In two groups, hidden in the other one
+        long otherGroup = app.db().groups.insert(new StudyGroup(null, "IT-12"));
+        long brown = journal.student(0);
+        app.db().students.insertStudentInGroup(brown, otherGroup);
+        app.db().students.hideStudentInGroup(brown, otherGroup, 3);
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        app.form(BlankFragment.KEY_DIALOG_AUD).type(R.id.editLastName, "Browne").ok();
+
+        assertEquals("Browne", app.db().students.get(brown).getLastName());
+        assertEquals("[Browne A.]", app.studentNames().toString());
+        assertEquals(Integer.valueOf(3), app.db().students.getLeftSemester(brown, otherGroup));
     }
 
     private static boolean isBold(android.widget.TextView view) {

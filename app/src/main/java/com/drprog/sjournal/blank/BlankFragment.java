@@ -343,6 +343,14 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (blankData != null) refreshSemester(null);
     }
 
+    @Override
+    public void onPrepareOptionsMenu(Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+        // Always shown, so that it's known where the hidden are; they are those of a group
+        MenuItem hidden = menu.findItem(R.id.menu_student_hidden);
+        if (hidden != null) hidden.setEnabled(selection.groupId != null);
+    }
+
     /**
      * On a phone the group, subject and class type are in the action bar only while the choice
      * bar is hidden: it has room for little else.
@@ -395,7 +403,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             R.id.menu_subject_add, R.id.menu_subject_update, R.id.menu_subject_delete,
             R.id.menu_class_type_add, R.id.menu_class_type_update, R.id.menu_class_type_delete,
             R.id.menu_student_add, R.id.menu_student_update, R.id.menu_student_delete,
-            R.id.menu_student_import, R.id.menu_blank_style, R.id.menu_export_img,
+            R.id.menu_student_import, R.id.menu_student_hidden, R.id.menu_blank_style, R.id.menu_export_img,
             R.id.menu_export_csv);
 
     private void onMenuItem(int itemId) {
@@ -437,6 +445,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             dialogs.showStudentAUDDialog(BaseAUDDialog.DIALOG_DELETE, null, null);
         } else if (itemId == R.id.menu_student_import) {
             dialogs.showImportDialog();
+        } else if (itemId == R.id.menu_student_hidden) {
+            dialogs.showHiddenStudentsDialog();
         } else if (itemId == R.id.menu_blank_style) {
             dialogs.showBlankStyleFragment();
         } else if (itemId == R.id.menu_export_img) {

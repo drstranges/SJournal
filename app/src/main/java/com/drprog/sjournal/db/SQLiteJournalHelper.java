@@ -24,7 +24,7 @@ import java.util.Locale;
 public class SQLiteJournalHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "SJournalDB.db";
-    public static final int DB_VERSION = 7;
+    public static final int DB_VERSION = 8;
 
     //private static final String OLD_DB_NAME = "SJournalDB.db";
     //private static final String DB_TEST = "com.drprog.test.tdb";    // Test db-file
@@ -124,6 +124,9 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         }
         if (oldVersion >= 3 && oldVersion < 7) {
             TableGroups.addLeader(db);
+        }
+        if (oldVersion >= 3 && oldVersion < 8) {
+            TableGroupManagement.addLeftSemester(db);
         }
         //Log.d(TAG_DEBUG, "-----SQLiteJournalHelper.onUpgrade-----");
     }

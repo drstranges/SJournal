@@ -57,7 +57,8 @@ class BlankSetup {
             SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
             StudyGroup group = groupId != null ? dbHelper.groups.get(groupId) : null;
             int studentCount =
-                    group != null ? dbHelper.students.getStudentsByGroupId(groupId).size() : 0;
+                    group != null ? dbHelper.students
+                            .getStudentsByGroupId(groupId, group.getSemester()).size() : 0;
             return of(groupId, subjectId, classTypeId, group, studentCount,
                       subjectId != null ? dbHelper.subjects.get(subjectId) : null,
                       classTypeId != null ? dbHelper.classTypes.get(classTypeId) : null);

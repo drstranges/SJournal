@@ -43,6 +43,7 @@
             <item android:id="@+id/menu_student_update" android:title="@string/menu_update" android:icon="@drawable/ic_menu_edit" android:orderInCategory="2"/>
             <item android:id="@+id/menu_student_delete" android:title="@string/menu_delete" android:icon="@drawable/ic_menu_delete" android:orderInCategory="3" />
             <item android:id="@+id/menu_student_import" android:title="@string/menu_import" android:icon="@drawable/ic_menu_import" android:orderInCategory="4" />
+            <item android:id="@+id/menu_student_hidden" android:title="@string/menu_student_hidden" android:orderInCategory="5" />
         </menu>
     </item>
     <item android:id="@+id/menu_blank_style" android:title="@string/menu_blank_style" android:icon="@drawable/ic_menu_style" android:orderInCategory="15"/>

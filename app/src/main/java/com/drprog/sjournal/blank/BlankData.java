@@ -97,7 +97,7 @@ public class BlankData {
         semester = studyGroup.getSemester();
         classList = dbHelper.classes.getClasses(groupId, subjectId, classTypeId,
                                                 studyGroup.getSemester());
-        studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        studentList = dbHelper.students.getStudentsByGroupId(groupId, studyGroup.getSemester());
         leaderId = studyGroup.getLeaderId();
         names = BlankSetup.Names.of(groupId, subjectId, classTypeId, studyGroup,
                                     studentList.size(), studySubject, studyClassType);
@@ -112,7 +112,7 @@ public class BlankData {
         StudyGroup studyGroup = dbHelper.groups.get(groupId);
         StudySubject studySubject = dbHelper.subjects.get(subjectId);
         if (studyGroup == null || studySubject == null) return false;
-        studentList = dbHelper.students.getStudentsByGroupId(groupId);
+        studentList = dbHelper.students.getStudentsByGroupId(groupId, studyGroup.getSemester());
         leaderId = studyGroup.getLeaderId();
         semester = studyGroup.getSemester();
         // The class type is not part of the summary, but stays chosen in the choice bar

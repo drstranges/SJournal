@@ -16,16 +16,15 @@ None open.
 
 ## P2
 
-- [ ] 5.15 Hide a student from the current semester instead of deleting them: a student who
-      left is kept in the journals of past semesters but no longer listed in the new one. Now a
-      student is in a group for all its semesters (`GroupManagement` has no semester), so taking
-      them out of the group or deleting them takes them out of the past semesters too.
 - [ ] 7.5 Term or quarter final grades: term start and end dates and a final-grade column.
 - [ ] 7.8 Tutorial video: check that `youtu.be/-w-cBqfNT-I`, linked in Play replies, still
       plays; record a new one for the 0.11.0 interface.
 
 ## P3
 
+- [ ] 5.17 A student who joined late: not listed in the semesters before they joined. The same
+      as 5.15 from the other end: a `GroupManagement.JoinedSemester`, checked with
+      `LeftSemester` in `TableGroupManagement.listedIn`.
 - [ ] 5.14 Absences that don't count: every absence symbol (e.g. "н", "нп") counts in the
       absences of a class and in the rating. Let a symbol be marked as not counted in Settings,
       e.g. with a suffix: "н, нп-" where "нп" is an excused absence left out of the counts.
@@ -158,6 +157,13 @@ Probably done already; check and close.
       mark picker opens a list of them. A plain absence (the first) is stored without a symbol;
       the others keep theirs. All count as absences; rating text rules tell them apart
       (`preferences/AbsenceSymbols.java`).
+- [x] 5.15 Hide a student who left from the current semester on instead of deleting them
+      (`GroupManagement.LeftSemester`, DB version 8): "Hide from semester N" in a student's menu
+      in the journal. The semesters before keep the student and their marks; from semester N on
+      they are not listed, and their marks there are kept but not shown or counted. ⋮ →
+      Students → Hidden…, always in the menu (disabled with no group chosen), lists the hidden
+      of the group; a tap returns one, after a confirmation. A hidden leader is no longer the
+      leader. A student who joined late is 5.17.
 - [x] 5.7 The class short title is optional: typing one for every class topic was tedious (also
       asked in Play reviews), and it was required when a class was edited. Left empty, it is the
       start of the theme (`db/entity/StudyClass.shortTitle`); "Only short title" headers show

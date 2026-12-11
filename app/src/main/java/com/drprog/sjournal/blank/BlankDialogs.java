@@ -278,18 +278,21 @@ class BlankDialogs {
         final int MENU_ADD = 0;
         final int MENU_UPDATE = 1;
         final int MENU_LEADER = 2;
-        final int MENU_DELETE_IN_GROUP = 3;
-        final int MENU_DELETE = 4;
+        final int MENU_HIDE = 3;
+        final int MENU_DELETE_IN_GROUP = 4;
+        final int MENU_DELETE = 5;
         final Long groupId = selection().groupId;
         StudyGroup group = groupId != null
                 ? SQLiteJournalHelper.getWritableInstance(activity()).groups.get(groupId) : null;
         final boolean isLeader = group != null && group.getLeaderId() != null
                 && group.getLeaderId() == studentId;
-        final String[] itemList = new String[5];
+        final String[] itemList = new String[6];
         itemList[MENU_ADD] = activity().getResources().getString(R.string.menu_add);
         itemList[MENU_UPDATE] = activity().getResources().getString(R.string.menu_update);
         itemList[MENU_LEADER] = activity().getResources().getString(
                 isLeader ? R.string.menu_leader_off : R.string.menu_leader_on);
+        itemList[MENU_HIDE] = activity().getString(R.string.menu_hide_from_semester,
+                                                   group != null ? group.getSemester() : 1);
         itemList[MENU_DELETE_IN_GROUP] =
                 activity().getResources().getString(R.string.menu_delete_in_group);
         itemList[MENU_DELETE] = activity().getResources().getString(R.string.menu_delete_full);
@@ -306,6 +309,9 @@ class BlankDialogs {
                         break;
                     case MENU_LEADER:
                         if (groupId != null) setLeader(groupId, studentId, !isLeader);
+                        break;
+                    case MENU_HIDE:
+                        if (groupId != null) askToHideStudent(groupId, studentId);
                         break;
                     case MENU_DELETE:
                         showStudentAUDDialog(BaseAUDDialog.DIALOG_DELETE, studentId, null);
@@ -340,6 +346,111 @@ class BlankDialogs {
                 ? activity().getString(R.string.leader_set, name)
                 : activity().getString(R.string.leader_replaced, name, StudentNameFormat
                         .format(previous, StudentNameFormat.LAST_FIRST)));
+    }
+
+    /**
+     * Asks to hide the student from the group's current semester on: a student who left stays
+     * in the journals of the semesters before.
+     */
+    private void askToHideStudent(final long groupId, final long studentId) {
+        final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(activity());
+        final StudyGroup group = dbHelper.groups.get(groupId);
+        Student student = dbHelper.students.get(studentId);
+        if (group == null || student == null) return;
+        final int semester = group.getSemester();
+        final String name = StudentNameFormat.format(student, StudentNameFormat.LAST_FIRST);
+        String message = activity().getString(R.string.hide_student_message, name,
+                                              group.getCode(), semester);
+        if (dbHelper.marks.hasMarksFromSemester(groupId, studentId, semester)) {
+            message += "\n\n" + activity().getString(R.string.hide_student_marks, semester);
+        }
+        new AlertDialog.Builder(activity())
+                .setTitle(activity().getString(R.string.menu_hide_from_semester, semester))
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dbHelper.students.hideStudentInGroup(studentId, groupId, semester);
+                        fragment.refreshBlank();
+                        RunUtils.showToast(activity(),
+                                           activity().getString(R.string.hide_student_done, name));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /**
+     * The students hidden in the group, each with its semester: a tap asks to return one, see
+     * {@link #askToReturnStudent}.
+     */
+    void showHiddenStudentsDialog() {
+        final Long groupId = selection().groupId;
+        if (groupId == null) return;
+        final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(activity());
+        final List<Student> hidden = dbHelper.students.getHiddenStudents(groupId);
+        // The menu item is always there, so that it's known where the hidden are
+        if (hidden.isEmpty()) {
+            RunUtils.showToast(activity(), R.string.hidden_students_none);
+            return;
+        }
+        final String[] items = new String[hidden.size()];
+        for (int i = 0; i < items.length; i++) {
+            Integer semester = dbHelper.students.getLeftSemester(hidden.get(i).getId(), groupId);
+            items[i] = activity().getString(
+                    R.string.hidden_student_item,
+                    StudentNameFormat.format(hidden.get(i), StudentNameFormat.LAST_FIRST),
+                    semester != null ? semester : 1);
+        }
+        new AlertDialog.Builder(activity())
+                .setTitle(R.string.hidden_students_title)
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        askToReturnStudent(groupId, hidden.get(which));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /**
+     * Asks to list a hidden student in the group again. Not confirmed, it goes back to the list
+     * of the hidden: a tap on the wrong one doesn't close it.
+     */
+    private void askToReturnStudent(final long groupId, final Student student) {
+        final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(activity());
+        StudyGroup group = dbHelper.groups.get(groupId);
+        Integer semester = dbHelper.students.getLeftSemester(student.getId(), groupId);
+        if (group == null || semester == null) return;
+        final String name = StudentNameFormat.format(student, StudentNameFormat.LAST_FIRST);
+        final DialogInterface.OnClickListener backToList = new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                showHiddenStudentsDialog();
+            }
+        };
+        new AlertDialog.Builder(activity())
+                .setTitle(R.string.return_student_title)
+                .setMessage(activity().getString(R.string.return_student_message, name,
+                                                 group.getCode(), semester))
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dbHelper.students.returnStudentToGroup(student.getId(), groupId);
+                        fragment.refreshBlank();
+                        RunUtils.showToast(activity(), activity().getString(
+                                R.string.hidden_student_returned, name));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, backToList)
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(DialogInterface dialog) {
+                        showHiddenStudentsDialog();
+                    }
+                })
+                .show();
     }
 
     private void deleteStudentFromGroup(long studentId) {

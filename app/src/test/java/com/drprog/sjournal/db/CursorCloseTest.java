@@ -56,6 +56,8 @@ public class CursorCloseTest {
         Context context = RuntimeEnvironment.getApplication();
         File file = TestDb.copySampleDbTo(new File(context.getCacheDir(), "cursor-test.db"));
         db = SQLiteDatabase.openDatabase(file.getPath(), factory, SQLiteDatabase.OPEN_READWRITE);
+        // The sample DB is of version 3: the queries read a column added since
+        TableGroupManagement.addLeftSemester(db);
         for (SQLBaseTable<?> table : new SQLBaseTable<?>[]{groups, subjects, classTypes, students,
                 marks, rules}) {
             table.onOpenDb(db);
@@ -78,6 +80,8 @@ public class CursorCloseTest {
             entryId = cur.getLong(0);
             ruleId = cur.getLong(1);
         }
+        // Hidden from the next semester: listed in this one, and in the list of the hidden
+        TableGroupManagement.setLeftSemester(db, groupId, studentId, semester + 1);
         factory.cursors.clear();
         factory.failReads = true;
     }
@@ -106,6 +110,9 @@ public class CursorCloseTest {
     @Test
     public void studentQueries() {
         assertClosedOnError(() -> students.getStudentsByGroupId(groupId));
+        assertClosedOnError(() -> students.getStudentsByGroupId(groupId, semester));
+        assertClosedOnError(() -> students.getHiddenStudents(groupId));
+        assertClosedOnError(() -> students.getLeftSemester(studentId, groupId));
         assertClosedOnError(() -> students.getAbsentList(classId));
     }
 
@@ -114,6 +121,7 @@ public class CursorCloseTest {
         assertClosedOnError(() -> marks.getMarks(groupId, subjectId, classTypeId, semester));
         assertClosedOnError(() -> marks.getMarks(groupId, classId));
         assertClosedOnError(() -> marks.getAbsentNumInClass(groupId, classId));
+        assertClosedOnError(() -> marks.hasMarksFromSemester(groupId, studentId, semester));
         assertClosedOnError(() -> marks.getAbsentNumInSemester(groupId, studentId, subjectId,
                                                                classTypeId, semester));
     }

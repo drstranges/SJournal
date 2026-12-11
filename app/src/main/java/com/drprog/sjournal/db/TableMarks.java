@@ -82,6 +82,7 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
                          new String[]{String.valueOf(studentId), String.valueOf(classId)});
     }
 
+    /** The marks of the journal of the students listed in the semester. */
     public List<StudyMark> getMarks(long groupId, long subjectId, long classTypeId, int semester) {
         List<StudyMark> itemList = new ArrayList<StudyMark>();
         String sqlQ = "select table1.*"
@@ -92,7 +93,9 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
                 + " where table2." + TableGroupManagement.KEY_GROUP_ID + " = ? and table3."
                 + TableClasses.KEY_SUBJECT_ID + " = ? and table3."
                 + TableClasses.KEY_CLASS_TYPE_ID + " = ? and table3." + TableClasses.KEY_SEMESTER
-                + " = ? ;";
+                + " = ? and "
+                + TableGroupManagement.listedIn("table2", "table3." + TableClasses.KEY_SEMESTER)
+                + ";";
         try (Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(groupId),
                 String.valueOf(subjectId), String.valueOf(classTypeId), String.valueOf(semester)})) {
             if (DataCheck.checkCursor(cur)) {
@@ -106,6 +109,13 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
         return itemList;
     }
 
+    /** An SQL expression of the semester of the class with the id {@code classId}. */
+    private static String semesterOfClass(String classId) {
+        return "(select " + TableClasses.KEY_SEMESTER + " from " + TableClasses.TABLE_NAME
+                + " where " + TableClasses.KEY_ID + " = " + classId + ")";
+    }
+
+    /** The marks of the class of the students listed in its semester. */
     public List<StudyMark> getMarks(long groupId, long classId) {
         List<StudyMark> itemList = new ArrayList<StudyMark>();
         String sqlQ = "select table1.*"
@@ -113,7 +123,9 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
                 + " as table2 on table1." + KEY_STUDENT_ID + " = table2." +
                 TableGroupManagement.KEY_STUDENT_ID
                 + " where table2." + TableGroupManagement.KEY_GROUP_ID + " = ? and table1."
-                + KEY_CLASS_ID + " = ? ;";
+                + KEY_CLASS_ID + " = ? and "
+                + TableGroupManagement.listedIn("table2", semesterOfClass("table1." + KEY_CLASS_ID))
+                + ";";
         try (Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(groupId),
                 String.valueOf(classId)})) {
             if (DataCheck.checkCursor(cur)) {
@@ -127,6 +139,7 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
         return itemList;
     }
 
+    /** The absences in the class of the students listed in its semester. */
     public int getAbsentNumInClass(long groupId,long classId) {
 //        return getCount(KEY_CLASS_ID + " = ? and " + KEY_TYPE + " = ?",
 //                        new String[]{String.valueOf(classId),
@@ -147,7 +160,9 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
         String sqlQ = "select count(*) from " +
                 "(select * from " + TABLE_NAME + " where " + KEY_TYPE + " = ? and " + KEY_CLASS_ID + " = ? )"
                 + " as table1 inner join " +
-                "(select * from " + TableGroupManagement.TABLE_NAME + " where " + TableGroupManagement.KEY_GROUP_ID + " = ? )"
+                "(select * from " + TableGroupManagement.TABLE_NAME + " as gm where gm."
+                + TableGroupManagement.KEY_GROUP_ID + " = ? and "
+                + TableGroupManagement.listedIn("gm", semesterOfClass("?")) + ")"
                 + " as table2 on table1." + KEY_STUDENT_ID + " = table2." + TableGroupManagement.KEY_STUDENT_ID +
                 " where table1." + KEY_STUDENT_ID + " is not null;";
 
@@ -155,7 +170,8 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
         String[] args = new String[]{
                 String.valueOf(StudyMark.TYPE_ABSENT),
                 String.valueOf(classId),
-                String.valueOf(groupId)};
+                String.valueOf(groupId),
+                String.valueOf(classId)};
         try (Cursor cur = sqlDatabase.rawQuery(sqlQ, args)) {
             if (DataCheck.checkCursor(cur)) {
                 res = cur.getInt(0);
@@ -198,6 +214,23 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
             }
         }
         return res;
+    }
+
+    /**
+     * Whether the student has marks in classes of the group in this semester or a later one:
+     * the marks that are no longer shown once the student is hidden from the semester.
+     */
+    public boolean hasMarksFromSemester(long groupId, long studentId, int semester) {
+        String sqlQ = "select count(*) from " + TABLE_NAME
+                + " as table1 inner join " + TableClasses.TABLE_NAME
+                + " as table2 on table1." + KEY_CLASS_ID + " = table2." + TableClasses.KEY_ID
+                + " where table1." + KEY_STUDENT_ID + " = ? and table2."
+                + TableClasses.KEY_GROUP_ID + " = ? and table2." + TableClasses.KEY_SEMESTER
+                + " >= ?;";
+        try (Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(studentId),
+                String.valueOf(groupId), String.valueOf(semester)})) {
+            return cur.moveToFirst() && cur.getInt(0) > 0;
+        }
     }
 
 //    public static void deleteMarks(SQLiteDatabase db, long studentId, long groupId){

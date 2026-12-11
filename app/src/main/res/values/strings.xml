@@ -139,6 +139,17 @@
     <string name="leader_replaced">%1$s is the group leader instead of %2$s</string>
     <string name="csv_leader">Group leader: %1$s</string>
     <string name="delete_student_only_one_group">Student is enrolled only in this group!\nPossibly only complete deleting!</string>
+    <string name="menu_hide_from_semester">Hide from semester %1$d</string>
+    <string name="hide_student_message">%1$s will no longer be listed in %2$s from semester %3$d on. The semesters before keep the student and their marks.</string>
+    <string name="hide_student_marks">The student has marks in semester %1$d or later. They will not be shown, and come back if you return the student.</string>
+    <string name="hide_student_done">%1$s is hidden. To return: ⋮ → Students → Hidden…</string>
+    <string name="menu_student_hidden">Hidden…</string>
+    <string name="hidden_students_title">Hidden students: tap to return</string>
+    <string name="hidden_student_item">%1$s — from semester %2$d</string>
+    <string name="return_student_title">Return the student?</string>
+    <string name="return_student_message">%1$s will be listed in %2$s again from semester %3$d on. Their marks in those semesters will be shown again.</string>
+    <string name="hidden_student_returned">%1$s is back in the list</string>
+    <string name="hidden_students_none">No hidden students in this group</string>
 
     <string name="menu_delete_full">Delete</string>
     <string name="blank_absent_row">Absent</string>
@@ -336,7 +347,7 @@
     <!-- The Help dialog, see HelpDialog -->
     <string name="help_title">How it works</string>
     <string name="help_video">Watch the video</string>
-    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or paste the whole list, copied from a spreadsheet or a document: ⋮ → Students → Import…<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. A student’s menu also makes them the group leader, marked ★. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
+    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or paste the whole list, copied from a spreadsheet or a document: ⋮ → Students → Import…<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. A student’s menu also makes them the group leader, marked ★, or hides a student who left from the current semester on: the semesters before keep them. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
     <!-- The journal tabs under the choice bar, see JournalTabs -->
     <string name="journal_tabs">Journal tabs</string>
     <string name="journal_tabs_list">Journals of this semester</string>

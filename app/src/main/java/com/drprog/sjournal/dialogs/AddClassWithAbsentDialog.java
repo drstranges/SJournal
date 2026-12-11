@@ -169,7 +169,9 @@ public class AddClassWithAbsentDialog extends BaseDialogFragment
 
         symbols = AbsenceSymbols.of(getActivity());
         students.clear();
-        students.addAll(dbHelper.students.getStudentsByGroupId(argGroupId));
+        // The class is added to the group's current semester
+        students.addAll(dbHelper.students.getStudentsByGroupId(argGroupId,
+                                                               studyGroup.getSemester()));
 
         adapter = new ArrayAdapter<Student>(getActivity(), R.layout.item_absent_list,
                                             android.R.id.text1, students) {

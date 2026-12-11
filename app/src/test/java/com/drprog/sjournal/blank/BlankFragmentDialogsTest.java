@@ -107,7 +107,7 @@ public class BlankFragmentDialogsTest {
     public void studentCell_opensMenuOnClick() {
         click(cell(BlankTagHandler.CeilType.STUDENT));
 
-        clickMenuItem(5, 1);
+        clickMenuItem(6, 1);
         assertShown(StudentAUDDialog.class, BlankFragment.KEY_DIALOG_AUD);
     }
 
@@ -123,7 +123,7 @@ public class BlankFragmentDialogsTest {
     public void studentCellLongClick_menuOpensStudentDialog() {
         longClick(cell(BlankTagHandler.CeilType.STUDENT));
 
-        clickMenuItem(5, 1);
+        clickMenuItem(6, 1);
         assertShown(StudentAUDDialog.class, BlankFragment.KEY_DIALOG_AUD);
     }
 
@@ -131,7 +131,7 @@ public class BlankFragmentDialogsTest {
     public void studentCellLongClick_deleteFromOnlyGroupIsRefused() {
         longClick(cell(BlankTagHandler.CeilType.STUDENT));
 
-        clickMenuItem(5, 3);
+        clickMenuItem(6, 4);
         assertEquals(context.getString(R.string.delete_student_only_one_group),
                      ShadowToast.getTextOfLatestToast());
     }

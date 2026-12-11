@@ -136,11 +136,15 @@ public class TableGroups extends SQLBaseTable<StudyGroup> {
                                   new String[]{String.valueOf(groupId)});
     }
 
-    /** Takes the leader off every group the leader is no longer in. */
-    public void clearLeadersOutsideGroups() {
-        clearLeadersOutsideGroups(sqlDatabase);
+    /** Leaves the group without a leader if the student is the one. */
+    static void clearLeader(SQLiteDatabase db, long groupId, long studentId) {
+        ContentValues cv = new ContentValues();
+        cv.putNull(KEY_LEADER_ID);
+        db.update(TABLE_NAME, cv, KEY_ID + " = ? and " + KEY_LEADER_ID + " = ?",
+                  new String[]{String.valueOf(groupId), String.valueOf(studentId)});
     }
 
+    /** Takes the leader off every group the leader is no longer in. */
     static void clearLeadersOutsideGroups(SQLiteDatabase db) {
         db.execSQL("update " + TABLE_NAME + " set " + KEY_LEADER_ID + " = null where "
                            + KEY_LEADER_ID + " is not null and not exists (select 1 from "

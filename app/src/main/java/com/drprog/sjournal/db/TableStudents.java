@@ -92,9 +92,24 @@ public class TableStudents extends SQLBaseTable<Student> {
         return cv;
     }
 
+    /** Every student of the group, the hidden ones too. */
     public List<Student> getStudentsByGroupId(long groupId) {
+        return students(TableGroupManagement.getStudents(sqlDatabase, groupId));
+    }
+
+    /** The students of the group listed in the semester: without those hidden from it. */
+    public List<Student> getStudentsByGroupId(long groupId, int semester) {
+        return students(TableGroupManagement.getStudents(sqlDatabase, groupId, semester));
+    }
+
+    /** The students hidden from some semester of the group on; see {@link #getLeftSemester}. */
+    public List<Student> getHiddenStudents(long groupId) {
+        return students(TableGroupManagement.getHiddenStudents(sqlDatabase, groupId));
+    }
+
+    private List<Student> students(Cursor cursor) {
         List<Student> itemList = new ArrayList<Student>();
-        try (Cursor cur = TableGroupManagement.getStudents(sqlDatabase, groupId)) {
+        try (Cursor cur = cursor) {
             if (DataCheck.checkCursor(cur)) {
                 do {
                     Student item = loadDbItem(cur);
@@ -110,15 +125,62 @@ public class TableStudents extends SQLBaseTable<Student> {
         return TableGroupManagement.insert(sqlDatabase, groupId, studentId);
     }
 
+    /**
+     * Hides the student from the semester of the group on: they stay, with their marks, in
+     * the semesters before. The marks of this and later semesters are kept too, but not shown.
+     * A hidden student is no longer the group's leader.
+     */
+    public int hideStudentInGroup(long studentId, long groupId, int semester) {
+        int res = TableGroupManagement.setLeftSemester(sqlDatabase, groupId, studentId, semester);
+        if (res > 0) TableGroups.clearLeader(sqlDatabase, groupId, studentId);
+        return res;
+    }
+
+    /** Lists a hidden student in every semester of the group again. */
+    public int returnStudentToGroup(long studentId, long groupId) {
+        return TableGroupManagement.setLeftSemester(sqlDatabase, groupId, studentId, null);
+    }
+
+    /** The semester the student is hidden from in the group, or null if they aren't. */
+    public Integer getLeftSemester(long studentId, long groupId) {
+        return TableGroupManagement.getLeftSemester(sqlDatabase, groupId, studentId);
+    }
+
+    /**
+     * Puts the student in these groups only. A group they stay in is left as it is, so a
+     * student hidden in it stays hidden; a group they are taken out of loses them as its leader.
+     */
+    public void setGroupsOfStudent(long studentId, List<Long> groupIds) {
+        sqlDatabase.beginTransaction();
+        try {
+            List<Long> current = new ArrayList<Long>();
+            try (Cursor cur = TableGroupManagement.getGroups(sqlDatabase, studentId)) {
+                while (cur.moveToNext()) {
+                    current.add(cur.getLong(cur.getColumnIndexOrThrow(TableGroups.KEY_ID)));
+                }
+            }
+            for (Long groupId : current) {
+                if (!groupIds.contains(groupId)) {
+                    TableGroupManagement.delete(sqlDatabase, groupId, studentId);
+                }
+            }
+            for (Long groupId : groupIds) {
+                if (!current.contains(groupId)) {
+                    TableGroupManagement.insert(sqlDatabase, groupId, studentId);
+                }
+            }
+            TableGroups.clearLeadersOutsideGroups(sqlDatabase);
+            sqlDatabase.setTransactionSuccessful();
+        } finally {
+            sqlDatabase.endTransaction();
+        }
+    }
+
     /** Takes the student out of the group, and off as its leader. */
     public long deleteStudentFromGroup(long studentId, long groupId) {
         long res = TableGroupManagement.delete(sqlDatabase, groupId, studentId);
         TableGroups.clearLeadersOutsideGroups(sqlDatabase);
         return res;
-    }
-
-    public long deleteStudentFromAllGroup(long studentId) {
-        return TableGroupManagement.deleteStudentFromAllGroups(sqlDatabase, studentId);
     }
 
     public List<Student> getAbsentList(Long classId) {

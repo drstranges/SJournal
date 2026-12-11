@@ -314,13 +314,10 @@ public class StudentAUDDialog extends BaseAUDDialog {
                 studentNew.setNumber(numberOf(viewId));
                 long res = dbHelper.students.update(argStudentId, studentNew);
                 if ((res > 0) && (!selectedGroupList.isEmpty())) {
-                    dbHelper.students.deleteStudentFromAllGroup(studentNew.getId());
-                    for (StudyGroup group : selectedGroupList) {
-                        dbHelper.students
-                                .insertStudentInGroup(studentNew.getId(), group.getId());
-                    }
-                    // A group the student was taken out of loses them as its leader
-                    dbHelper.groups.clearLeadersOutsideGroups();
+                    List<Long> groupIds = new ArrayList<Long>();
+                    for (StudyGroup group : selectedGroupList) groupIds.add(group.getId());
+                    // The groups the student stays in are not touched: hidden stays hidden
+                    dbHelper.students.setGroupsOfStudent(studentNew.getId(), groupIds);
                 }
                 if (res == -1) {
                     showNotify(null, R.string.error);
