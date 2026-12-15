@@ -36,6 +36,8 @@ public class StudentsUseCaseTest {
     private static final int UPDATE = 1;
     private static final int LEADER = 2;
     private static final int HIDE = 3;
+    /** After Hide, in a semester that has semesters before it. */
+    private static final int HIDE_BEFORE = 4;
     private static final int DELETE_FROM_GROUP = 4;
     private static final int DELETE = 5;
 
@@ -387,6 +389,91 @@ public class StudentsUseCaseTest {
         assertEquals(app.string(R.string.hidden_student_returned, "Brown Ann"), app.toast());
         assertEquals("[Brown A., Clark A.]", app.studentNames().toString());
         assertEquals("the mark is back", "4", app.mark(brown, second));
+    }
+
+    @Test
+    public void studentWhoJoinedLate_isHiddenBeforeTheSemester_andReturnedFromTheList() {
+        long brown = journal.student(0);
+        long clark = journal.addStudent("Clark", journal.groupId);
+        long first = journal.addClass("L1", "2026-03-01");
+        journal.mark(brown, first, 5);
+        app.launch();
+
+        // Semester 1 has no semesters before it
+        app.tap(app.studentCell(brown));
+        assertEquals(6, app.alert().getListView().getAdapter().getCount());
+        app.alert().dismiss();
+
+        StudyGroup group = app.db().groups.get(journal.groupId);
+        group.setSemester(2);
+        app.db().groups.update(journal.groupId, group);
+        long second = journal.addClass("L2", "2026-10-01");
+        journal.mark(brown, second, 4);
+        app.relaunch();
+
+        app.tap(app.studentCell(brown));
+        assertEquals(7, app.alert().getListView().getAdapter().getCount());
+        assertEquals(app.string(R.string.menu_hide_before_semester, 2), app.alert().getListView()
+                .getAdapter().getItem(HIDE_BEFORE));
+        app.menuItem(HIDE_BEFORE);
+        String message = ((android.widget.TextView) app.alert()
+                .findViewById(android.R.id.message)).getText().toString();
+        assertTrue(message, message.contains(
+                app.string(R.string.hide_before_message, "Brown Ann", "IT-11", 2)));
+        assertTrue("says the marks before go too", message.contains(
+                app.string(R.string.hide_before_marks, 2)));
+        app.confirm();
+
+        assertEquals(app.string(R.string.hide_before_done, "Brown Ann", 2), app.toast());
+        assertEquals("still listed in this semester", "[Brown A., Clark A.]",
+                     app.studentNames().toString());
+        assertEquals("4", app.mark(brown, second));
+        assertNotNull("the mark is kept", app.db().marks.get(brown, first));
+
+        // Joined in this semester already: nothing to offer
+        app.tap(app.studentCell(brown));
+        assertEquals(6, app.alert().getListView().getAdapter().getCount());
+        app.alert().dismiss();
+
+        // The semester before: not listed
+        group = app.db().groups.get(journal.groupId);
+        group.setSemester(1);
+        app.db().groups.update(journal.groupId, group);
+        app.relaunch();
+        assertEquals("[Clark A.]", app.studentNames().toString());
+
+        // Returned from the list of the hidden
+        app.menu(R.id.menu_student_hidden);
+        assertEquals(app.string(R.string.hidden_before_item, "Brown Ann", 2),
+                     app.alert().getListView().getAdapter().getItem(0));
+        app.menuItem(0);
+        assertEquals(app.string(R.string.return_before_message, "Brown Ann", "IT-11", 2),
+                     ((android.widget.TextView) app.alert().findViewById(android.R.id.message))
+                             .getText().toString());
+        app.confirm();
+        assertEquals("[Brown A., Clark A.]", app.studentNames().toString());
+        assertEquals("the mark is back", "5", app.mark(brown, first));
+    }
+
+    @Test
+    public void studentWhoJoinedAndLeft_isListedWithBothSemesters_andReturnedToAll() {
+        long brown = journal.student(0);
+        app.db().students.setJoinedSemester(brown, journal.groupId, 2);
+        app.db().students.hideStudentInGroup(brown, journal.groupId, 4);
+        app.launch();
+        assertEquals("[]", app.studentNames().toString());
+
+        app.menu(R.id.menu_student_hidden);
+        assertEquals(app.string(R.string.hidden_both_item, "Brown Ann", 2, 4),
+                     app.alert().getListView().getAdapter().getItem(0));
+        app.menuItem(0);
+        assertEquals(app.string(R.string.return_both_message, "Brown Ann", "IT-11"),
+                     ((android.widget.TextView) app.alert().findViewById(android.R.id.message))
+                             .getText().toString());
+        app.confirm();
+
+        assertEquals("[Brown A.]", app.studentNames().toString());
+        assertTrue(app.db().students.getHiddenStudents(journal.groupId).isEmpty());
     }
 
     @Test

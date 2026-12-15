@@ -171,6 +171,8 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
                 String.valueOf(StudyMark.TYPE_ABSENT),
                 String.valueOf(classId),
                 String.valueOf(groupId),
+                // The semester of the class, twice in listedIn
+                String.valueOf(classId),
                 String.valueOf(classId)};
         try (Cursor cur = sqlDatabase.rawQuery(sqlQ, args)) {
             if (DataCheck.checkCursor(cur)) {
@@ -221,12 +223,24 @@ public class TableMarks extends SQLBaseTable<StudyMark> {
      * the marks that are no longer shown once the student is hidden from the semester.
      */
     public boolean hasMarksFromSemester(long groupId, long studentId, int semester) {
+        return hasMarks(groupId, studentId, ">=", semester);
+    }
+
+    /**
+     * Whether the student has marks in classes of the group before this semester: the marks
+     * that are no longer shown once the student is set to have joined in it.
+     */
+    public boolean hasMarksBeforeSemester(long groupId, long studentId, int semester) {
+        return hasMarks(groupId, studentId, "<", semester);
+    }
+
+    private boolean hasMarks(long groupId, long studentId, String comparison, int semester) {
         String sqlQ = "select count(*) from " + TABLE_NAME
                 + " as table1 inner join " + TableClasses.TABLE_NAME
                 + " as table2 on table1." + KEY_CLASS_ID + " = table2." + TableClasses.KEY_ID
                 + " where table1." + KEY_STUDENT_ID + " = ? and table2."
                 + TableClasses.KEY_GROUP_ID + " = ? and table2." + TableClasses.KEY_SEMESTER
-                + " >= ?;";
+                + " " + comparison + " ?;";
         try (Cursor cur = sqlDatabase.rawQuery(sqlQ, new String[]{String.valueOf(studentId),
                 String.valueOf(groupId), String.valueOf(semester)})) {
             return cur.moveToFirst() && cur.getInt(0) > 0;

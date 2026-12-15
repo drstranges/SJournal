@@ -102,7 +102,10 @@ public class TableStudents extends SQLBaseTable<Student> {
         return students(TableGroupManagement.getStudents(sqlDatabase, groupId, semester));
     }
 
-    /** The students hidden from some semester of the group on; see {@link #getLeftSemester}. */
+    /**
+     * The students not listed in some semesters of the group: hidden from one on, see
+     * {@link #getLeftSemester}, or joined late, see {@link #getJoinedSemester}.
+     */
     public List<Student> getHiddenStudents(long groupId) {
         return students(TableGroupManagement.getHiddenStudents(sqlDatabase, groupId));
     }
@@ -136,9 +139,27 @@ public class TableStudents extends SQLBaseTable<Student> {
         return res;
     }
 
-    /** Lists a hidden student in every semester of the group again. */
+    /**
+     * Lists a student who left, joined late or both in every semester of the group again.
+     */
     public int returnStudentToGroup(long studentId, long groupId) {
+        TableGroupManagement.setJoinedSemester(sqlDatabase, groupId, studentId, null);
         return TableGroupManagement.setLeftSemester(sqlDatabase, groupId, studentId, null);
+    }
+
+    /**
+     * Lists the student from the semester of the group on only: a student who joined late is
+     * not in the semesters before. Their marks there, if any, are kept but not shown.
+     * Semester 1 lists them from the start again.
+     */
+    public int setJoinedSemester(long studentId, long groupId, int semester) {
+        return TableGroupManagement.setJoinedSemester(sqlDatabase, groupId, studentId,
+                                                      semester > 1 ? semester : null);
+    }
+
+    /** The semester the student joined the group in, or null if they were in it before. */
+    public Integer getJoinedSemester(long studentId, long groupId) {
+        return TableGroupManagement.getJoinedSemester(sqlDatabase, groupId, studentId);
     }
 
     /** The semester the student is hidden from in the group, or null if they aren't. */

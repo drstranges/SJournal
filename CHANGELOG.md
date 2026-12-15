@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Hide a student who left: "Hide from semester N" in a student's menu takes them off the list
+  from the group's current semester on. The semesters before keep the student and their marks;
+  marks from semester N on are kept but not shown or counted. ⋮ → Students → Hidden… lists the
+  hidden students of the group, and a tap returns one. A hidden leader is no longer the
+  group's leader.
+- A student who joined late: "Hide before semester N" in a student's menu, from semester 2
+  on, takes them off the list in the semesters before the current one. They are returned from
+  ⋮ → Students → Hidden… too.
+- Database version 9 adds the semesters a student left and joined in to their place in a
+  group; older backups are upgraded when restored.
+
 ## [0.12.0] - 2026-12-09
 
 Version code 36. Group leader, export to CSV, pasting a list of students, journal tabs,

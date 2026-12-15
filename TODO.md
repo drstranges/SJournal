@@ -17,14 +17,11 @@ None open.
 ## P2
 
 - [ ] 7.5 Term or quarter final grades: term start and end dates and a final-grade column.
-- [ ] 7.8 Tutorial video: check that `youtu.be/-w-cBqfNT-I`, linked in Play replies, still
-      plays; record a new one for the 0.11.0 interface.
+- [ ] 7.8 Tutorial video: `youtu.be/-w-cBqfNT-I`, linked in Play replies, still plays
+      (checked 2026-12-15); record a new one for the current interface.
 
 ## P3
 
-- [ ] 5.17 A student who joined late: not listed in the semesters before they joined. The same
-      as 5.15 from the other end: a `GroupManagement.JoinedSemester`, checked with
-      `LeftSemester` in `TableGroupManagement.listedIn`.
 - [ ] 5.14 Absences that don't count: every absence symbol (e.g. "н", "нп") counts in the
       absences of a class and in the rating. Let a symbol be marked as not counted in Settings,
       e.g. with a suffix: "н, нп-" where "нп" is an excused absence left out of the counts.
@@ -164,6 +161,12 @@ Probably done already; check and close.
       Students → Hidden…, always in the menu (disabled with no group chosen), lists the hidden
       of the group; a tap returns one, after a confirmation. A hidden leader is no longer the
       leader. A student who joined late is 5.17.
+- [x] 5.17 A student who joined late is not listed in the semesters before
+      (`GroupManagement.JoinedSemester`, DB version 9, checked with `LeftSemester` in
+      `TableGroupManagement.listedIn`): "Hide before semester N" in a student's menu in the
+      journal, from semester 2 on. Marks they have before are kept but not shown or counted.
+      ⋮ → Students → Hidden… lists them too ("before semester N"); a tap returns one to every
+      semester.
 - [x] 5.7 The class short title is optional: typing one for every class topic was tedious (also
       asked in Play reviews), and it was required when a class was edited. Left empty, it is the
       start of the theme (`db/entity/StudyClass.shortTitle`); "Only short title" headers show

@@ -18,12 +18,19 @@ public class TableGroupManagement {
      * is still in it: a student who left stays in the journals of the semesters before.
      */
     public static final String KEY_LEFT_SEMESTER = "LeftSemester";
+    /**
+     * The first semester of the group the student is listed in, or null for a student who was
+     * in it from the start: a student who joined late is not in the journals of the semesters
+     * before.
+     */
+    public static final String KEY_JOINED_SEMESTER = "JoinedSemester";
 
     private static final String SCRIPT_CREATE_TABLE = "create table " + TABLE_NAME + " ( " +
             KEY_ID + " integer primary key autoincrement, " +
             KEY_GROUP_ID + " integer not null, " +
             KEY_STUDENT_ID + " integer not null, " +
             KEY_LEFT_SEMESTER + " integer, " +
+            KEY_JOINED_SEMESTER + " integer, " +
             //"primary key (" + KEY_GROUP_ID + ", " + KEY_STUDENT_ID + "), " +
             "foreign key (" + KEY_STUDENT_ID + ") references " +
             TableStudents.TABLE_NAME + "(" + TableStudents.KEY_ID +
@@ -41,16 +48,24 @@ public class TableGroupManagement {
         db.execSQL("alter table " + TABLE_NAME + " add column " + KEY_LEFT_SEMESTER + " integer");
     }
 
+    /** Version 9 adds the semester a student joined in. */
+    protected static void addJoinedSemester(SQLiteDatabase db) {
+        db.execSQL("alter table " + TABLE_NAME + " add column " + KEY_JOINED_SEMESTER
+                           + " integer");
+    }
+
     /**
      * The condition of a membership listed in a semester: not hidden, or hidden from a later
-     * one.
+     * one, and joined in it or before.
      *
      * @param alias    the alias of this table in the query
      * @param semester an SQL expression of the semester
      */
     static String listedIn(String alias, String semester) {
-        return "(" + alias + "." + KEY_LEFT_SEMESTER + " is null or " + alias + "."
-                + KEY_LEFT_SEMESTER + " > " + semester + ")";
+        return "((" + alias + "." + KEY_LEFT_SEMESTER + " is null or " + alias + "."
+                + KEY_LEFT_SEMESTER + " > " + semester + ") and (" + alias + "."
+                + KEY_JOINED_SEMESTER + " is null or " + alias + "." + KEY_JOINED_SEMESTER
+                + " <= " + semester + "))";
     }
 
     protected static void onUpgradeDb(SQLiteDatabase db, int oldVersion, int newVersion) {
@@ -75,9 +90,10 @@ public class TableGroupManagement {
         return getStudents(db, groupId, " and " + listedIn("table2", String.valueOf(semester)));
     }
 
-    /** The students of the group hidden from some semester on. */
+    /** The students of the group not listed in some of its semesters: who left or joined late. */
     public static Cursor getHiddenStudents(SQLiteDatabase db, long groupId) {
-        return getStudents(db, groupId, " and table2." + KEY_LEFT_SEMESTER + " is not null");
+        return getStudents(db, groupId, " and (table2." + KEY_LEFT_SEMESTER
+                + " is not null or table2." + KEY_JOINED_SEMESTER + " is not null)");
     }
 
     private static Cursor getStudents(SQLiteDatabase db, long groupId, String condition) {
@@ -97,19 +113,43 @@ public class TableGroupManagement {
      */
     public static int setLeftSemester(SQLiteDatabase db, long groupId, long studentId,
             Integer semester) {
+        return setSemester(db, KEY_LEFT_SEMESTER, groupId, studentId, semester);
+    }
+
+    /** The semester the student is hidden from in the group, or null if they aren't. */
+    public static Integer getLeftSemester(SQLiteDatabase db, long groupId, long studentId) {
+        return getSemester(db, KEY_LEFT_SEMESTER, groupId, studentId);
+    }
+
+    /**
+     * Lists the student from the semester on only, or in the semesters before too if
+     * {@code semester} is null.
+     */
+    public static int setJoinedSemester(SQLiteDatabase db, long groupId, long studentId,
+            Integer semester) {
+        return setSemester(db, KEY_JOINED_SEMESTER, groupId, studentId, semester);
+    }
+
+    /** The semester the student joined the group in, or null if they were in it before. */
+    public static Integer getJoinedSemester(SQLiteDatabase db, long groupId, long studentId) {
+        return getSemester(db, KEY_JOINED_SEMESTER, groupId, studentId);
+    }
+
+    private static int setSemester(SQLiteDatabase db, String column, long groupId,
+            long studentId, Integer semester) {
         ContentValues cv = new ContentValues();
         if (semester != null) {
-            cv.put(KEY_LEFT_SEMESTER, semester);
+            cv.put(column, semester);
         } else {
-            cv.putNull(KEY_LEFT_SEMESTER);
+            cv.putNull(column);
         }
         return db.update(TABLE_NAME, cv, KEY_GROUP_ID + " = ? and " + KEY_STUDENT_ID + " = ?",
                          new String[]{String.valueOf(groupId), String.valueOf(studentId)});
     }
 
-    /** The semester the student is hidden from in the group, or null if they aren't. */
-    public static Integer getLeftSemester(SQLiteDatabase db, long groupId, long studentId) {
-        try (Cursor cur = db.query(TABLE_NAME, new String[]{KEY_LEFT_SEMESTER},
+    private static Integer getSemester(SQLiteDatabase db, String column, long groupId,
+            long studentId) {
+        try (Cursor cur = db.query(TABLE_NAME, new String[]{column},
                                    KEY_GROUP_ID + " = ? and " + KEY_STUDENT_ID + " = ?",
                                    new String[]{String.valueOf(groupId),
                                            String.valueOf(studentId)}, null, null, null)) {

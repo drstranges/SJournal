@@ -146,6 +146,36 @@ public class StudentsTest {
     }
 
     @Test
+    public void studentWhoJoinedLate_isHiddenFromThePastSemester_andIsReturned() {
+        journal.addStudent("Adams");
+        teacher.launch();
+        teacher.chooseSemester(2);
+
+        teacher.tapCell(teacher.studentCell("Brown"));
+        teacher.alertItem(teacher.string(R.string.menu_hide_before_semester, 2));
+        onView(withText(teacher.string(R.string.hide_before_message, "Brown Ann", "IT-11", 2)))
+                .inRoot(isDialog()).check(matches(isDisplayed()));
+        teacher.alertOk();
+        assertEquals("still in the semester they joined in", 2, teacher.studentNames().size());
+
+        // The past semester: not listed, also after the app is opened again
+        teacher.chooseSemester(1);
+        List<String> names = teacher.studentNames();
+        assertEquals(names.toString(), 1, names.size());
+        assertTrue(names.toString(), names.get(0).startsWith("Adams"));
+        teacher.relaunch();
+        assertEquals(1, teacher.studentNames().size());
+
+        teacher.menu(R.id.menu_student, R.id.menu_student_hidden);
+        teacher.alertItem(teacher.string(R.string.hidden_before_item, "Brown Ann", 2));
+        onView(withText(teacher.string(R.string.return_before_message, "Brown Ann", "IT-11", 2)))
+                .inRoot(isDialog()).check(matches(isDisplayed()));
+        teacher.alertOk();
+
+        assertEquals(2, teacher.studentNames().size());
+    }
+
+    @Test
     public void hiddenStudentsMenuItem_saysWhenNobodyIsHidden() {
         teacher.launch();
 

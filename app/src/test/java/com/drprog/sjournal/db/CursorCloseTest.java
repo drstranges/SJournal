@@ -58,6 +58,7 @@ public class CursorCloseTest {
         db = SQLiteDatabase.openDatabase(file.getPath(), factory, SQLiteDatabase.OPEN_READWRITE);
         // The sample DB is of version 3: the queries read a column added since
         TableGroupManagement.addLeftSemester(db);
+        TableGroupManagement.addJoinedSemester(db);
         for (SQLBaseTable<?> table : new SQLBaseTable<?>[]{groups, subjects, classTypes, students,
                 marks, rules}) {
             table.onOpenDb(db);
@@ -82,6 +83,8 @@ public class CursorCloseTest {
         }
         // Hidden from the next semester: listed in this one, and in the list of the hidden
         TableGroupManagement.setLeftSemester(db, groupId, studentId, semester + 1);
+        // And joined in this one
+        TableGroupManagement.setJoinedSemester(db, groupId, studentId, semester);
         factory.cursors.clear();
         factory.failReads = true;
     }
@@ -113,6 +116,7 @@ public class CursorCloseTest {
         assertClosedOnError(() -> students.getStudentsByGroupId(groupId, semester));
         assertClosedOnError(() -> students.getHiddenStudents(groupId));
         assertClosedOnError(() -> students.getLeftSemester(studentId, groupId));
+        assertClosedOnError(() -> students.getJoinedSemester(studentId, groupId));
         assertClosedOnError(() -> students.getAbsentList(classId));
     }
 
