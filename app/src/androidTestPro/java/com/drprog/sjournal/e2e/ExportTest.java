@@ -50,7 +50,10 @@ public class ExportTest {
     @Before
     public void setUp() {
         Given.Journal journal = Given.journal("Adams", "Brown");
-        journal.mark(journal.student(0), journal.addClass("L1", "2026-09-01"), 5);
+        long lab1 = journal.addClass("L1", "2026-09-01");
+        journal.mark(journal.student(0), lab1, 5);
+        // The rating: Adams 5 points, so the grade of the semester is 5
+        journal.ratingColumn(lab1);
         Intents.init();
     }
 
@@ -100,6 +103,51 @@ public class ExportTest {
         String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
         assertTrue("with a BOM, for Excel", text.startsWith("﻿"));
         assertTrue(text, text.contains("\r\n1;;Adams;Ann;;5;0\r\n"));
+    }
+
+    @Test
+    public void rating_savedAsCsv_withTheFinalGradeOfTheSemester() throws IOException {
+        file = new File(teacher.context.getCacheDir(), "rating.csv");
+        teacher.launch();
+        teacher.menu(R.id.menu_blank_type_select);
+
+        pickFile("text/csv");
+        teacher.menu(R.id.menu_export, R.id.menu_export_csv);
+        androidx.test.espresso.Espresso.onIdle();
+
+        String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+        assertTrue(text, text.contains(";" + teacher.string(R.string.final_grade) + "\r\n"));
+        assertTrue("L1, results, average, final", text.contains("\r\n1;;Adams;Ann;;5;5;5.0;5\r\n"));
+    }
+
+    @Test
+    public void finalGrades_savedAsAPicture_andAsCsv() throws IOException {
+        String finalGrades = teacher.string(R.string.final_grades);
+        file = new File(teacher.context.getCacheDir(), "final.png");
+        teacher.launch();
+        teacher.menu(R.id.menu_blank_final);
+
+        pickFile("image/png");
+        teacher.menu(R.id.menu_export, R.id.menu_export_img);
+
+        intended(allOf(hasAction(Intent.ACTION_CREATE_DOCUMENT),
+                       hasExtra(Intent.EXTRA_TITLE,
+                                "IT-11_Math_" + finalGrades.replace(' ', '-'))));
+        Bitmap picture = BitmapFactory.decodeFile(file.getPath());
+        assertNotNull("a picture is saved", picture);
+        assertTrue("of the whole table", picture.getWidth() > 100 && picture.getHeight() > 50);
+
+        // The same table for a spreadsheet: a column per semester
+        file = new File(teacher.context.getCacheDir(), "final.csv");
+        pickFile("text/csv");
+        teacher.menu(R.id.menu_export, R.id.menu_export_csv);
+        androidx.test.espresso.Espresso.onIdle();
+
+        String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+        assertTrue(text, text.contains(";" + finalGrades + ";"));
+        assertTrue(text, text.contains(
+                ";" + teacher.string(R.string.menu_semester_format, 1) + "\r\n"));
+        assertTrue(text, text.contains("\r\n1;;Adams;Ann;;5\r\n"));
     }
 
     /** The system's file picker answers with the test's file. */

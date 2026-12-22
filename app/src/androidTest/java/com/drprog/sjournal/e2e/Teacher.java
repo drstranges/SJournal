@@ -394,6 +394,58 @@ final class Teacher extends ExternalResource {
                 && t.getClassId() != null && t.getClassId() == classId)));
     }
 
+    //============================= Final grades ===================================================
+
+    /** The headers of the columns of final grades, left to right. */
+    List<String> finalHeaders() {
+        Espresso.onIdle();
+        return onActivity(activity -> {
+            List<String> titles = new ArrayList<String>();
+            for (TextView cell : cells(activity, t -> t.getCeilType() == CeilType.FINAL_COLUMN)) {
+                titles.add(cell.getText().toString());
+            }
+            return titles;
+        });
+    }
+
+    /** The header of the column of final grades with this title. */
+    Matcher<View> finalHeader(String title) {
+        return cell((t, text) -> t.getCeilType() == CeilType.FINAL_COLUMN && title.equals(text));
+    }
+
+    /** The final grade of a student in the column with this title. */
+    Matcher<View> gradeCell(String lastName, String title) {
+        long studentId = idOf(studentCell(lastName), true);
+        String key = tagOf(finalHeader(title)).getKey();
+        return cell(t -> t.getCeilType() == CeilType.FINAL
+                && t.getStudentId() != null && t.getStudentId() == studentId
+                && key.equals(t.getKey()));
+    }
+
+    String grade(String lastName, String title) {
+        return textOf(onView(gradeCell(lastName, title)));
+    }
+
+    /** The grade was set by the teacher, not calculated. */
+    boolean isSetByHand(String lastName, String title) {
+        return tagOf(gradeCell(lastName, title)).isByHand();
+    }
+
+    /** Position of "…", any text, in the grid of a final grade: after the scale 1..12. */
+    static final int OTHER_GRADE = 12;
+
+    private BlankTagHandler tagOf(Matcher<View> cell) {
+        Espresso.onIdle();
+        BlankTagHandler tag = onActivity(activity -> {
+            for (TextView view : cells(activity, t -> true)) {
+                if (cell.matches(view)) return (BlankTagHandler) view.getTag();
+            }
+            return null;
+        });
+        assertNotNull("in the journal: " + cell, tag);
+        return tag;
+    }
+
     Matcher<View> firstCell(CeilType type) {
         return new TypeSafeMatcher<View>() {
             private View first;
