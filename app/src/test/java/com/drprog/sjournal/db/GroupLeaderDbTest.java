@@ -93,10 +93,7 @@ public class GroupLeaderDbTest {
     public void groupsChangedInTheStudentDialog_keepTheLeaderOfTheGroupsStillIn() {
         db.groups.setLeader(group, potter);
         db.groups.setLeader(other, potter);
-        // The student dialog takes the student out of every group, then puts them back
-        db.students.deleteStudentFromAllGroup(potter);
-        db.students.insertStudentInGroup(potter, other);
-        db.groups.clearLeadersOutsideGroups();
+        db.students.setGroupsOfStudent(potter, java.util.Collections.singletonList(other));
         assertNull(leaderOf(group));
         assertEquals(Long.valueOf(potter), leaderOf(other));
     }

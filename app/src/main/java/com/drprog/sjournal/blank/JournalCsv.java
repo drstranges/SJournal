@@ -26,7 +26,8 @@ import java.util.Map;
  * Then a row per student: number, Student ID, last, first and middle name in columns of their
  * own, then a column per class with the marks as shown (numbers as numbers, symbols and
  * absences as text) and the student's absences; or a column per rating column with its points,
- * then the result and the average. The marks end with the absences of each class.
+ * then the result, the average and the final grade of the semester; or the columns of the final
+ * grades table. The marks end with the absences of each class.
  * <p>
  * Fields are separated by ";", as spreadsheets expect where the decimal separator is a comma,
  * and quoted only if they need it. The average has a point, whatever the language.
@@ -45,7 +46,8 @@ final class JournalCsv {
         BlankSetup.Names names = data.names;
         List<String> first = new ArrayList<String>(Arrays.asList(
                 names.group, names.subject,
-                data.isSummary ? context.getString(R.string.menu_blank_type_summary)
+                data.type == BlankData.Type.FINAL ? context.getString(R.string.final_grades)
+                        : data.isSummary ? context.getString(R.string.menu_blank_type_summary)
                         : names.classTypeShort,
                 context.getString(R.string.menu_semester_format, data.semester)));
         Student leader = leaderOf(data);
@@ -54,7 +56,9 @@ final class JournalCsv {
                     .format(leader, StudentNameFormat.LAST_FIRST)));
         }
         rows.add(first);
-        if (data.isSummary) {
+        if (data.type == BlankData.Type.FINAL) {
+            addFinal(context, data, rows);
+        } else if (data.isSummary) {
             addRating(context, data, rows);
         } else {
             addMarks(context, data, rows);
@@ -138,6 +142,7 @@ final class JournalCsv {
         for (SummaryEntry entry : entries) header.add(oneLine(entry.toString()));
         header.add(context.getString(R.string.result));
         if (withAverage) header.add(context.getString(R.string.result_avg));
+        header.add(context.getString(R.string.final_grade));
         rows.add(header);
 
         for (int i = 0; i < data.studentList.size(); i++) {
@@ -154,6 +159,23 @@ final class JournalCsv {
                 row.add(totals[1] > 0 ? String.format(Locale.ROOT, "%.1f",
                                                        (float) totals[0] / totals[1]) : "");
             }
+            FinalGrades.Cell finalCell = data.semesterFinals.get(student.getId());
+            row.add(finalCell != null ? finalCell.text : "");
+            rows.add(row);
+        }
+    }
+
+    private static void addFinal(Context context, BlankData data, List<List<String>> rows) {
+        FinalGrades.Table table = data.finalTable;
+        List<String> header = studentHeader(context);
+        for (FinalGrades.Column column : table.columns) {
+            header.add(FinalTableColumns.title(context, table, column));
+        }
+        rows.add(header);
+        for (int i = 0; i < data.studentList.size(); i++) {
+            Student student = data.studentList.get(i);
+            List<String> row = studentCells(i + 1, student);
+            for (FinalGrades.Cell cell : table.rows.get(student.getId())) row.add(cell.text);
             rows.add(row);
         }
     }

@@ -2,6 +2,7 @@ package com.drprog.sjournal.blank;
 
 import static com.drprog.sjournal.blank.BlankFragment.KEY_FRAGMENT_BLANK_STYLE;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Fragment;
 import android.app.FragmentManager;
@@ -245,6 +246,7 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
 
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
+                                if (!isAdded()) return; // the editor closed under the dialog
                                 if (DimensionsContainer
                                         .deleteProfile(getActivity(),
                                                        spinnerProfiles.getSelectedItem()
@@ -285,7 +287,7 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
 //            }
 //        });
         buttonSave.setOnClickListener(v -> save());
-        buttonSaveAs.setOnClickListener(v -> showSaveDialog(null, null));
+        buttonSaveAs.setOnClickListener(v -> showSaveDialog(getActivity(), null, null));
     }
 
     private void initColorSpinnerPos(ColorAdapter colorAdapter, Spinner spinner, int dimsKey) {
@@ -302,44 +304,49 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
      */
     private void save() {
         if (TableDimensions.STR_DEFAULT.equals(currentProfile)) {
-            showSaveDialog(null, null);
+            showSaveDialog(getActivity(), null, null);
         } else {
-            saveInBackground(currentProfile, false, null, null);
+            saveInBackground(getActivity(), currentProfile, false, null, null);
         }
     }
 
     /**
      * Asks for the name of a new profile to save the style under, offering a free one ("Save
-     * as"). An existing name is overwritten, except Default's.
+     * as"). An existing name is overwritten, except Default's. The editor can be closed while
+     * the dialog stays open: OK still saves the style.
      *
+     * @param activity the editor's activity, kept as the editor has none once it is closed
      * @param onSaved  run once it is saved, or null
      * @param onCancel run if it is not, or null
      */
-    private void showSaveDialog(final Runnable onSaved, final Runnable onCancel) {
-        final List<String> profileList = DimensionsContainer.getProfileNames(getActivity());
-        final EditText editText = new EditText(getActivity());
+    private void showSaveDialog(final Activity activity, final Runnable onSaved,
+            final Runnable onCancel) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        final EditText editText = new EditText(activity);
         editText.setInputType(EditorInfo.TYPE_CLASS_TEXT);
         editText.setHint(R.string.dialog_save_dimensions_hint);
-        editText.setText(freeProfileName(profileList));
+        editText.setText(freeProfileName(activity));
         editText.selectAll();
         DialogInterface.OnClickListener okClickListener = new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 String profileName = editText.getText().toString();
                 if (profileName == null || profileName.isEmpty() || profileName.matches("[ ]+")) {
-                    RunUtils.showToast(getActivity(), R.string.dialog_profile_not_saved);
+                    RunUtils.showToast(activity, R.string.dialog_profile_not_saved);
                 } else if (TableDimensions.STR_DEFAULT.equals(profileName)) {
-                    RunUtils.showToast(getActivity(),
+                    RunUtils.showToast(activity,
                                        R.string.dialog_not_try_update_default_profile);
                 } else {
-                    saveInBackground(profileName, !profileList.contains(profileName), onSaved,
-                                     onCancel);
+                    // Looked up now: another save may have added the name meanwhile
+                    boolean isNew = !DimensionsContainer.getProfileNames(activity)
+                            .contains(profileName);
+                    saveInBackground(activity, profileName, isNew, onSaved, onCancel);
                     return;
                 }
                 if (onCancel != null) onCancel.run();
             }
         };
-        new AlertDialog.Builder(getActivity())
+        new AlertDialog.Builder(activity)
                 .setIcon(android.R.drawable.ic_dialog_info)
                 .setTitle(R.string.dialog_save_dimensions_title)
                 .setView(editText)
@@ -354,8 +361,9 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
     }
 
     /** "My style", or "My style 2", ... if that is taken. */
-    private String freeProfileName(List<String> profileList) {
-        String base = getString(R.string.style_new_profile_name);
+    private static String freeProfileName(Context context) {
+        List<String> profileList = DimensionsContainer.getProfileNames(context);
+        String base = context.getString(R.string.style_new_profile_name);
         String name = base;
         for (int i = 2; profileList.contains(name); i++) name = base + " " + i;
         return name;
@@ -363,22 +371,22 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
 
     /**
      * Saves the style under {@code profileName} off the main thread, then shows it as saved and
-     * runs {@code then}, or {@code onCancel} if it could not be saved. Nothing runs on the main
-     * thread if the editor was closed meanwhile; the style is saved all the same. If the style
-     * was changed meanwhile, those changes stay as unsaved ones, and {@code then} waits for
-     * them to be settled too.
+     * runs {@code then}, or {@code onCancel} if it could not be saved. If the editor is closed,
+     * before or meanwhile, the style is saved all the same and a toast tells how it went, but
+     * neither of them runs. If the style was changed meanwhile, those changes stay as unsaved
+     * ones, and {@code then} waits for them to be settled too.
      */
-    private void saveInBackground(final String profileName, final boolean isNew,
-            final Runnable then, final Runnable onCancel) {
-        final Context context = getActivity().getApplicationContext();
+    private void saveInBackground(final Activity activity, final String profileName,
+            final boolean isNew, final Runnable then, final Runnable onCancel) {
+        final Context context = activity.getApplicationContext();
         final List<Dimensions> style = dimensionsContainer.snapshot();
         final int savedEdit = editNumber;
         BackgroundTasks.execute(
                 () -> DimensionsContainer.saveProfile(context, style, profileName, isNew),
                 res -> {
-                    if (!isAdded()) return;
                     if (res > 0) {
-                        RunUtils.showToast(getActivity(), R.string.dialog_profile_save_success);
+                        RunUtils.showToast(context, R.string.dialog_profile_save_success);
+                        if (!isAdded()) return;
                         if (editNumber == savedEdit) {
                             onSaved();
                             if (then != null) then.run();
@@ -388,17 +396,15 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                             if (then != null) settleEdits(then, onCancel);
                         }
                     } else {
-                        notSaved(onCancel);
+                        notSaved(context, onCancel);
                     }
                 },
-                e -> {
-                    if (isAdded()) notSaved(onCancel);
-                });
+                e -> notSaved(context, onCancel));
     }
 
-    private void notSaved(Runnable onCancel) {
-        RunUtils.showToast(getActivity(), R.string.dialog_profile_not_saved);
-        if (onCancel != null) onCancel.run();
+    private void notSaved(Context context, Runnable onCancel) {
+        RunUtils.showToast(context, R.string.dialog_profile_not_saved);
+        if (onCancel != null && isAdded()) onCancel.run();
     }
 
     /** The saved profile is now the current one: saving made it so. */
@@ -421,21 +427,22 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
             then.run();
             return;
         }
-        final String profile = DimensionsContainer.getCurrentProfile(getActivity());
+        final Activity activity = getActivity(); // the editor can be closed under the dialog
+        final String profile = DimensionsContainer.getCurrentProfile(activity);
         final boolean isDefault = TableDimensions.STR_DEFAULT.equals(profile);
-        new AlertDialog.Builder(getActivity())
+        new AlertDialog.Builder(activity)
                 .setTitle(R.string.style_unsaved_title)
                 .setMessage(isDefault ? getString(R.string.style_unsaved_new_profile)
                                     : getString(R.string.style_unsaved_to_profile, profile))
                 .setPositiveButton(R.string.save, (d, w) -> {
                     if (isDefault) {
-                        showSaveDialog(then, onCancel);
+                        showSaveDialog(activity, then, onCancel);
                     } else {
-                        saveInBackground(profile, false, then, onCancel);
+                        saveInBackground(activity, profile, false, then, onCancel);
                     }
                 })
                 .setNegativeButton(R.string.discard, (d, w) -> {
-                    discardEdits();
+                    discardEdits(activity);
                     then.run();
                 })
                 .setNeutralButton(android.R.string.cancel, (d, w) -> {
@@ -447,14 +454,27 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                 .show();
     }
 
-    /** Back to the saved style of the current profile, on the blank too. */
-    private void discardEdits() {
+    /**
+     * Back to the saved style of the current profile, on the blank too.
+     *
+     * @param activity the editor's activity, kept as the editor has none once it is closed
+     */
+    private void discardEdits(Activity activity) {
         isEdited = false;
         dimensionsContainer.loadCurrentDimensionProfile();
-        refresh();
+        if (isAdded()) {
+            refresh();
+            return;
+        }
+        // Closed under the dialog: the blank still shows the changes
+        Fragment blank = activity.getFragmentManager().findFragmentByTag(BlankFragment.TAG);
+        if (blank instanceof BlankFragment && blank.getView() != null) {
+            ((BlankFragment) blank).refreshBlank(null);
+        }
     }
 
     private void switchProfile(String profile) {
+        if (!isAdded()) return; // closed under the "Save the style changes?" dialog
         DimensionsContainer.setCurrentProfile(getActivity(), profile);
         dimensionsContainer.loadCurrentDimensionProfile();
         isEdited = false;

@@ -184,8 +184,14 @@ public class Blank {
 
     /** The width a cell of this style needs to show the text in full. */
     private int neededWidth(Dimensions dims, String text) {
+        return neededWidth(dims, text, null);
+    }
+
+    /** The same, with the text in this Typeface style instead of the style's own. */
+    int neededWidth(Dimensions dims, String text, Integer typefaceStyle) {
         TextView probe = new TextView(mainContext);
         dims.setStyle(probe);
+        if (typefaceStyle != null) probe.setTypeface(null, typefaceStyle);
         return (int) Math.ceil(probe.getPaint().measureText(text))
                 + probe.getTotalPaddingLeft() + probe.getTotalPaddingRight();
     }

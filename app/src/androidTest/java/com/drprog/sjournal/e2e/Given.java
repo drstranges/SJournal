@@ -11,6 +11,7 @@ import com.drprog.sjournal.db.entity.StudyClassType;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.entity.StudyMark;
 import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.db.entity.SummaryEntry;
 import com.drprog.sjournal.preferences.PrefsManager;
 
 import java.io.File;
@@ -110,6 +111,14 @@ final class Given {
         Journal mark(long studentId, long classId, int mark) {
             db().marks.insert(new StudyMark(null, studentId, classId, StudyMark.TYPE_MARK, mark,
                                             null, null));
+            return this;
+        }
+
+        /** A column of the rating, of the marks of this class, in the group's semester. */
+        Journal ratingColumn(long classId) {
+            int semester = db().groups.get(groupId).getSemester();
+            db().summaryEntries.insert(
+                    new SummaryEntry(semester, groupId, subjectId, classTypeId, classId));
             return this;
         }
 

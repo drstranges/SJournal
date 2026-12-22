@@ -342,6 +342,104 @@ public class BlankStyleUseCaseTest {
     }
 
     @Test
+    public void editorClosedUnderTheNameDialog_okStillSaves() { // Play vitals crash
+        setNameStyle(20, 200, BOLD);
+        app.tap(styleView(R.id.button_save));
+        findEdit(shadowOf(app.alert()).getView()).setText("Large");
+        closeEditorUnderTheDialog();
+
+        app.confirm();
+
+        assertEquals(app.string(R.string.dialog_profile_save_success), app.toast());
+        assertEquals("Large", DimensionsContainer.getCurrentProfile(app.context));
+        app.relaunch();
+        assertEquals(20f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void editorClosedUnderTheNameDialog_emptyName_isNotSaved() {
+        setNameStyle(20, 200, BOLD);
+        app.tap(styleView(R.id.button_save));
+        findEdit(shadowOf(app.alert()).getView()).setText("");
+        closeEditorUnderTheDialog();
+
+        app.confirm();
+
+        assertEquals(app.string(R.string.dialog_profile_not_saved), app.toast());
+        assertEquals(List.of(TableDimensions.STR_DEFAULT),
+                     DimensionsContainer.getProfileNames(app.context));
+    }
+
+    @Test
+    public void editorClosedUnderTheUnsavedDialog_onDefault_saveStillAsksTheName() {
+        setNameStyle(20, 200, BOLD);
+        app.tap(styleView(R.id.button_close));
+        closeEditorUnderTheDialog();
+
+        answer(SAVE);
+        assertEquals(app.string(R.string.dialog_save_dimensions_title), app.alertTitle());
+        app.confirm();
+
+        assertEquals("My style", DimensionsContainer.getCurrentProfile(app.context));
+        app.relaunch();
+        assertEquals(20f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void editorClosedUnderTheUnsavedDialog_onOwnProfile_savedToIt() {
+        setNameStyle(20, 200, BOLD);
+        saveProfile("Large");
+        setNameStyle(24, 200, BOLD);
+        app.tap(styleView(R.id.button_close));
+        closeEditorUnderTheDialog();
+
+        answer(SAVE);
+
+        assertEquals("Large", DimensionsContainer.getCurrentProfile(app.context));
+        app.relaunch();
+        assertEquals(24f, nameCell().getTextSize(), 0.01);
+    }
+
+    @Test
+    public void editorClosedUnderTheUnsavedDialog_discarded_blankBackToTheSavedStyle() {
+        setNameStyle(20, 200, BOLD);
+        app.tap(styleView(R.id.button_close));
+        closeEditorUnderTheDialog();
+
+        answer(DISCARD);
+
+        assertEquals(defaultNameSize, nameCell().getTextSize(), 0.01);
+        assertEquals(TableDimensions.STR_DEFAULT,
+                     DimensionsContainer.getCurrentProfile(app.context));
+    }
+
+    @Test
+    public void editorClosedUnderTheUnsavedDialog_switchDiscarded_doesNotCrash() {
+        setNameStyle(20, 200, BOLD);
+        saveProfile("Large");
+        setNameStyle(24, 200, BOLD);
+        selectProfile(TableDimensions.STR_DEFAULT);
+        closeEditorUnderTheDialog();
+
+        answer(DISCARD);
+
+        assertEquals("not switched", "Large", DimensionsContainer.getCurrentProfile(app.context));
+    }
+
+    @Test
+    public void editorClosedUnderTheDeleteDialog_deletesNothing() {
+        setNameStyle(20, 200, BOLD);
+        saveProfile("Large");
+        app.tap(styleView(R.id.button_delete));
+        closeEditorUnderTheDialog();
+
+        app.confirm();
+
+        assertEquals(List.of(TableDimensions.STR_DEFAULT, "Large"),
+                     DimensionsContainer.getProfileNames(app.context));
+    }
+
+    @Test
     public void styleChangedWhileSaving_theChangeStays_stillToBeSaved() { // it was dropped
         setNameStyle(20, 200, BOLD);
         saveProfile("Large");
@@ -601,6 +699,12 @@ public class BlankStyleUseCaseTest {
     }
 
     //============================= Helpers ========================================================
+
+    private void closeEditorUnderTheDialog() {
+        app.fm().popBackStackImmediate();
+        app.settle();
+        assertFalse(app.isShown(BlankStyleFragment.TAG));
+    }
 
     /** Answers "Save the style changes?". */
     private void answer(int button) {

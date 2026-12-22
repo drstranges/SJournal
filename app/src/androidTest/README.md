@@ -46,10 +46,11 @@ has tabs on a phone, the settings have two panes on a tablet.
 | `ClassesTest` | Classes added, renamed, deleted after asking; the roll call, also across turning the device |
 | `StudentsTest` | Students added, fixed, made group leader, deleted with their marks; a list imported from a file |
 | `RatingTest` | Rating columns add up the marks; the rating tile; back to the marks |
+| `FinalGradesTest` | The semester's grade in the rating, set by hand and calculated again; the final grades table with the year, exam and final of a school and the exam, total and grade by a scale of a university |
 | `SemesterTest` | The next semester starts empty, the past one stays |
 | `SampleJournalsTest` | A year of journals (the sample DB: 4 groups, 137 students, ~18,000 marks): every group's journals open, scroll, turn |
 | `BackupRestoreTest` | Backup and restore, a restore on a fresh install, a file that is not a backup |
-| `ExportTest` (pro) | The journal and the rating as a picture; CSV for a spreadsheet |
+| `ExportTest` (pro) | The journal, the rating and the final grades as a picture; CSV for a spreadsheet |
 | `FreeVersionTest` (free) | Export offers the pro version |
 | `AppMenuTest` | Every page of the settings; a setting changes the journal; help; about |
 | `CalendarSyncTest` | Android's own permission dialog: access allowed, access denied |

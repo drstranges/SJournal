@@ -167,6 +167,34 @@ public class SQLiteJournalHelperUpgradeTest {
     }
 
     @Test
+    public void upgradeFromV9_addsTheFinalGrades_andKeepsTheJournal() {
+        SQLiteJournalHelper v10 = SQLiteJournalHelper.getWritableInstance(context);
+        long groupId = v10.groups.insert(new StudyGroup(null, "КН-21"));
+        SQLiteDatabase old = v10.getWritableDatabase();
+        old.execSQL("drop table FinalGrades");
+        old.execSQL("drop table FinalColumns");
+        old.setVersion(9);
+        TestDb.resetHelpers();
+
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+
+        assertEquals(SQLiteJournalHelper.DB_VERSION, db.getVersion());
+        assertEquals(1, dbHelper.groups.getAll(null).size());
+        long subjectId = dbHelper.subjects.insert(
+                new com.drprog.sjournal.db.entity.StudySubject(null, "Math", "Math", -1));
+        long studentId = dbHelper.students.insert(new com.drprog.sjournal.db.entity.Student(
+                null, "Adams", "Ann", null, null, null, null, null));
+        dbHelper.finalGrades.set(groupId, subjectId, studentId, "S1", "9");
+        assertEquals(1, dbHelper.finalGrades.getGrades(groupId, subjectId).size());
+        assertEquals("AVG", dbHelper.finalColumns.getSemesterSource(groupId, subjectId, 1));
+
+        // The grades go with the student
+        dbHelper.students.delete(studentId);
+        assertEquals(0, dbHelper.finalGrades.getGrades(groupId, subjectId).size());
+    }
+
+    @Test
     public void upgradeFromUnknownFormat_givesWorkingJournalAndKeepsCopy() {
         dbFile.getParentFile().mkdirs();
         try (SQLiteDatabase db = SQLiteDatabase.openOrCreateDatabase(dbFile, null)) {

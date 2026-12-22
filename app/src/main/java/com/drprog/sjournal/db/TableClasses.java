@@ -118,6 +118,19 @@ public class TableClasses extends SQLBaseTable<StudyClass> {
         );
     }
 
+    /** The semesters in which the group has classes in the subject, in order. */
+    public List<Integer> getSemesters(long groupId, long subjectId) {
+        List<Integer> semesters = new ArrayList<Integer>();
+        try (Cursor cur = sqlDatabase.rawQuery(
+                "select distinct " + KEY_SEMESTER + " from " + TABLE_NAME + " where "
+                        + KEY_GROUP_ID + " = ? and " + KEY_SUBJECT_ID + " = ? order by "
+                        + KEY_SEMESTER,
+                new String[]{String.valueOf(groupId), String.valueOf(subjectId)})) {
+            while (cur.moveToNext()) semesters.add(cur.getInt(0));
+        }
+        return semesters;
+    }
+
     /**
      * The journals with classes in the current semester of their group: one per group and
      * subject, with the class type of its latest class. Classes whose group, subject or class

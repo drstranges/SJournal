@@ -16,49 +16,48 @@ None open.
 
 ## P2
 
-- [ ] 5.2 Automatic backups. Name backup files from the date and time instead of asking for a
-      name, which can't reuse an existing one anyway.
-- [ ] 5.15 Hide a student from the current semester instead of deleting them: a student who
-      left is kept in the journals of past semesters but no longer listed in the new one. Now a
-      student is in a group for all its semesters (`GroupManagement` has no semester), so taking
-      them out of the group or deleting them takes them out of the past semesters too.
-- [ ] 7.5 Term or quarter final grades: term start and end dates and a final-grade column.
-- [ ] 7.6 Homework for a class, tied to its date (also asked by users directly): a column next to
-      the class or a line in its header. A class already has a Note field
-      (`dialogs/ClassAUDDialog.java`); consider labelling and showing it as homework instead of
-      adding a new field.
-- [ ] 7.7 Editable quick-entry symbols, so users can add marks like 3+, 3-, 5/4.
-- [ ] 7.8 Tutorial video: check that `youtu.be/-w-cBqfNT-I`, linked in Play replies, still
-      plays; record a new one for the 0.11.0 interface.
+- [ ] 7.8 Tutorial video: `youtu.be/-w-cBqfNT-I`, linked in Play replies, still plays
+      (checked 2026-12-15); record a new one for the current interface.
 
 ## P3
 
-- [ ] 4.6 Accessibility: journal cells have no content descriptions. (Since 0.11.0 a tap opens a
-      cell, so editing is no longer long-press only.)
 - [ ] 5.14 Absences that don't count: every absence symbol (e.g. "н", "нп") counts in the
       absences of a class and in the rating. Let a symbol be marked as not counted in Settings,
       e.g. with a suffix: "н, нп-" where "нп" is an excused absence left out of the counts.
-- [ ] 5.5 Show the student's number in the group list in the student dialog, so after a pause
-      it's clear which student was entered last.
 - [ ] 5.8 Read a cell's full text, e.g. an essay topic, when it doesn't fit: show it on tap, or
       allow a different table style per class type.
-- [ ] 5.10 Group details: group code, year of study, form of study (full-time, part-time,
-      evening), degree level (bachelor, master, specialist, postgraduate).
-- [ ] 5.11 Journal modes, each changing what a tap does: giving marks, marking absences,
-      essay topics, and so on.
 - [ ] 5.12 A variant or team number per student, and sorting the list by it, e.g. to split a
       group into teams of 2–3 for lab work.
 - [ ] 7.9 Points instead of, or as well as, marks, with totals.
 - [ ] 7.10 Weights for mark types.
 - [ ] 7.11 Coloured marks. Check first what styles and rating rules already allow.
-- [ ] 7.12 Statistics for a semester and a year across subjects.
 - [ ] 7.13 School "classes" as well as university "groups" in names and labels.
-- [ ] 7.14 Timetable with lesson times; create classes from it instead of one by one.
-- [ ] 7.15 See which classes were on a given day.
 - [ ] 7.16 Automatic width of the name column, also when the table style changes (also asked
       by users directly).
+
+## Not sure
+
+Not decided whether to do these.
+
+- [ ] 5.2 Automatic backups. Name backup files from the date and time instead of asking for a
+      name, which can't reuse an existing one anyway.
+- [ ] 7.6 Homework for a class, tied to its date (also asked by users directly): a column next to
+      the class or a line in its header. A class already has a Note field
+      (`dialogs/ClassAUDDialog.java`); consider labelling and showing it as homework instead of
+      adding a new field.
+- [ ] 7.7 Editable quick-entry symbols, so users can add marks like 3+, 3-, 5/4.
+- [ ] 4.6 Accessibility: journal cells have no content descriptions. (Since 0.11.0 a tap opens a
+      cell, so editing is no longer long-press only.)
+- [ ] 5.5 Show the student's number in the group list in the student dialog, so after a pause
+      it's clear which student was entered last.
+- [ ] 5.10 Group details: group code, year of study, form of study (full-time, part-time,
+      evening), degree level (bachelor, master, specialist, postgraduate).
+- [ ] 5.11 Journal modes, each changing what a tap does: giving marks, marking absences,
+      essay topics, and so on.
+- [ ] 7.12 Statistics for a semester and a year across subjects.
+- [ ] 7.14 Timetable with lesson times; create classes from it instead of one by one.
+- [ ] 7.15 See which classes were on a given day.
 - [ ] 7.17 Better layout on phones in portrait.
-- [ ] 7.18 Opaque app icon; the transparent one is hard to see on some wallpapers.
 
 ## To check
 
@@ -67,6 +66,7 @@ Probably done already; check and close.
 - [ ] 7.23 Calendar sync on Samsung: sync was reworked in 0.11.0. It reads events from every
       calendar on the device (`CalendarContract.Instances`, no account filter), so a Samsung
       calendar should work too; not tried on a Samsung device yet.
+- [ ] 7.18 Opaque app icon; the transparent one is hard to see on some wallpapers.
 
 ## Not planned
 
@@ -153,6 +153,19 @@ Probably done already; check and close.
       mark picker opens a list of them. A plain absence (the first) is stored without a symbol;
       the others keep theirs. All count as absences; rating text rules tell them apart
       (`preferences/AbsenceSymbols.java`).
+- [x] 5.15 Hide a student who left from the current semester on instead of deleting them
+      (`GroupManagement.LeftSemester`, DB version 8): "Hide from semester N" in a student's menu
+      in the journal. The semesters before keep the student and their marks; from semester N on
+      they are not listed, and their marks there are kept but not shown or counted. ⋮ →
+      Students → Hidden…, always in the menu (disabled with no group chosen), lists the hidden
+      of the group; a tap returns one, after a confirmation. A hidden leader is no longer the
+      leader. A student who joined late is 5.17.
+- [x] 5.17 A student who joined late is not listed in the semesters before
+      (`GroupManagement.JoinedSemester`, DB version 9, checked with `LeftSemester` in
+      `TableGroupManagement.listedIn`): "Hide before semester N" in a student's menu in the
+      journal, from semester 2 on. Marks they have before are kept but not shown or counted.
+      ⋮ → Students → Hidden… lists them too ("before semester N"); a tap returns one to every
+      semester.
 - [x] 5.7 The class short title is optional: typing one for every class topic was tedious (also
       asked in Play reviews), and it was required when a class was edited. Left empty, it is the
       start of the theme (`db/entity/StudyClass.shortTitle`); "Only short title" headers show
@@ -194,6 +207,11 @@ Probably done already; check and close.
       to leave such cells out. A column of absences without rules isn't counted. The column
       dialog has a "?" with an example (`db/entity/SummaryEntry.java`,
       `dialogs/SumEntryAUDDialog.java`).
+- [x] 7.5 Final grades. The Rating has a Final column, the grade of the semester: calculated
+      from Avg (rounded) or Results until set by hand. The Final grades table (class type panel
+      or ⋮) shows every semester and the columns added with "+": by hand, a sum, an average or a
+      grade by a scale; ready sets for a year grade, an exam and a credit
+      (`blank/FinalGrades.java`, `blank/FinalTableColumns.java`, `blank/FinalDialogs.java`).
 - [x] 7.19 The average shows one decimal (`%.1f`, `blank/SummaryColumns.java`).
 - [x] 7.20 Choice lists show the groups, subjects and class types with classes this semester
       first, then the rest (`ChoicePanelsTest`).

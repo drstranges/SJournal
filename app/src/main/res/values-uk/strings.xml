@@ -143,6 +143,25 @@
     <string name="leader_replaced">%1$s — староста групи замість %2$s</string>
     <string name="csv_leader">Староста: %1$s</string>
     <string name="delete_student_only_one_group">Студент зарахований тільки в цю групу!\nМожливе тільки повне видалення!</string>
+    <string name="menu_hide_from_semester">Приховати з %1$d семестру</string>
+    <string name="hide_student_message">%1$s більше не буде у списку %2$s починаючи з %3$d семестру. У попередніх семестрах студент і його оцінки залишаються.</string>
+    <string name="hide_student_marks">У студента є оцінки в %1$d семестрі або пізніше. Їх не буде показано, і вони повернуться, якщо повернути студента.</string>
+    <string name="hide_student_done">%1$s приховано. Повернути: ⋮ → Студенти → Приховані…</string>
+    <string name="menu_student_hidden">Приховані…</string>
+    <string name="hidden_students_title">Приховані студенти: натисніть, щоб повернути</string>
+    <string name="hidden_student_item">%1$s — з %2$d семестру</string>
+    <string name="return_student_title">Повернути студента?</string>
+    <string name="return_student_message">%1$s знову буде у списку %2$s починаючи з %3$d семестру. Оцінки студента в цих семестрах знову буде показано.</string>
+    <string name="hidden_student_returned">%1$s знову у списку</string>
+    <string name="hidden_students_none">У цій групі немає прихованих студентів</string>
+    <string name="menu_hide_before_semester">Приховати до %1$d семестру</string>
+    <string name="hide_before_message">%1$s не буде у списку %2$s до %3$d семестру: для студента, який прийшов у групу пізніше. Починаючи з %3$d семестру нічого не змінюється.</string>
+    <string name="hide_before_marks">У студента є оцінки до %1$d семестру. Їх не буде показано, і вони повернуться, якщо повернути студента.</string>
+    <string name="hide_before_done">%1$s у списку починаючи з %2$d семестру. Повернути: ⋮ → Студенти → Приховані…</string>
+    <string name="hidden_before_item">%1$s — до %2$d семестру</string>
+    <string name="hidden_both_item">%1$s — до %2$d семестру і з %3$d семестру</string>
+    <string name="return_before_message">%1$s буде у списку %2$s і до %3$d семестру. Оцінки студента в цих семестрах знову буде показано.</string>
+    <string name="return_both_message">%1$s знову буде у списку %2$s в усіх семестрах. Оцінки студента знову буде показано.</string>
 
     <string name="menu_delete_full">Видалити повністю</string>
     <string name="blank_absent_row">Відсутні</string>
@@ -341,7 +360,7 @@
     <!-- The Help dialog, see HelpDialog -->
     <string name="help_title">Як це працює</string>
     <string name="help_video">Дивитися відео</string>
-    <string name="help_text"><![CDATA[<b>Журнал</b> — це група, дисципліна і вид заняття, наприклад ЕН-12, Фізика, Лабораторна.<br><br><b>1. Відкрийте журнал.</b> Виберіть групу, дисципліну і вид заняття трьома кнопками під панеллю. Нові додаються в тих самих списках.<br><br><b>2. Додайте студентів.</b> Натисніть «+» під прізвищами або вставте весь список, скопійований з таблиці чи документа: ⋮ → Студенти → Імпорт…<br><br><b>3. Додайте заняття.</b> Натисніть <img src="roll_call">, щоб додати сьогоднішнє заняття і позначити відсутніх. Або натисніть «+» в кінці рядка заголовків, щоб вибрати дату.<br><br><b>4. Ставте оцінки.</b> Натисніть на клітинку, щоб поставити оцінку, символ або пропуск. Натисніть на студента чи заняття, щоб змінити їх. У меню студента його можна зробити старостою, він позначений ★. Якщо в налаштуваннях увімкнено «Відкривати клітинки лише довгим натисканням», використовуйте довге натискання.<br><br><b>5. Дивіться середні.</b> Натисніть <img src="summary"> — рейтинг з дисципліни. Натисніть «+», щоб вибрати, які заняття враховувати, наприклад контрольні чи лабораторні. Підсумки і середній бал кожного студента — в останніх стовпцях. <img src="sheet"> повертає до оцінок.<br><br><b>6. Зберігайте копію.</b> ⋮ → База даних → Зберегти записує всі журнали у файл, Відновити повертає їх.]]></string>
+    <string name="help_text"><![CDATA[<b>Журнал</b> — це група, дисципліна і вид заняття, наприклад ЕН-12, Фізика, Лабораторна.<br><br><b>1. Відкрийте журнал.</b> Виберіть групу, дисципліну і вид заняття трьома кнопками під панеллю. Нові додаються в тих самих списках.<br><br><b>2. Додайте студентів.</b> Натисніть «+» під прізвищами або вставте весь список, скопійований з таблиці чи документа: ⋮ → Студенти → Імпорт…<br><br><b>3. Додайте заняття.</b> Натисніть <img src="roll_call">, щоб додати сьогоднішнє заняття і позначити відсутніх. Або натисніть «+» в кінці рядка заголовків, щоб вибрати дату.<br><br><b>4. Ставте оцінки.</b> Натисніть на клітинку, щоб поставити оцінку, символ або пропуск. Натисніть на студента чи заняття, щоб змінити їх. У меню студента його можна зробити старостою, він позначений ★, або приховати студента, який вибув, починаючи з поточного семестру (у попередніх семестрах він залишається), або приховати того, хто прийшов пізніше, у попередніх семестрах. Якщо в налаштуваннях увімкнено «Відкривати клітинки лише довгим натисканням», використовуйте довге натискання.<br><br><b>5. Дивіться середні.</b> Натисніть <img src="summary"> — рейтинг з дисципліни. Натисніть «+», щоб вибрати, які заняття враховувати, наприклад контрольні чи лабораторні. Підсумки і середній бал кожного студента — в останніх стовпцях. <img src="sheet"> повертає до оцінок. Стовпець «Підсумок» — оцінка за семестр: розрахована, доки ви не натиснете на неї й не поставите вручну. <b>Підсумкові оцінки</b>, у списку видів занять або в ⋮, показують усі семестри разом; натисніть там «+», щоб додати річну оцінку, екзамен або оцінку за шкалою.<br><br><b>6. Зберігайте копію.</b> ⋮ → База даних → Зберегти записує всі журнали у файл, Відновити повертає їх.]]></string>
     <!-- The journal tabs under the choice bar, see JournalTabs -->
     <string name="journal_tabs">Вкладки журналів</string>
     <string name="journal_tabs_list">Журнали цього семестру</string>
@@ -356,4 +375,59 @@
     <string name="sum_entry_help_text"><![CDATA[<b>Колонка</b> бере клітинки одного заняття: виберіть тип заняття, потім заняття. Або виберіть «Пропуски», щоб порахувати, скільки занять пропустив кожен студент, одного типу або всіх.<br><br><b>Правила</b> перетворюють клітинку на бали. Вони перевіряються згори донизу, і бали дає перше, що підходить. <b>Інакше</b> завжди останнє: бали за клітинку, до якої не підійшло жодне правило, і за порожню чи пропуск теж. Приберіть його хрестиком ✕, щоб такі клітинки не враховувалися: тоді вони не дають балів і не знижують середнє.<br><br><b>До порожньої клітинки або пропуску</b> підходять лише текстові правила, наприклад [ ≠ + ] або [ = %1$s ], а не правило з числом.<br><br><b>До оцінки</b> підходить і текстове правило з ≠: 5 — це не «+», тому [ ≠ + ] дає їй бали. Додавайте правила для оцінок раніше за таке правило.<br><br><b>Без правил</b> оцінка враховується як є. Кількість пропусків без правил показується, але не враховується.<br><br><b>Результат</b> — сума балів студента, <b>Середнє</b> — середнє по клітинках з балами. «Не враховувати в результаті» показує колонку, не враховуючи її.<br><br><b>Приклад: 100 балів</b><br>• Контрольна 1 і 2: [ ≥ 10 ] ⇒ 40, [ ≥ 7 ] ⇒ 25, інакше ⇒ 0<br>• Реферат: [ = + ] ⇒ 10, інакше ⇒ 0 (немає реферату — теж 0)<br>• Пропуски: [ ≤ 3 ] ⇒ 10, інакше ⇒ 0]]></string>
     <string name="rating_tile_summary">Бали та середні</string>
     <string name="error_points_invalid">Бали мають бути цілим числом</string>
+    <string name="final_grade">Підсумок</string>
+    <string name="final_grades">Підсумкові оцінки</string>
+    <string name="final_tile_summary">Семестри, рік, екзамен</string>
+    <string name="final_column_in_semester">%1$s · %2$d</string>
+    <string name="final_grade_title">%1$s · %2$s</string>
+    <string name="final_grade_of_semester">Підсумкова оцінка, %1$d семестр</string>
+    <string name="final_calculated">Розраховано: %1$s</string>
+    <string name="final_not_calculated">Тут поки нічого не розраховано: поставте оцінку вручну.</string>
+    <string name="final_enter_title">Оцінка або текст</string>
+    <string name="final_menu_keep">Зафіксувати розраховані оцінки</string>
+    <string name="final_menu_source">Розраховувати за…</string>
+    <string name="final_menu_delete_all">Видалити оцінки, поставлені вручну</string>
+    <string name="final_source_avg">Середній бал, округлений</string>
+    <string name="final_source_results">Результат: сума балів</string>
+    <string name="final_source_none">Нічого: лише вручну</string>
+    <string name="final_kept">Поставлено оцінок: %1$d</string>
+    <string name="final_delete_all_message">Оцінки, поставлені вручну в цій колонці, буде видалено. Знову буде показано розраховані оцінки.</string>
+    <string name="final_add_title">Додати колонки</string>
+    <string name="final_set_year">Річна оцінка\nСереднє семестрів, округлене</string>
+    <string name="final_set_year_exam">Річна, екзамен і підсумок\nРік · Екзамен, вручну · Підсумок: середнє двох</string>
+    <string name="final_set_exam100">Семестр з екзаменом, 100 балів\nБали · Екзамен, вручну · Сума · Оцінка за шкалою</string>
+    <string name="final_set_credit">Семестр із заліком\nБали · Залік від 60 балів, за шкалою</string>
+    <string name="final_set_own">Своя колонка…</string>
+    <string name="final_choose_semester">Для якого семестру?</string>
+    <string name="final_col_year">Рік</string>
+    <string name="final_col_exam">Екзамен</string>
+    <string name="final_col_final">Підсумок</string>
+    <string name="final_col_total">Сума</string>
+    <string name="final_col_grade">Оцінка</string>
+    <string name="final_col_credit">Залік</string>
+    <string name="final_scale_100">90|A · відмінно\n82|B · добре\n74|C · добре\n64|D · задов.\n60|E · задов.\n35|FX · незад.\n|F · незад.</string>
+    <string name="final_scale_credit">60|зарах.\n|не зарах.</string>
+    <string name="final_column_new">Нова колонка</string>
+    <string name="final_column_name">Назва</string>
+    <string name="final_column_stands">Де стоїть</string>
+    <string name="final_column_after_all">Після всіх семестрів</string>
+    <string name="final_kind_hand">Вводиться вручну, наприклад екзамен</string>
+    <string name="final_kind_sum">Сума колонок</string>
+    <string name="final_kind_avg">Середнє колонок, округлене</string>
+    <string name="final_kind_scale">За шкалою, з однієї колонки</string>
+    <string name="final_sources">Колонки</string>
+    <string name="final_source_column">З колонки</string>
+    <string name="final_every_semester">Усі семестри</string>
+    <string name="final_scale_hint">Шкала: оцінка починаючи з цього числа. Ставиться найбільша відповідна.</string>
+    <string name="final_scale_from">Від</string>
+    <string name="final_scale_otherwise">Інакше</string>
+    <string name="final_scale_add">Додати правило</string>
+    <string name="final_column_need_name">Введіть назву</string>
+    <string name="final_column_need_sources">Виберіть колонки для розрахунку</string>
+    <string name="final_column_need_scale">Додайте до шкали хоча б одне правило</string>
+    <string name="final_column_delete_message">Видалити колонку «%1$s» разом з оцінками, поставленими в ній вручну?</string>
+    <string name="final_column_delete_used">Від неї рахуються: %1$s. Вони рахуватимуться без неї.</string>
+    <string name="final_year_semesters">Рік — це які семестри?</string>
+    <string name="final_set_exists">Ці колонки вже є в таблиці</string>
+    <string name="final_points_message">Оцінкою за %1$d семестр стане сума балів (Результат) замість середнього, у рейтингу теж. Колонки рейтингу цього семестру мають давати бали, наприклад до 60 перед екзаменом на 40.</string>
 </resources>

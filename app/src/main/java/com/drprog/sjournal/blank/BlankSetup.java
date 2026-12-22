@@ -57,7 +57,8 @@ class BlankSetup {
             SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
             StudyGroup group = groupId != null ? dbHelper.groups.get(groupId) : null;
             int studentCount =
-                    group != null ? dbHelper.students.getStudentsByGroupId(groupId).size() : 0;
+                    group != null ? dbHelper.students
+                            .getStudentsByGroupId(groupId, group.getSemester()).size() : 0;
             return of(groupId, subjectId, classTypeId, group, studentCount,
                       subjectId != null ? dbHelper.subjects.get(subjectId) : null,
                       classTypeId != null ? dbHelper.classTypes.get(classTypeId) : null);
@@ -200,8 +201,10 @@ class BlankSetup {
                    wide ? n.subject : n.subjectShort, done[1], next == 1);
         // The rating is chosen in the class type panel, and shown in its button
         boolean isRating = !isSetupShown && fragment.isBlankSummary;
+        boolean isFinal = !isSetupShown && fragment.isBlankFinal;
         showChoice(R.id.btn_class_type_choice, R.string.class_type,
-                   isRating ? fragment.getString(R.string.menu_blank_type_summary)
+                   isFinal ? fragment.getString(R.string.final_grades)
+                           : isRating ? fragment.getString(R.string.menu_blank_type_summary)
                            : wide ? n.classType : n.classTypeShort, done[2], next == 2);
         if (!isSetupShown) return;
 
@@ -275,7 +278,7 @@ class BlankSetup {
             secondButton.setVisibility(View.VISIBLE);
             params.gravity = Gravity.CENTER;
             placeholder.setVisibility(View.VISIBLE);
-        } else if (data != null && !data.isSummary
+        } else if (data != null && data.type == BlankData.Type.CLASSES
                 && (data.classList == null || data.classList.isEmpty())) {
             // Below the list of students, which may fill the screen
             title.setText(R.string.blank_no_classes_title);
