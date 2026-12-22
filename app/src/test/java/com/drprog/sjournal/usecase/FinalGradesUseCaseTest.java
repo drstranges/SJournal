@@ -472,6 +472,28 @@ public class FinalGradesUseCaseTest {
     }
 
     @Test
+    public void deletingAColumn_saysWhatIsCalculatedFromIt_andThoseGoOnWithoutIt() {
+        openFinal();
+        addSet(SET_EXAM_100);
+        app.confirm();
+        typeGrade(ann, key("Exam"), "85");
+        assertEquals("94", text(ann, key("Total")));
+
+        app.tap(header("Exam"));
+        app.tap(app.form(FinalColumnDialog.TAG).view(R.id.button_delete));
+        String message = org.robolectric.Shadows.shadowOf(app.alert()).getMessage().toString();
+        assertTrue(message, message.contains(
+                app.string(R.string.final_column_delete_used, "Total")));
+        app.confirm();
+
+        assertEquals(List.of("Semester 1", "Total", "Grade"), headers());
+        assertEquals("not left empty for a column that is no more", "9",
+                     text(ann, key("Total")));
+        assertEquals("F", text(ann, key("Grade")));
+        assertEquals("S1", columns().get(0).getSources());
+    }
+
+    @Test
     public void ownColumn_byAScale_keepsWhatIsTypedOnRotation() {
         openFinal();
         addSet(SET_OWN);

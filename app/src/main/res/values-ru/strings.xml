@@ -424,6 +424,7 @@
     <string name="final_column_need_sources">Выберите колонки для расчёта</string>
     <string name="final_column_need_scale">Добавьте в шкалу хотя бы одно правило</string>
     <string name="final_column_delete_message">Удалить колонку «%1$s» вместе с оценками, поставленными в ней вручную?</string>
+    <string name="final_column_delete_used">От неё считаются: %1$s. Они будут считаться без неё.</string>
     <string name="final_year_semesters">Год — это какие семестры?</string>
     <string name="final_set_exists">Эти колонки уже есть в таблице</string>
     <string name="final_points_message">Оценкой за %1$d семестр станет сумма баллов (Результат) вместо среднего, в рейтинге тоже. Колонки рейтинга этого семестра должны давать баллы, например до 60 перед экзаменом на 40.</string>

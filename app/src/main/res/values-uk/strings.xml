@@ -426,6 +426,7 @@
     <string name="final_column_need_sources">Виберіть колонки для розрахунку</string>
     <string name="final_column_need_scale">Додайте до шкали хоча б одне правило</string>
     <string name="final_column_delete_message">Видалити колонку «%1$s» разом з оцінками, поставленими в ній вручну?</string>
+    <string name="final_column_delete_used">Від неї рахуються: %1$s. Вони рахуватимуться без неї.</string>
     <string name="final_year_semesters">Рік — це які семестри?</string>
     <string name="final_set_exists">Ці колонки вже є в таблиці</string>
     <string name="final_points_message">Оцінкою за %1$d семестр стане сума балів (Результат) замість середнього, у рейтингу теж. Колонки рейтингу цього семестру мають давати бали, наприклад до 60 перед екзаменом на 40.</string>

@@ -421,6 +421,7 @@
     <string name="final_column_need_sources">Choose the columns to calculate from</string>
     <string name="final_column_need_scale">Add at least one rule to the scale</string>
     <string name="final_column_delete_message">Delete the column “%1$s” with the grades set by hand in it?</string>
+    <string name="final_column_delete_used">Calculated from it: %1$s. They will be calculated without it.</string>
     <string name="final_year_semesters">The year is which semesters?</string>
     <string name="final_set_exists">These columns are already in the table</string>
     <string name="final_points_message">The grade of semester %1$d will be the sum of its points (Results) instead of the average, in the Rating too. The columns of its Rating should give points, e.g. up to 60 before an exam of 40.</string>

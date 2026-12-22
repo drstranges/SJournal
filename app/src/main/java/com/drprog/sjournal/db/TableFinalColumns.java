@@ -105,6 +105,35 @@ public class TableFinalColumns extends SQLBaseTable<FinalColumn> {
         return id;
     }
 
+    /** The columns calculated from this one directly, in their order. */
+    public List<FinalColumn> getColumnsUsing(FinalColumn column) {
+        List<FinalColumn> using = new ArrayList<FinalColumn>();
+        for (FinalColumn other : getColumns(column.getGroupId(), column.getSubjectId())) {
+            if (other.sourceKeys().contains(column.key())) using.add(other);
+        }
+        return using;
+    }
+
+    /**
+     * Deletes the column with the grades set by hand in it. The columns calculated from it are
+     * calculated without it from now on, not left empty for a column that is no more.
+     */
+    public void deleteColumn(FinalColumn column) {
+        sqlDatabase.beginTransaction();
+        try {
+            for (FinalColumn other : getColumnsUsing(column)) {
+                List<String> keys = other.sourceKeys();
+                keys.remove(column.key());
+                other.setSourceKeys(keys);
+                update(other.getId(), other);
+            }
+            delete(column.getId());
+            sqlDatabase.setTransactionSuccessful();
+        } finally {
+            sqlDatabase.endTransaction();
+        }
+    }
+
     /** What the grade of the semester is calculated from: a FinalColumn.SOURCE_*. */
     public String getSemesterSource(long groupId, long subjectId, int semester) {
         FinalColumn row = semesterRow(groupId, subjectId, semester);

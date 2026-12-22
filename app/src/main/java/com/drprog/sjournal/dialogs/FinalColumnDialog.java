@@ -447,13 +447,24 @@ public class FinalColumnDialog extends BaseDialogFragment {
     }
 
     private void askToDelete() {
+        String message = getString(R.string.final_column_delete_message, column.getTitle());
+        // The columns calculated from it go on without it: said before, not found out after
+        List<String> using = new ArrayList<String>();
+        for (FinalColumn other : SQLiteJournalHelper.getWritableInstance(getActivity())
+                .finalColumns.getColumnsUsing(column)) {
+            using.add(other.getTitle() != null ? other.getTitle() : "");
+        }
+        if (!using.isEmpty()) {
+            message += "\n\n" + getString(R.string.final_column_delete_used,
+                                          android.text.TextUtils.join(", ", using));
+        }
         new AlertDialog.Builder(getActivity())
                 .setTitle(R.string.dialog_sum_entry_delete_title)
-                .setMessage(getString(R.string.final_column_delete_message, column.getTitle()))
+                .setMessage(message)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     if (getActivity() == null) return;
                     SQLiteJournalHelper.getWritableInstance(getActivity()).finalColumns
-                            .delete(column.getId());
+                            .deleteColumn(column);
                     sendCallbackOk();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
