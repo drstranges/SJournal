@@ -28,6 +28,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -164,6 +165,51 @@ public class SQLiteJournalHelperUpgradeTest {
 
         assertEquals(V2Db.GROUPS, dbHelper.groups.getAll(null).size());
         assertEquals(V2Db.CLASSES, dbHelper.classes.getAll(null).size());
+    }
+
+    /** The DB of 0.12.0: the sample journal of 0.11.0 (version 3) as 0.12.0 upgraded it. */
+    @Test
+    public void upgradeFromV7_keepsTheJournal_andAddsHidingAndTheFinalGrades() throws IOException {
+        File file = TestDb.installSampleDb(context);
+        int marks;
+        int memberships;
+        try (SQLiteDatabase old = SQLiteDatabase.openDatabase(
+                file.getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {
+            assertEquals(3, old.getVersion());
+            TableSummaryEntries.addOtherwise(old);
+            TableRules.addHidden(old);
+            TableStudents.addNumber(old);
+            TableStudents.fillNumbersFromIds(old);
+            TableGroups.addLeader(old);
+            old.setVersion(7);
+            marks = count(old, "Marks");
+            memberships = count(old, "GroupManagement");
+        }
+
+        SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(context);
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+
+        assertEquals(SQLiteJournalHelper.DB_VERSION, db.getVersion());
+        assertEquals(marks, count(db, "Marks"));
+        assertEquals(memberships, count(db, "GroupManagement"));
+        assertEquals("nobody is hidden", 0, count(db,
+                "GroupManagement where LeftSemester is not null or JoinedSemester is not null"));
+        StudyGroup group = dbHelper.groups.getAll(null).get(0);
+        List<com.drprog.sjournal.db.entity.Student> students =
+                dbHelper.students.getStudentsByGroupId(group.getId());
+        assertFalse(students.isEmpty());
+        assertEquals("everyone is listed in the semester", students.size(), dbHelper.students
+                .getStudentsByGroupId(group.getId(), group.getSemester()).size());
+
+        // What the upgrade added works
+        long studentId = students.get(0).getId();
+        dbHelper.students.hideStudentInGroup(studentId, group.getId(), group.getSemester());
+        assertEquals(students.size() - 1, dbHelper.students
+                .getStudentsByGroupId(group.getId(), group.getSemester()).size());
+        long subjectId = dbHelper.subjects.getAll(null).get(0).getId();
+        dbHelper.finalGrades.set(group.getId(), subjectId, studentId, "S1", "5");
+        assertEquals(1, dbHelper.finalGrades.getGrades(group.getId(), subjectId).size());
+        assertTrue(dbHelper.finalColumns.getColumns(group.getId(), subjectId).isEmpty());
     }
 
     @Test
