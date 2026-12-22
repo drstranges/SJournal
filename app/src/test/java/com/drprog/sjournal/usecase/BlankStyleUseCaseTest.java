@@ -401,6 +401,19 @@ public class BlankStyleUseCaseTest {
     }
 
     @Test
+    public void editorClosedUnderTheUnsavedDialog_discarded_blankBackToTheSavedStyle() {
+        setNameStyle(20, 200, BOLD);
+        app.tap(styleView(R.id.button_close));
+        closeEditorUnderTheDialog();
+
+        answer(DISCARD);
+
+        assertEquals(defaultNameSize, nameCell().getTextSize(), 0.01);
+        assertEquals(TableDimensions.STR_DEFAULT,
+                     DimensionsContainer.getCurrentProfile(app.context));
+    }
+
+    @Test
     public void editorClosedUnderTheUnsavedDialog_switchDiscarded_doesNotCrash() {
         setNameStyle(20, 200, BOLD);
         saveProfile("Large");

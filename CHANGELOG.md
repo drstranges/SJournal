@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - Crash on OK in the style's name dialog when the style editor had closed behind it: the style
   is now saved. The same for the "Save the style changes?" and delete profile dialogs.
+- Discard in "Save the style changes?" puts the journal back to the saved style even when the
+  style editor had closed behind the question.
 
 ## [0.12.0] - 2026-12-09
 

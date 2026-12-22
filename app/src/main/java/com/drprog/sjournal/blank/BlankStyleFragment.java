@@ -442,7 +442,7 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                     }
                 })
                 .setNegativeButton(R.string.discard, (d, w) -> {
-                    discardEdits();
+                    discardEdits(activity);
                     then.run();
                 })
                 .setNeutralButton(android.R.string.cancel, (d, w) -> {
@@ -454,11 +454,23 @@ public class BlankStyleFragment extends Fragment implements DialogClickListener 
                 .show();
     }
 
-    /** Back to the saved style of the current profile, on the blank too. */
-    private void discardEdits() {
+    /**
+     * Back to the saved style of the current profile, on the blank too.
+     *
+     * @param activity the editor's activity, kept as the editor has none once it is closed
+     */
+    private void discardEdits(Activity activity) {
         isEdited = false;
         dimensionsContainer.loadCurrentDimensionProfile();
-        refresh();
+        if (isAdded()) {
+            refresh();
+            return;
+        }
+        // Closed under the dialog: the blank still shows the changes
+        Fragment blank = activity.getFragmentManager().findFragmentByTag(BlankFragment.TAG);
+        if (blank instanceof BlankFragment && blank.getView() != null) {
+            ((BlankFragment) blank).refreshBlank(null);
+        }
     }
 
     private void switchProfile(String profile) {
