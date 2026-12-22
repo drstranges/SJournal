@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Database version 9 adds the semesters a student left and joined in to their place in a
   group; older backups are upgraded when restored.
 
+### Fixed
+- Crash on OK in the style's name dialog when the style editor had closed behind it: the style
+  is now saved. The same for the "Save the style changes?" and delete profile dialogs.
+
 ## [0.12.0] - 2026-12-09
 
 Version code 36. Group leader, export to CSV, pasting a list of students, journal tabs,
