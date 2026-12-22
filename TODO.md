@@ -16,7 +16,7 @@ None open.
 
 ## P2
 
-- [ ] 7.5 Term or quarter final grades: term start and end dates and a final-grade column.
+- [ ] 7.5 A subject final grade screen.
 - [ ] 7.8 Tutorial video: `youtu.be/-w-cBqfNT-I`, linked in Play replies, still plays
       (checked 2026-12-15); record a new one for the current interface.
 
