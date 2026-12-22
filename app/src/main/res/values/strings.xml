@@ -355,7 +355,7 @@
     <!-- The Help dialog, see HelpDialog -->
     <string name="help_title">How it works</string>
     <string name="help_video">Watch the video</string>
-    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or paste the whole list, copied from a spreadsheet or a document: ⋮ → Students → Import…<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. A student’s menu also makes them the group leader, marked ★, or hides a student who left from the current semester on (the semesters before keep them), or a student who joined late from the semesters before. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
+    <string name="help_text"><![CDATA[<b>A journal</b> is a group, a subject and a class type, e.g. EN-12, Physics, Lab.<br><br><b>1. Open a journal.</b> Choose the group, the subject and the class type with the three buttons under the toolbar. New ones are added in the same lists.<br><br><b>2. Add students.</b> Tap “+” under the names, or paste the whole list, copied from a spreadsheet or a document: ⋮ → Students → Import…<br><br><b>3. Add a class.</b> Tap <img src="roll_call"> to add today’s class and mark who is absent. Or tap “+” at the end of the header row to choose the date.<br><br><b>4. Give marks.</b> Tap a cell to put a mark, a symbol or an absence. Tap a student or a class to edit it. A student’s menu also makes them the group leader, marked ★, or hides a student who left from the current semester on (the semesters before keep them), or a student who joined late from the semesters before. If “Open cells with a long press only” is on in Settings, use a long press.<br><br><b>5. See the averages.</b> Tap <img src="summary"> for the rating of the subject. Tap “+” to choose which classes count, e.g. tests or labs. Results and Avg at the end show each student’s total and average. <img src="sheet"> takes you back to the marks. The Final column is the grade of the semester: calculated, until you tap it to set it by hand. <b>Final grades</b>, in the list of class types or in ⋮, show every semester together; tap “+” there for a year grade, an exam or a grade by a scale.<br><br><b>6. Keep a copy.</b> ⋮ → Database → Backup saves all journals to a file; Restore brings them back.]]></string>
     <!-- The journal tabs under the choice bar, see JournalTabs -->
     <string name="journal_tabs">Journal tabs</string>
     <string name="journal_tabs_list">Journals of this semester</string>
@@ -370,4 +370,58 @@
     <string name="sum_entry_help_text"><![CDATA[<b>A column</b> takes the cells of one class: choose its class type, then the class. Or choose “Absences” to count how many classes each student missed, of one class type or of all.<br><br><b>Rules</b> turn a cell into points. They are tried from the top, and the first that matches gives the points. <b>Otherwise</b> is always last: the points of a cell that no rule matched, an empty one or an absence too. Remove it with its ✕ to leave such cells out: then they give no points and don’t lower the average.<br><br><b>An empty cell or an absence</b> is matched by text rules only, e.g. [ ≠ + ] or [ = %1$s ], not by a rule with a number.<br><br><b>A mark</b> is matched by a text rule with ≠ too: a 5 is not “+”, so [ ≠ + ] gives it points. Add the rules for marks before such a rule.<br><br><b>Without rules</b> a mark counts as it is. A number of absences without rules is shown but not counted.<br><br><b>Results</b> is the sum of each student’s points, <b>Avg</b> their average over the cells with points. “Do not count in results” shows a column without counting it.<br><br><b>Example: 100 points</b><br>• Test 1 and Test 2: [ ≥ 10 ] ⇒ 40, [ ≥ 7 ] ⇒ 25, otherwise ⇒ 0<br>• Essay: [ = + ] ⇒ 10, otherwise ⇒ 0 (no essay is 0 too)<br>• Absences: [ ≤ 3 ] ⇒ 10, otherwise ⇒ 0]]></string>
     <string name="rating_tile_summary">Points and averages</string>
     <string name="error_points_invalid">Points must be a whole number</string>
+    <string name="final_grade">Final</string>
+    <string name="final_grades">Final grades</string>
+    <string name="final_tile_summary">Semesters, year, exam</string>
+    <string name="final_column_in_semester">%1$s · %2$d</string>
+    <string name="final_grade_title">%1$s · %2$s</string>
+    <string name="final_grade_of_semester">Final grade, semester %1$d</string>
+    <string name="final_calculated">Calculated: %1$s</string>
+    <string name="final_not_calculated">Nothing is calculated here yet: set the grade by hand.</string>
+    <string name="final_enter_title">Grade or text</string>
+    <string name="final_menu_keep">Keep the calculated grades</string>
+    <string name="final_menu_source">Calculate from…</string>
+    <string name="final_menu_delete_all">Delete the grades set by hand</string>
+    <string name="final_source_avg">Avg, rounded</string>
+    <string name="final_source_results">Results: the sum of points</string>
+    <string name="final_source_none">Nothing: by hand only</string>
+    <string name="final_kept">Grades set: %1$d</string>
+    <string name="final_delete_all_message">The grades set by hand in this column will be deleted. The calculated grades show again.</string>
+    <string name="final_add_title">Add columns</string>
+    <string name="final_set_year">Year grade\nThe average of the semesters, rounded</string>
+    <string name="final_set_year_exam">Year grade, exam and final\nYear · Exam, by hand · Final: the average of the two</string>
+    <string name="final_set_exam100">A semester with an exam, 100 points\nPoints · Exam, by hand · Total · Grade by a scale</string>
+    <string name="final_set_credit">A semester with a credit\nPoints · Credit from 60 points, by a scale</string>
+    <string name="final_set_own">A column of your own…</string>
+    <string name="final_choose_semester">For which semester?</string>
+    <string name="final_col_year">Year</string>
+    <string name="final_col_exam">Exam</string>
+    <string name="final_col_final">Final</string>
+    <string name="final_col_total">Total</string>
+    <string name="final_col_grade">Grade</string>
+    <string name="final_col_credit">Credit</string>
+    <string name="final_scale_100">90|A\n82|B\n74|C\n64|D\n60|E\n35|FX\n|F</string>
+    <string name="final_scale_credit">60|pass\n|fail</string>
+    <string name="final_column_new">New column</string>
+    <string name="final_column_name">Name</string>
+    <string name="final_column_stands">Stands in</string>
+    <string name="final_column_after_all">After all semesters</string>
+    <string name="final_kind_hand">Typed by hand, e.g. an exam</string>
+    <string name="final_kind_sum">Sum of columns</string>
+    <string name="final_kind_avg">Average of columns, rounded</string>
+    <string name="final_kind_scale">By a scale, from one column</string>
+    <string name="final_sources">Columns</string>
+    <string name="final_source_column">From the column</string>
+    <string name="final_every_semester">Every semester</string>
+    <string name="final_scale_hint">Scale: the grade from this number up. The highest that fits is given.</string>
+    <string name="final_scale_from">From</string>
+    <string name="final_scale_otherwise">Otherwise</string>
+    <string name="final_scale_add">Add a rule</string>
+    <string name="final_column_need_name">Enter a name</string>
+    <string name="final_column_need_sources">Choose the columns to calculate from</string>
+    <string name="final_column_need_scale">Add at least one rule to the scale</string>
+    <string name="final_column_delete_message">Delete the column “%1$s” with the grades set by hand in it?</string>
+    <string name="final_year_semesters">The year is which semesters?</string>
+    <string name="final_set_exists">These columns are already in the table</string>
+    <string name="final_points_message">The grade of semester %1$d will be the sum of its points (Results) instead of the average, in the Rating too. The columns of its Rating should give points, e.g. up to 60 before an exam of 40.</string>
 </resources>

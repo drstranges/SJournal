@@ -57,14 +57,14 @@ class BlankExport {
     }
 
     /** Asks where to save the blank as an image. */
-    void exportImg(BlankSelection selection, boolean isSummary) {
-        String fileName = fileName(selection, isSummary);
+    void exportImg(BlankSelection selection, BlankData.Type type) {
+        String fileName = fileName(selection, type);
         if (fileName != null) pickLocationToSaveFile(fileName);
     }
 
     /** Asks where to save the blank as CSV, see {@link JournalCsv}. */
-    void exportCsv(BlankSelection selection, boolean isSummary) {
-        String fileName = fileName(selection, isSummary);
+    void exportCsv(BlankSelection selection, BlankData.Type type) {
+        String fileName = fileName(selection, type);
         if (fileName == null) return;
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -78,7 +78,7 @@ class BlankExport {
      * Saves the blank shown as CSV into the file picked: loaded and written in the background,
      * so it needn't be drawn.
      */
-    void onCsvPicked(int resultCode, Intent data, BlankSelection selection, boolean isSummary) {
+    void onCsvPicked(int resultCode, Intent data, BlankSelection selection, BlankData.Type type) {
         if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
         final Context context = fragment.getActivity().getApplicationContext();
@@ -86,7 +86,7 @@ class BlankExport {
         final Long subjectId = selection.subjectId;
         final Long classTypeId = selection.classTypeId;
         BackgroundTasks.execute(() -> {
-            BlankData blank = BlankData.load(context, groupId, subjectId, classTypeId, isSummary);
+            BlankData blank = BlankData.load(context, groupId, subjectId, classTypeId, type);
             if (blank == null) return false;
             String csv = JournalCsv.BOM + JournalCsv.of(context, blank);
             try (OutputStream out = context.getContentResolver().openOutputStream(uri, "wt")) {
@@ -101,10 +101,10 @@ class BlankExport {
     }
 
     /** "IT-11_Math_Lab" for the blank shown; null, with a toast, if none is. */
-    private String fileName(BlankSelection selection, boolean isSummary) {
+    private String fileName(BlankSelection selection, BlankData.Type type) {
         Context context = fragment.getActivity();
         if (selection.groupId == null || selection.subjectId == null ||
-                (selection.classTypeId == null && !isSummary)) {
+                (selection.classTypeId == null && type == BlankData.Type.CLASSES)) {
             RunUtils.showToast(context, R.string.toast_blank_not_selected);
             return null;
         }
@@ -119,11 +119,13 @@ class BlankExport {
         if(subject != null){
             fileName += "_" + subject.getAbbr();
         }
-        if (!isSummary) {
+        if (type == BlankData.Type.CLASSES) {
             StudyClassType classType = dbHelper.classTypes.get(selection.classTypeId);
             if (classType != null){
                 fileName += "_" + classType.getAbbr();
             }
+        } else if (type == BlankData.Type.FINAL) {
+            fileName += "_" + context.getString(R.string.final_grades).replace(' ', '-');
         }
         return fileName.isEmpty() ? null : fileName;
     }
@@ -152,9 +154,9 @@ class BlankExport {
     }
 
     /** Exports the blank just drawn, if a file was picked for it. */
-    void exportIfPicked(LinearLayout data, BlankSelection selection, boolean isSummary) {
+    void exportIfPicked(LinearLayout data, BlankSelection selection, BlankData.Type type) {
         if (data == null || exportFileUri == null || selection.groupId == null
-                || selection.subjectId == null || (selection.classTypeId == null && !isSummary)) {
+                || selection.subjectId == null || (selection.classTypeId == null && type == BlankData.Type.CLASSES)) {
             return;
         }
 

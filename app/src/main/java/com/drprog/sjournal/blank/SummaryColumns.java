@@ -5,21 +5,34 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.drprog.sjournal.R;
+import com.drprog.sjournal.db.entity.FinalColumn;
 import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.SummaryEntry;
 import com.drprog.sjournal.db.prefs.Dimensions;
 import com.drprog.sjournal.preferences.PrefsManager;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
-/** A column for each summary entry with the students' results, then their sum and average. */
+/**
+ * A column for each summary entry with the students' results, then their sum and average, and
+ * the final grade of the semester: calculated from them (italic) or set by hand (bold).
+ */
 class SummaryColumns implements BlankColumns {
     private final List<SummaryEntry> summaryEntryList;
     private final List<BlankTagHandler> tagHandlerList;
 
-    SummaryColumns(List<SummaryEntry> summaryEntryList, List<BlankTagHandler> tagHandlerList) {
+    private final int semester;
+    private final Map<Long, FinalGrades.Cell> finals;
+    private int finalWidth;
+
+    SummaryColumns(List<SummaryEntry> summaryEntryList, List<BlankTagHandler> tagHandlerList,
+            int semester, Map<Long, FinalGrades.Cell> finals) {
         this.summaryEntryList = summaryEntryList;
         this.tagHandlerList = tagHandlerList;
+        this.semester = semester;
+        this.finals = finals;
     }
 
     private BlankTagHandler findSumTag(long studentId, long entryId) {
@@ -138,7 +151,14 @@ class SummaryColumns implements BlankColumns {
             avgResultView.setTag(tagHandler);
             headerRow.addView(avgResultView);
         }
-        //TODO: Add 100b | ECTS by Options
+        if (finals != null) {
+            String title = context.getString(R.string.final_grade);
+            List<String> texts = new ArrayList<String>();
+            for (FinalGrades.Cell cell : finals.values()) texts.add(cell.text);
+            finalWidth = FinalTableColumns.columnWidth(blank, title, texts);
+            headerRow.addView(FinalTableColumns.headerCell(
+                    blank, title, FinalColumn.semesterKey(semester), finalWidth));
+        }
     }
 
     @Override
@@ -214,6 +234,12 @@ class SummaryColumns implements BlankColumns {
                     tagHandler.setTextView(addAvgResultViewBody);
                     addAvgResultViewBody.setTag(tagHandler);
                     layoutRight.addView(addAvgResultViewBody);
+                }
+                FinalGrades.Cell finalCell = finals != null ? finals.get(student.getId()) : null;
+                if (finalCell != null) {
+                    layoutRight.addView(FinalTableColumns.gradeCell(
+                            blank, finalCell, student.getId(),
+                            FinalColumn.semesterKey(semester), finalWidth));
                 }
             }
 

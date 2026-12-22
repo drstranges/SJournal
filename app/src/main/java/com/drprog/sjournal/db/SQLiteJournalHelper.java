@@ -24,7 +24,7 @@ import java.util.Locale;
 public class SQLiteJournalHelper extends SQLiteOpenHelper {
 
     public static final String DB_NAME = "SJournalDB.db";
-    public static final int DB_VERSION = 9;
+    public static final int DB_VERSION = 10;
 
     //private static final String OLD_DB_NAME = "SJournalDB.db";
     //private static final String DB_TEST = "com.drprog.test.tdb";    // Test db-file
@@ -42,6 +42,8 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
     //public TableMarkTypes markTypes;
     //public TableGroupManagement groupManagement;  -- > Only static.
     public final TableRules rules = new TableRules();
+    public final TableFinalColumns finalColumns = new TableFinalColumns();
+    public final TableFinalGrades finalGrades = new TableFinalGrades();
     private Context mainContext;
     private volatile boolean requestToClose = false;
     private final List<String> frozeList = new ArrayList<String>();
@@ -80,6 +82,8 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         TableSummaryEntries.onCreateDb(db);
         TableRules.onCreateDb(db);
         TableRuleManagement.onCreateDb(db);
+        TableFinalColumns.onCreateDb(db);
+        TableFinalGrades.onCreateDb(db);
         //TableMarkTypes.onCreate(db);
         //Log.d(TAG_DEBUG, "-----SQLiteJournalHelper.onCreate-----");
     }
@@ -131,6 +135,10 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         if (oldVersion >= 3 && oldVersion < 9) {
             TableGroupManagement.addJoinedSemester(db);
         }
+        if (oldVersion >= 3 && oldVersion < 10) {
+            TableFinalColumns.onCreateDb(db);
+            TableFinalGrades.onCreateDb(db);
+        }
         //Log.d(TAG_DEBUG, "-----SQLiteJournalHelper.onUpgrade-----");
     }
 
@@ -160,6 +168,8 @@ public class SQLiteJournalHelper extends SQLiteOpenHelper {
         marks.onOpenDb(db);
         summaryEntries.onOpenDb(db);
         rules.onOpenDb(db);
+        finalColumns.onOpenDb(db);
+        finalGrades.onOpenDb(db);
         //markTypes = new TableMarkTypes(db);
         //groupManagement = new TableGroupManagement(db);
 

@@ -36,6 +36,10 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
     public static final long TILE_RATING = -3;
     /** In the result: the Rating tile was chosen; the class type is the one to go back to. */
     public static final String KEY_RATING = "rating";
+    /** The id of the Final grades tile: the final grades of the group and subject. */
+    public static final long TILE_FINAL = -4;
+    /** In the result: the Final grades tile was chosen. */
+    public static final String KEY_FINAL = "final";
 
     private GridView gridView;
     private List<StudyClassType> classTypeList;
@@ -111,10 +115,10 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
                 } else {
                     Bundle bundle = new Bundle();
                     long classTypeId = id;
-                    if (id == TILE_RATING) {
+                    if (id == TILE_RATING || id == TILE_FINAL) {
                         // The first class type, if none is chosen yet: the marks to go back to
                         classTypeId = classTypeList.get(0).getId();
-                        bundle.putBoolean(KEY_RATING, true);
+                        bundle.putBoolean(id == TILE_RATING ? KEY_RATING : KEY_FINAL, true);
                     }
                     bundle.putLong(Constants.KEY_CLASS_TYPE_ID, classTypeId);
                     if (groupId != null) {
@@ -136,7 +140,7 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
 
     /**
      * The class types of this group and subject this semester; all of them until they have
-     * classes, or when asked. Then Rating, once there is a class type and the group and subject
+     * classes, or when asked. Then Rating and Final grades, once there is a class type and the group and subject
      * are known. More is there only if it shows more.
      */
     private void showList() {
@@ -151,6 +155,9 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
                                                     getString(R.string.rating_tile_summary),
                                                     getString(R.string.menu_blank_type_summary),
                                                     -1));
+            classTypeList.add(new StudyClassType(TILE_FINAL,
+                                                    getString(R.string.final_tile_summary),
+                                                    getString(R.string.final_grades), -1));
         }
         gridView.setAdapter(new ClassTypeChoiceAdapter(getActivity(), classTypeList, isMore,
                                                        true));

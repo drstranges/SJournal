@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Final grades. The Rating has a Final column: the grade of the semester, calculated from Avg
+  (rounded), from Results or not at all, until it is set by hand with a tap. A tap on its
+  header keeps the calculated grades, changes what they are calculated from, or deletes those
+  set by hand.
+- The Final grades table, opened from the list of class types or from ⋮, shows the grade of
+  every semester and the columns you add with "+": typed by hand, a sum or a rounded average of
+  other columns, or a grade by a scale. Ready sets: a year grade of the semesters you choose; a
+  year grade, an exam and a final; a semester with an exam on 100 points (A to F); a semester
+  with a credit. The last two count the semester in points and say so first. A calculated grade is
+  in italic, one set by hand in bold. The table is exported to an image and to CSV; the Rating's
+  CSV has the Final column.
+- Database version 10 adds the final grades and their columns; older backups are upgraded when
+  restored.
 - Hide a student who left: "Hide from semester N" in a student's menu takes them off the list
   from the group's current semester on. The semesters before keep the student and their marks;
   marks from semester N on are kept but not shown or counted. ⋮ → Students → Hidden… lists the

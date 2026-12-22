@@ -88,8 +88,10 @@ public class FirstJournalUseCaseTest {
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, BaseChoiceAdapter.TYPE_ADD);
         app.form("dialog").type(R.id.edit1, "Lab").type(R.id.edit2, "Laboratory").ok();
         List<Long> tiles = app.tiles(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE);
-        assertEquals("Rating after the class type, before Add", ClassTypeChoiceFragment.TILE_RATING,
-                     (long) tiles.get(tiles.size() - 2));
+        assertEquals("Rating and Final grades after the class type, before Add",
+                     List.of(ClassTypeChoiceFragment.TILE_RATING,
+                             ClassTypeChoiceFragment.TILE_FINAL),
+                     tiles.subList(tiles.size() - 3, tiles.size() - 1));
         app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE,
                        onlyItem(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
 

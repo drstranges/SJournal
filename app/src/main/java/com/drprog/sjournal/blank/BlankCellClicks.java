@@ -22,10 +22,12 @@ class BlankCellClicks implements Blank.OnBlankClickListener {
 
     private final BlankFragment fragment;
     private final BlankDialogs dialogs;
+    private final FinalDialogs finalDialogs;
 
-    BlankCellClicks(BlankFragment fragment, BlankDialogs dialogs) {
+    BlankCellClicks(BlankFragment fragment, BlankDialogs dialogs, FinalDialogs finalDialogs) {
         this.fragment = fragment;
         this.dialogs = dialogs;
+        this.finalDialogs = finalDialogs;
     }
 
     @Override
@@ -43,6 +45,8 @@ class BlankCellClicks implements Blank.OnBlankClickListener {
                 break;
             case SUM_ENTRY:
             case STUDENT:
+            case FINAL:
+            case FINAL_COLUMN:
                 // A tap opens what a long click opens: long clicks are hard to find, more so
                 // on a phone
                 openOrHint(v);
@@ -63,6 +67,9 @@ class BlankCellClicks implements Blank.OnBlankClickListener {
                 break;
             case ADD_COL_CEIL_SUM:
                 dialogs.showSumEntryAUDDialog(BaseAUDDialog.DIALOG_ADD, null);
+                break;
+            case ADD_COL_CEIL_FINAL:
+                finalDialogs.showAddColumns();
                 break;
         }
     }
@@ -96,6 +103,12 @@ class BlankCellClicks implements Blank.OnBlankClickListener {
                 break;
             case STUDENT:
                 dialogs.showStudentContextMenu(tagHandler.getStudentId());
+                break;
+            case FINAL:
+                finalDialogs.showGrade(tagHandler);
+                break;
+            case FINAL_COLUMN:
+                finalDialogs.showColumnMenu(tagHandler.getKey());
                 break;
             case NO_MARK:
                 dialogs.showMarkAUDDialog(BaseAUDDialog.DIALOG_ADD, tagHandler);

@@ -63,6 +63,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     public static final int CODE_FRAGMENT_BLANK_STYLE = 11;
     public static final int CODE_DIALOG_SUM_ENTRY_AUD = 12;
     public static final int CODE_ADD_CLASS_WITH_ABSENT = 13;
+    public static final int CODE_DIALOG_FINAL = 14;
 
     public static final String KEY_DIALOG_AUD = "KEY_DIALOG_AUD";
     public static final String KEY_DIALOG_CHOICE = "KEY_DIALOG_CHOICE";
@@ -78,6 +79,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
     private static final String KEY_LAST_GST_HANDLER_TITLE = "KEY_LAST_GST_HANDLER_TITLE";
     private static final String KEY_BLANK_SUMMARY = "KEY_BLANK_SUMMARY";
+    private static final String KEY_BLANK_FINAL = "KEY_BLANK_FINAL";
     private static final String KEY_AWAITING_CALENDAR_GRANT = "KEY_AWAITING_CALENDAR_GRANT";
     public static final int REQUEST_CODE_CHECK_CALENDAR_PERMISSION = 3001;
 
@@ -89,10 +91,13 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
     final BlankSelection selection = new BlankSelection();
     boolean isBlankSummary = false;
+    /** The final grades table is shown; not together with {@link #isBlankSummary}. */
+    boolean isBlankFinal = false;
     String lastGstHandlerTitle;
 
     private final BlankDialogs dialogs = new BlankDialogs(this);
-    private final BlankCellClicks cellClicks = new BlankCellClicks(this, dialogs);
+    private final FinalDialogs finalDialogs = new FinalDialogs(this);
+    private final BlankCellClicks cellClicks = new BlankCellClicks(this, dialogs, finalDialogs);
     private final BlankExport export = new BlankExport(this);
     private final BlankSetup setup = new BlankSetup(this, dialogs);
     private final JournalTabs journalTabs = new JournalTabs(this);
@@ -304,6 +309,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             outState.putString(KEY_LAST_GST_HANDLER_TITLE, lastGstHandlerTitle);
         }
         outState.putBoolean(KEY_BLANK_SUMMARY, isBlankSummary);
+        outState.putBoolean(KEY_BLANK_FINAL, isBlankFinal);
         outState.putBoolean(KEY_AWAITING_CALENDAR_GRANT, awaitingCalendarGrant);
         export.saveTo(outState);
         setup.saveTo(outState);
@@ -313,6 +319,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     private void restoreInstanceState(Bundle savedInstanceState) {
         if (savedInstanceState == null) return;
         isBlankSummary = savedInstanceState.getBoolean(KEY_BLANK_SUMMARY, isBlankSummary);
+        isBlankFinal = savedInstanceState.getBoolean(KEY_BLANK_FINAL, isBlankFinal);
         awaitingCalendarGrant = savedInstanceState.getBoolean(KEY_AWAITING_CALENDAR_GRANT);
         export.restoreFrom(savedInstanceState);
         setup.restoreFrom(savedInstanceState);
@@ -398,6 +405,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     private static final List<Integer> BLANK_MENU_ITEMS = java.util.Arrays.asList(
             R.id.menu_blank_group_select, R.id.menu_blank_subject_select,
             R.id.menu_blank_class_type_select, R.id.menu_blank_type_select,
+            R.id.menu_blank_final,
             R.id.menu_semester_select, R.id.menu_blank_add_class_absents_select,
             R.id.menu_group_add, R.id.menu_group_update, R.id.menu_group_delete,
             R.id.menu_subject_add, R.id.menu_subject_update, R.id.menu_subject_delete,
@@ -415,6 +423,8 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             dialogs.showClassTypeChoiceDialog(selection.subjectId, selection.groupId);
         } else if (itemId == R.id.menu_blank_type_select) {
             toggleBlankType();
+        } else if (itemId == R.id.menu_blank_final) {
+            showFinalGrades();
         } else if (itemId == R.id.menu_semester_select) {
             showSemesterSelectDialog();
         } else if (itemId == R.id.menu_blank_add_class_absents_select) {
@@ -451,11 +461,11 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             dialogs.showBlankStyleFragment();
         } else if (itemId == R.id.menu_export_img) {
             if (!RunUtils.showMessageIfFree(getFragmentManager())) {
-                export.exportImg(selection, isBlankSummary);
+                export.exportImg(selection, blankType());
             }
         } else if (itemId == R.id.menu_export_csv) {
             if (!RunUtils.showMessageIfFree(getFragmentManager())) {
-                export.exportCsv(selection, isBlankSummary);
+                export.exportCsv(selection, blankType());
             }
         }
     }
@@ -558,9 +568,9 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         final Long groupId = selection.groupId;
         final Long subjectId = selection.subjectId;
         final Long classTypeId = selection.classTypeId;
-        final boolean isSummary = isBlankSummary;
+        final BlankData.Type type = blankType();
         BackgroundTasks.execute(
-                () -> BlankData.load(context, groupId, subjectId, classTypeId, isSummary),
+                () -> BlankData.load(context, groupId, subjectId, classTypeId, type),
                 data -> {
                     if (generation != loadGeneration) return; // a newer load or no views
                     isLoading = false;
@@ -598,7 +608,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
             dimensionsList = BlankStyleFragment.editedStyle(getFragmentManager());
         }
         LinearLayout data = blankData.draw(blank, dimensionsList);
-        export.exportIfPicked(data, selection, isBlankSummary);
+        export.exportIfPicked(data, selection, blankType());
         blankLayout.addView(data);
         data.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -650,11 +660,40 @@ public class BlankFragment extends Fragment implements DialogClickListener {
 
     //============================= Blank type and semester ========================================
 
+    /** What the blank shows: the marks, the rating or the final grades. */
+    BlankData.Type blankType() {
+        return isBlankFinal ? BlankData.Type.FINAL
+                : isBlankSummary ? BlankData.Type.SUMMARY : BlankData.Type.CLASSES;
+    }
+
+    private void setBlankType(BlankData.Type type) {
+        isBlankSummary = type == BlankData.Type.SUMMARY;
+        isBlankFinal = type == BlankData.Type.FINAL;
+        updateBlankTypeMenuItem();
+    }
+
+    /** The blank as it was loaded, or null. */
+    BlankData blankData() {
+        return blankData;
+    }
+
+    /** From the marks to the rating; from the rating or the final grades to the marks. */
     private void toggleBlankType() {
         getFragmentManager()
                 .popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        isBlankSummary = !isBlankSummary;
-        updateBlankTypeMenuItem();
+        setBlankType(blankType() == BlankData.Type.CLASSES ? BlankData.Type.SUMMARY
+                             : BlankData.Type.CLASSES);
+        refreshBlank();
+    }
+
+    private void showFinalGrades() {
+        getFragmentManager()
+                .popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        if (selection.groupId == null || selection.subjectId == null) {
+            RunUtils.showToast(getActivity(), R.string.toast_blank_not_selected);
+            return;
+        }
+        setBlankType(BlankData.Type.FINAL);
         refreshBlank();
     }
 
@@ -662,7 +701,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     private void updateBlankTypeMenuItem() {
         if (menu == null) return;
         MenuItem menuItem = menu.findItem(R.id.menu_blank_type_select);
-        if (isBlankSummary) {
+        if (isBlankSummary || isBlankFinal) {
             menuItem.setTitle(R.string.menu_blank_type_classes);
             menuItem.setIcon(R.drawable.ic_menu_sheet);
         } else {
@@ -730,10 +769,15 @@ public class BlankFragment extends Fragment implements DialogClickListener {
         if (bundle.containsKey(Constants.KEY_CLASS_TYPE_ID)) {
             classTypeId = bundle.getLong(Constants.KEY_CLASS_TYPE_ID);
         }
-        // The class type panel has the Rating too: a class type opens the marks
-        Boolean summary = null;
+        // The class type panel has the Rating and the Final grades too: a class type opens
+        // the marks
+        BlankData.Type type = null;
         if (requestCode == CODE_DIALOG_CHOICE_CLASS_TYPE) {
-            summary = bundle.getBoolean(ClassTypeChoiceFragment.KEY_RATING, false);
+            boolean summary = bundle.getBoolean(ClassTypeChoiceFragment.KEY_RATING, false)
+                    || bundle.getBoolean(ClassTypeChoiceFragment.KEY_FINAL, false);
+            type = bundle.getBoolean(ClassTypeChoiceFragment.KEY_FINAL, false)
+                    ? BlankData.Type.FINAL
+                    : summary ? BlankData.Type.SUMMARY : BlankData.Type.CLASSES;
             // The rating of the journal shown keeps its class type, to go back to its marks
             Long g = groupId != null ? groupId : setup.pending.groupId;
             Long s = subjectId != null ? subjectId : setup.pending.subjectId;
@@ -750,10 +794,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
                     .popBackStack(KEY_DIALOG_CHOICE, FragmentManager.POP_BACK_STACK_INCLUSIVE);
             selection.set(chosen.groupId, chosen.subjectId, chosen.classTypeId);
             setup.clearPending();
-            if (summary != null && summary != isBlankSummary) {
-                isBlankSummary = summary;
-                updateBlankTypeMenuItem();
-            }
+            if (type != null && type != blankType()) setBlankType(type);
             refreshBlank();
         } else {
             dialogs.showChoiceDialog(chosen.subjectId, chosen.groupId, chosen.classTypeId);
@@ -790,7 +831,7 @@ public class BlankFragment extends Fragment implements DialogClickListener {
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == BlankExport.REQUEST_CODE_PICK_CSV_LOCATION) {
-            export.onCsvPicked(resultCode, data, selection, isBlankSummary);
+            export.onCsvPicked(resultCode, data, selection, blankType());
         } else if (export.onActivityResult(requestCode, resultCode, data)) {
             refreshBlank();
         }

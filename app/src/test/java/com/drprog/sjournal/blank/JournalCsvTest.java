@@ -99,11 +99,11 @@ public class JournalCsvTest {
 
         assertEquals("IT-11;Math - Mathematics;Rating;Semester 1", lines.get(0));
         assertEquals("No.;Student ID;Last Name;First Name;Middle Name;L1;"
-                             + ClassColumns.formatDate(context, "2026-09-08") + ";Results;Avg",
+                             + ClassColumns.formatDate(context, "2026-09-08") + ";Results;Avg;Final",
                      lines.get(1));
         // A symbol with no rule gives 0 points, as on screen
-        assertEquals("1;;Granger;Hermione;;0;4;4;2.0", lines.get(2));
-        assertEquals("2;A-1024;Potter;Harry;James;5;0;5;2.5", lines.get(3));
+        assertEquals("1;;Granger;Hermione;;0;4;4;2.0;2", lines.get(2));
+        assertEquals("2;A-1024;Potter;Harry;James;5;0;5;2.5;3", lines.get(3));
     }
 
     @Test
@@ -114,8 +114,29 @@ public class JournalCsvTest {
 
         List<String> lines = csv(true);
 
-        assertEquals("No.;Student ID;Last Name;First Name;Middle Name;L1;Results", lines.get(1));
-        assertEquals("2;A-1024;Potter;Harry;James;5;5", lines.get(3));
+        assertEquals("No.;Student ID;Last Name;First Name;Middle Name;L1;Results;Final", lines.get(1));
+        assertEquals("2;A-1024;Potter;Harry;James;5;5;5", lines.get(3));
+    }
+
+    @Test
+    public void finalGrades_aColumnPerSemester_thenTheColumnsAdded() {
+        db.summaryEntries.insert(new SummaryEntry(1, group, subject, lab, l1));
+        com.drprog.sjournal.db.entity.FinalColumn exam =
+                new com.drprog.sjournal.db.entity.FinalColumn(
+                        group, subject, null, "Exam", 0, null, null);
+        db.finalColumns.add(exam);
+        db.finalGrades.set(group, subject, potter, exam.key(), "pass; \"ok\"");
+        db.finalGrades.set(group, subject, granger, "S1", "4");
+
+        BlankData data = BlankData.load(context, group, subject, lab, BlankData.Type.FINAL);
+        List<String> lines = Arrays.asList(JournalCsv.of(context, data).split("\r\n"));
+
+        assertEquals("IT-11;Math - Mathematics;Final grades;Semester 1", lines.get(0));
+        assertEquals("No.;Student ID;Last Name;First Name;Middle Name;Semester 1;Exam",
+                     lines.get(1));
+        assertEquals("1;;Granger;Hermione;;4;", lines.get(2));
+        assertEquals("2;A-1024;Potter;Harry;James;5;\"pass; \"\"ok\"\"\"", lines.get(3));
+        assertEquals(4, lines.size());
     }
 
     @Test

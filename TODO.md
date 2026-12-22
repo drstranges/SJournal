@@ -16,7 +16,6 @@ None open.
 
 ## P2
 
-- [ ] 7.5 A subject final grade screen.
 - [ ] 7.8 Tutorial video: `youtu.be/-w-cBqfNT-I`, linked in Play replies, still plays
       (checked 2026-12-15); record a new one for the current interface.
 
@@ -208,6 +207,11 @@ Probably done already; check and close.
       to leave such cells out. A column of absences without rules isn't counted. The column
       dialog has a "?" with an example (`db/entity/SummaryEntry.java`,
       `dialogs/SumEntryAUDDialog.java`).
+- [x] 7.5 Final grades. The Rating has a Final column, the grade of the semester: calculated
+      from Avg (rounded) or Results until set by hand. The Final grades table (class type panel
+      or ⋮) shows every semester and the columns added with "+": by hand, a sum, an average or a
+      grade by a scale; ready sets for a year grade, an exam and a credit
+      (`blank/FinalGrades.java`, `blank/FinalTableColumns.java`, `blank/FinalDialogs.java`).
 - [x] 7.19 The average shows one decimal (`%.1f`, `blank/SummaryColumns.java`).
 - [x] 7.20 Choice lists show the groups, subjects and class types with classes this semester
       first, then the rest (`ChoicePanelsTest`).

@@ -23,6 +23,11 @@ public class BlankTagHandler implements Serializable {
     private String text;
     /** The points of a summary cell, or null: none. */
     private Integer value;
+    /** Of a final grade or its column: FinalColumn.semesterKey or columnKey. */
+    private String key;
+    /** Of a final grade: what it would show if not set by hand. */
+    private String calculated;
+    private boolean byHand;
     public BlankTagHandler() {
     }
 
@@ -45,6 +50,30 @@ public class BlankTagHandler implements Serializable {
     public void setValue(Integer value) {
         this.value = value;
         this.text = value != null ? String.valueOf(value) : "";
+    }
+
+    public String getKey() {
+        return key;
+    }
+
+    public void setKey(String key) {
+        this.key = key;
+    }
+
+    public String getCalculated() {
+        return calculated;
+    }
+
+    public void setCalculated(String calculated) {
+        this.calculated = calculated;
+    }
+
+    public boolean isByHand() {
+        return byHand;
+    }
+
+    public void setByHand(boolean byHand) {
+        this.byHand = byHand;
     }
 
     public TextView getTextView() {
@@ -132,6 +161,8 @@ public class BlankTagHandler implements Serializable {
 
     public static enum CeilType {
         NONE, CLASS, SUM_ENTRY, STUDENT, NO_MARK, MARK, SYMBOL, ABSENT,
-        ADD_COL_CEIL, ADD_ROW_CEIL, ADD_COL_CEIL_SUM, SUM_RESULT, ABSENT_ROW_CEIL
+        ADD_COL_CEIL, ADD_ROW_CEIL, ADD_COL_CEIL_SUM, SUM_RESULT, ABSENT_ROW_CEIL,
+        /** A final grade; the header of a column of them; "+" of the final grades table. */
+        FINAL, FINAL_COLUMN, ADD_COL_CEIL_FINAL
     }
 }
