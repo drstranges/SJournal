@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-23
+
+Version code 37. Final grades of a semester and a table of them for every semester; hiding
+a student who left or joined late.
+
 ### Added
 - Final grades. The Rating has a Final column: the grade of the semester, calculated from Avg
   (rounded), from Results or not at all, until it is set by hand with a tap. A tap on its
@@ -206,7 +211,8 @@ Version code 32.
 ### Fixed
 - Layout on Android 15+: content is no longer hidden behind the top bar.
 
-[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.12.0...develop
+[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.13.0...develop
+[0.13.0]: https://github.com/drstranges/SJournal/releases/tag/v0.13.0
 [0.12.0]: https://github.com/drstranges/SJournal/releases/tag/v0.12.0
 [0.11.0]: https://github.com/drstranges/SJournal/releases/tag/v0.11.0
 [0.10.6]: https://github.com/drstranges/SJournal/compare/2baa42e...6979e10
