@@ -31,6 +31,7 @@ import com.drprog.sjournal.db.TableGroups;
 import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyGroup;
 import com.drprog.sjournal.db.utils.JournalImporter;
+import com.drprog.sjournal.db.utils.SQLBaseTable;
 import com.drprog.sjournal.dialogs.utils.BaseDialogFragment;
 import com.drprog.sjournal.dialogs.utils.StudentImportListAdapter;
 import com.drprog.sjournal.R;
@@ -167,7 +168,7 @@ public class ImportDialog extends BaseDialogFragment {
         encodingRow.setVisibility(fileUri != null ? View.VISIBLE : View.GONE);
 
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        final List<StudyGroup> groupList = dbHelper.groups.getAll(TableGroups.KEY_CODE);
+        final List<StudyGroup> groupList = dbHelper.groups.getAll(SQLBaseTable.alphabetically(TableGroups.KEY_CODE));
         ArrayAdapter<StudyGroup> adapterGroup =
                 new ArrayAdapter<StudyGroup>(getActivity(), R.layout.item_spinner_plain,
                                              groupList);

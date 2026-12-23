@@ -17,6 +17,7 @@ import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.TableClasses;
 import com.drprog.sjournal.db.TableSubjects;
 import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.db.utils.SQLBaseTable;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.Constants;
@@ -133,7 +134,7 @@ public class SubjectAUDDialog extends BaseAUDDialog {
         //Query DB
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         final List<StudySubject> studySubjectList =
-                dbHelper.subjects.getAll(TableSubjects.KEY_ABBR);
+                dbHelper.subjects.getAll(SQLBaseTable.alphabetically(TableSubjects.KEY_ABBR));
         final List<String> abbrList =
                 dbHelper.subjects.getAllInColumn(TableSubjects.KEY_ABBR);
         final List<String> titleList =
@@ -219,7 +220,7 @@ public class SubjectAUDDialog extends BaseAUDDialog {
         //Query DB
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         final List<StudySubject> studySubjectList =
-                dbHelper.subjects.getAll(TableSubjects.KEY_ABBR);
+                dbHelper.subjects.getAll(SQLBaseTable.alphabetically(TableSubjects.KEY_ABBR));
         if (studySubjectList.isEmpty()) {
             showNotify(null, R.string.list_empty);
         }

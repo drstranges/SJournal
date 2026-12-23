@@ -15,7 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   encoding usual for the language.
 
 ### Fixed
+- Students, groups, subjects and class types are listed by the alphabet of the phone's language:
+  "Іваненко" was before "Андрієнко", "Çelik" after "Yılmaz". Students with the same last name are
+  listed by the first name.
 - Calendar sync on a phone in Turkish: "it-11" in an event is found for the group "IT-11".
+- The date of a class with a four-digit year, as in Polish, Turkish or Brazilian Portuguese, no
+  longer wraps in the column header: the year has two digits.
 
 ### Changed
 - Plain English for the backup and restore messages.

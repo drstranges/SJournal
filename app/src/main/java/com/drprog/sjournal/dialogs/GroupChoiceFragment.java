@@ -17,6 +17,7 @@ import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.TableGroups;
 import com.drprog.sjournal.db.entity.StudyGroup;
+import com.drprog.sjournal.db.utils.SQLBaseTable;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
 import com.drprog.sjournal.dialogs.utils.ChoicePanels;
@@ -97,7 +98,7 @@ public class GroupChoiceFragment extends DialogFragment implements DialogClickLi
      */
     private void showList() {
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        List<StudyGroup> allGroups = dbHelper.groups.getAll(TableGroups.KEY_CODE);
+        List<StudyGroup> allGroups = dbHelper.groups.getAll(SQLBaseTable.alphabetically(TableGroups.KEY_CODE));
         List<StudyGroup> current = showAll || (subjectId == null && classTypeId == null)
                 ? allGroups : dbHelper.groups.getAllWithCurrentClasses(subjectId, classTypeId);
         List<StudyGroup> groupList =

@@ -222,9 +222,9 @@
     <string name="menu_semester_select">Wybierz semestr</string>
     <string name="menu_semester_format">Semestr %1$d</string>
     <string name="dialog_semester_choice_title">Wybierz bieżący semestr</string>
-    <string name="menu_blank_type_summary">Podsumowanie</string>
+    <string name="menu_blank_type_summary">Wyniki</string>
     <string name="menu_blank_type_classes">Oceny</string>
-    <string name="dialog_sum_entry_add_title">Nowa kolumna podsumowania</string>
+    <string name="dialog_sum_entry_add_title">Nowa kolumna wyników</string>
     <string name="dialog_sum_entry_update_title">Edytuj kolumnę</string>
     <string name="dialog_sum_entry_delete_title">Usuń kolumnę</string>
     <string name="absent_num">Nieobecności</string>
@@ -300,10 +300,10 @@
     <string name="calendar_sync_no_access_title">Brak dostępu do kalendarza</string>
     <string name="calendar_sync_no_access_message">Synchronizacja z kalendarzem jest wyłączona. Android nie zapyta ponownie: zezwól na dostęp do kalendarza w ustawieniach aplikacji SJournal, w sekcji Uprawnienia.</string>
     <string name="calendar_sync_open_settings">Ustawienia</string>
-    <string name="preferences_header_blank_summary_summary">Format tabeli podsumowania</string>
-    <string name="preferences_header_blank_summary_title">Tabela podsumowania</string>
+    <string name="preferences_header_blank_summary_summary">Format tabeli wyników</string>
+    <string name="preferences_header_blank_summary_title">Tabela wyników</string>
     <string name="preference_blank_summary_show_cols_title">Średnie</string>
-    <string name="preference_blank_summary_show_cols_summary">Pokazuj w podsumowaniu kolumnę ze średnią</string>
+    <string name="preference_blank_summary_show_cols_summary">Pokazuj w wynikach kolumnę ze średnią</string>
     <string name="result_avg">Średnia</string>
     <string name="preference_edit_class_on_click_title">Edycja zajęć krótkim dotknięciem</string>
     <string name="preference_edit_class_on_click_summary">Włączone: zajęcia edytuje się dotknięciem, wyłączone: przytrzymaniem</string>
@@ -354,7 +354,7 @@
     <!-- The Help dialog, see HelpDialog -->
     <string name="help_title">Jak to działa</string>
     <string name="help_video">Obejrzyj film</string>
-    <string name="help_text"><![CDATA[<b>Dziennik</b> to grupa, przedmiot i rodzaj zajęć, np. EN-12, Fizyka, Lab.<br><br><b>1. Otwórz dziennik.</b> Wybierz grupę, przedmiot i rodzaj zajęć trzema przyciskami pod paskiem narzędzi. Nowe dodaje się na tych samych listach.<br><br><b>2. Dodaj studentów.</b> Dotknij „+” pod nazwiskami albo wklej całą listę skopiowaną z arkusza lub dokumentu: ⋮ → Studenci → Import…<br><br><b>3. Dodaj zajęcia.</b> Dotknij <img src="roll_call">, aby dodać dzisiejsze zajęcia i zaznaczyć nieobecnych. Albo dotknij „+” na końcu wiersza nagłówka, aby wybrać datę.<br><br><b>4. Wystawiaj oceny.</b> Dotknij komórki, aby wpisać ocenę, symbol lub nieobecność. Dotknij studenta lub zajęć, aby je edytować. W menu studenta można też ustawić go jako starostę, oznaczonego ★, albo ukryć studenta, który odszedł, od bieżącego semestru (we wcześniejszych semestrach pozostanie), lub studenta, który dołączył później, w semestrach wcześniejszych. Jeśli w Ustawieniach włączono „Otwieraj komórki tylko przytrzymaniem”, przytrzymaj komórkę.<br><br><b>5. Sprawdzaj średnie.</b> Dotknij <img src="summary">, aby zobaczyć podsumowanie z przedmiotu. Dotknij „+”, aby wybrać, które zajęcia się liczą, np. kolokwia lub laboratoria. Kolumny Suma i Średnia na końcu pokazują sumę i średnią każdego studenta. <img src="sheet"> wraca do ocen. Kolumna Końcowa to ocena za semestr: obliczana, dopóki nie dotkniesz jej i nie wystawisz ręcznie. <b>Oceny końcowe</b>, na liście rodzajów zajęć lub w ⋮, pokazują wszystkie semestry razem; dotknij tam „+”, aby dodać ocenę roczną, egzamin lub ocenę według skali.<br><br><b>6. Zachowaj kopię.</b> ⋮ → Baza danych → Kopia zapasowa zapisuje wszystkie dzienniki do pliku; Przywróć je odtwarza.]]></string>
+    <string name="help_text"><![CDATA[<b>Dziennik</b> to grupa, przedmiot i rodzaj zajęć, np. EN-12, Fizyka, Lab.<br><br><b>1. Otwórz dziennik.</b> Wybierz grupę, przedmiot i rodzaj zajęć trzema przyciskami pod paskiem narzędzi. Nowe dodaje się na tych samych listach.<br><br><b>2. Dodaj studentów.</b> Dotknij „+” pod nazwiskami albo wklej całą listę skopiowaną z arkusza lub dokumentu: ⋮ → Studenci → Import…<br><br><b>3. Dodaj zajęcia.</b> Dotknij <img src="roll_call">, aby dodać dzisiejsze zajęcia i zaznaczyć nieobecnych. Albo dotknij „+” na końcu wiersza nagłówka, aby wybrać datę.<br><br><b>4. Wystawiaj oceny.</b> Dotknij komórki, aby wpisać ocenę, symbol lub nieobecność. Dotknij studenta lub zajęć, aby je edytować. W menu studenta można też ustawić go jako starostę, oznaczonego ★, albo ukryć studenta, który odszedł, od bieżącego semestru (we wcześniejszych semestrach pozostanie), lub studenta, który dołączył później, w semestrach wcześniejszych. Jeśli w Ustawieniach włączono „Otwieraj komórki tylko przytrzymaniem”, przytrzymaj komórkę.<br><br><b>5. Sprawdzaj średnie.</b> Dotknij <img src="summary">, aby zobaczyć wyniki z przedmiotu. Dotknij „+”, aby wybrać, które zajęcia się liczą, np. kolokwia lub laboratoria. Kolumny Suma i Średnia na końcu pokazują sumę i średnią każdego studenta. <img src="sheet"> wraca do ocen. Kolumna Końcowa to ocena za semestr: obliczana, dopóki nie dotkniesz jej i nie wystawisz ręcznie. <b>Oceny końcowe</b>, na liście rodzajów zajęć lub w ⋮, pokazują wszystkie semestry razem; dotknij tam „+”, aby dodać ocenę roczną, egzamin lub ocenę według skali.<br><br><b>6. Zachowaj kopię.</b> ⋮ → Baza danych → Kopia zapasowa zapisuje wszystkie dzienniki do pliku; Przywróć je odtwarza.]]></string>
     <!-- The journal tabs under the choice bar, see JournalTabs -->
     <string name="journal_tabs">Karty dzienników</string>
     <string name="journal_tabs_list">Dzienniki w tym semestrze</string>
@@ -365,7 +365,7 @@
     <string name="rule_otherwise_title">Punkty, gdy żadna reguła nie pasuje</string>
     <string name="sum_entry_rules_hint">Punkty daje pierwsza pasująca reguła.</string>
     <string name="sum_entry_absences_need_rules">Liczba nieobecności to nie punkty: aby ją uwzględnić, dodaj regułę, np. [ &gt; 3 ] ⇒ 0.</string>
-    <string name="sum_entry_help_title">Jak działa podsumowanie</string>
+    <string name="sum_entry_help_title">Jak działają wyniki</string>
     <string name="sum_entry_help_text"><![CDATA[<b>Kolumna</b> bierze komórki jednych zajęć: wybierz rodzaj zajęć, a potem zajęcia. Albo wybierz „Nieobecności”, aby policzyć, ile zajęć opuścił każdy student, jednego rodzaju lub wszystkich.<br><br><b>Reguły</b> zamieniają komórkę na punkty. Są sprawdzane od góry, a punkty daje pierwsza pasująca. <b>W innym razie</b> jest zawsze na końcu: to punkty za komórkę, do której nie pasuje żadna reguła, także pustą lub z nieobecnością. Usuń ją przyciskiem ✕, aby pominąć takie komórki: nie dadzą wtedy punktów i nie obniżą średniej.<br><br><b>Do pustej komórki lub nieobecności</b> pasują tylko reguły tekstowe, np. [ ≠ + ] lub [ = %1$s ], a nie reguła z liczbą.<br><br><b>Do oceny</b> pasuje też reguła tekstowa z ≠: 5 to nie „+”, więc [ ≠ + ] daje jej punkty. Reguły dla ocen dodaj przed taką regułą.<br><br><b>Bez reguł</b> ocena liczy się bez zmian. Liczba nieobecności bez reguł jest pokazywana, ale się nie liczy.<br><br><b>Suma</b> to suma punktów studenta, a <b>Średnia</b> to średnia z komórek z punktami. „Nie uwzględniaj w sumie” pokazuje kolumnę, ale jej nie liczy.<br><br><b>Przykład: 100 punktów</b><br>• Kolokwium 1 i 2: [ ≥ 5 ] ⇒ 40, [ ≥ 3 ] ⇒ 25, w innym razie ⇒ 0<br>• Referat: [ = + ] ⇒ 10, w innym razie ⇒ 0 (brak referatu to też 0)<br>• Nieobecności: [ ≤ 3 ] ⇒ 10, w innym razie ⇒ 0]]></string>
     <string name="rating_tile_summary">Punkty i średnie</string>
     <string name="error_points_invalid">Punkty muszą być liczbą całkowitą</string>
@@ -423,7 +423,7 @@
     <string name="final_column_delete_used">Na jej podstawie obliczane są: %1$s. Będą obliczane bez niej.</string>
     <string name="final_year_semesters">Które semestry tworzą rok?</string>
     <string name="final_set_exists">Te kolumny są już w tabeli</string>
-    <string name="final_points_message">Oceną za semestr %1$d będzie suma punktów (Suma) zamiast średniej, także w podsumowaniu. Kolumny podsumowania tego semestru powinny dawać punkty, np. do 60 przed egzaminem za 40.</string>
+    <string name="final_points_message">Oceną za semestr %1$d będzie suma punktów (Suma) zamiast średniej, także w wynikach. Kolumny wyników tego semestru powinny dawać punkty, np. do 60 przed egzaminem za 40.</string>
     <!-- The marks of the picker until the user sets their own: as usual in schools there -->
     <string name="mark_scale_set_default">1,2,3,4,5,6</string>
     <!-- Of the "encoding" array: what a spreadsheet saves a CSV file in there -->

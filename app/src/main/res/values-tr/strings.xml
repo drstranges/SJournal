@@ -222,9 +222,9 @@
     <string name="menu_semester_select">Dönem seç</string>
     <string name="menu_semester_format">%1$d. dönem</string>
     <string name="dialog_semester_choice_title">Geçerli dönemi seçin</string>
-    <string name="menu_blank_type_summary">Değerlendirme</string>
+    <string name="menu_blank_type_summary">Özet</string>
     <string name="menu_blank_type_classes">Not çizelgesi</string>
-    <string name="dialog_sum_entry_add_title">Yeni değerlendirme sütunu</string>
+    <string name="dialog_sum_entry_add_title">Yeni özet sütunu</string>
     <string name="dialog_sum_entry_update_title">Sütunu düzenle</string>
     <string name="dialog_sum_entry_delete_title">Sütunu sil</string>
     <string name="absent_num">Devamsızlıklar</string>
@@ -300,10 +300,10 @@
     <string name="calendar_sync_no_access_title">Takvime erişim yok</string>
     <string name="calendar_sync_no_access_message">Takvimle eşitleme kapalı. Android bir daha sormayacak: SJournal ayarlarında, İzinler bölümünde takvime izin verin.</string>
     <string name="calendar_sync_open_settings">Ayarlar</string>
-    <string name="preferences_header_blank_summary_summary">Değerlendirme çizelgesinin biçimi</string>
-    <string name="preferences_header_blank_summary_title">Değerlendirme çizelgesi</string>
+    <string name="preferences_header_blank_summary_summary">Özet çizelgesinin biçimi</string>
+    <string name="preferences_header_blank_summary_title">Özet çizelgesi</string>
     <string name="preference_blank_summary_show_cols_title">Ortalamalar</string>
-    <string name="preference_blank_summary_show_cols_summary">Değerlendirmede ortalama sütununu göster</string>
+    <string name="preference_blank_summary_show_cols_summary">Özette ortalama sütununu göster</string>
     <string name="result_avg">Ort.</string>
     <string name="preference_edit_class_on_click_title">Oturumu dokununca düzenle</string>
     <string name="preference_edit_class_on_click_summary">Açıksa dokununca, kapalıysa uzun basınca düzenlenir</string>
@@ -354,7 +354,7 @@
     <!-- The Help dialog, see HelpDialog -->
     <string name="help_title">Nasıl çalışır</string>
     <string name="help_video">Videoyu izle</string>
-    <string name="help_text"><![CDATA[<b>Çizelge</b>, bir grup, bir ders ve bir ders türünden oluşur, ör. EN-12, Fizik, Laboratuvar.<br><br><b>1. Bir çizelge açın.</b> Araç çubuğunun altındaki üç düğmeyle grubu, dersi ve ders türünü seçin. Yenileri de aynı listelerden eklenir.<br><br><b>2. Öğrencileri ekleyin.</b> Adların altındaki “+” işaretine dokunun veya bir elektronik tablodan ya da belgeden kopyaladığınız listenin tamamını yapıştırın: ⋮ → Öğrenciler → İçe aktar…<br><br><b>3. Oturum ekleyin.</b> Bugünkü oturumu eklemek ve gelmeyenleri işaretlemek için <img src="roll_call"> simgesine dokunun. Tarihi seçmek için ise başlık satırının sonundaki “+” işaretine dokunun.<br><br><b>4. Not verin.</b> Not, simge veya devamsızlık girmek için hücreye dokunun. Düzenlemek için öğrenciye veya oturuma dokunun. Öğrencinin menüsünden onu ★ ile gösterilen grup temsilcisi yapabilir, ayrılan bir öğrenciyi geçerli dönemden itibaren (önceki dönemlerde kalır) veya sonradan katılan bir öğrenciyi önceki dönemlerde gizleyebilirsiniz. Ayarlar’da “Hücreleri yalnızca uzun basınca aç” açıksa uzun basın.<br><br><b>5. Ortalamaları görün.</b> Dersin değerlendirmesi için <img src="summary"> simgesine dokunun. Hangi oturumların, ör. sınavların veya laboratuvarların sayılacağını seçmek için “+” işaretine dokunun. Sondaki Sonuç ve Ort. sütunları her öğrencinin toplamını ve ortalamasını gösterir. <img src="sheet"> sizi notlara geri götürür. Dönem sonu sütunu dönemin notudur: dokunup elle girene kadar hesaplanır. Ders türleri listesindeki veya ⋮ menüsündeki <b>Dönem sonu notları</b> tüm dönemleri birlikte gösterir; yıl sonu notu, sınav veya ölçeğe göre not eklemek için orada “+” işaretine dokunun.<br><br><b>6. Yedek alın.</b> ⋮ → Veritabanı → Yedekle tüm çizelgeleri bir dosyaya kaydeder; Geri yükle onları geri getirir.]]></string>
+    <string name="help_text"><![CDATA[<b>Çizelge</b>, bir grup, bir ders ve bir ders türünden oluşur, ör. EN-12, Fizik, Laboratuvar.<br><br><b>1. Bir çizelge açın.</b> Araç çubuğunun altındaki üç düğmeyle grubu, dersi ve ders türünü seçin. Yenileri de aynı listelerden eklenir.<br><br><b>2. Öğrencileri ekleyin.</b> Adların altındaki “+” işaretine dokunun veya bir elektronik tablodan ya da belgeden kopyaladığınız listenin tamamını yapıştırın: ⋮ → Öğrenciler → İçe aktar…<br><br><b>3. Oturum ekleyin.</b> Bugünkü oturumu eklemek ve gelmeyenleri işaretlemek için <img src="roll_call"> simgesine dokunun. Tarihi seçmek için ise başlık satırının sonundaki “+” işaretine dokunun.<br><br><b>4. Not verin.</b> Not, simge veya devamsızlık girmek için hücreye dokunun. Düzenlemek için öğrenciye veya oturuma dokunun. Öğrencinin menüsünden onu ★ ile gösterilen grup temsilcisi yapabilir, ayrılan bir öğrenciyi geçerli dönemden itibaren (önceki dönemlerde kalır) veya sonradan katılan bir öğrenciyi önceki dönemlerde gizleyebilirsiniz. Ayarlar’da “Hücreleri yalnızca uzun basınca aç” açıksa uzun basın.<br><br><b>5. Ortalamaları görün.</b> Dersin özeti için <img src="summary"> simgesine dokunun. Hangi oturumların, ör. sınavların veya laboratuvarların sayılacağını seçmek için “+” işaretine dokunun. Sondaki Sonuç ve Ort. sütunları her öğrencinin toplamını ve ortalamasını gösterir. <img src="sheet"> sizi notlara geri götürür. Dönem sonu sütunu dönemin notudur: dokunup elle girene kadar hesaplanır. Ders türleri listesindeki veya ⋮ menüsündeki <b>Dönem sonu notları</b> tüm dönemleri birlikte gösterir; yıl sonu notu, sınav veya ölçeğe göre not eklemek için orada “+” işaretine dokunun.<br><br><b>6. Yedek alın.</b> ⋮ → Veritabanı → Yedekle tüm çizelgeleri bir dosyaya kaydeder; Geri yükle onları geri getirir.]]></string>
     <!-- The journal tabs under the choice bar, see JournalTabs -->
     <string name="journal_tabs">Çizelge sekmeleri</string>
     <string name="journal_tabs_list">Bu dönemin çizelgeleri</string>
@@ -365,7 +365,7 @@
     <string name="rule_otherwise_title">Hiçbir kural uymadığında puan</string>
     <string name="sum_entry_rules_hint">Puanı, uyan ilk kural verir.</string>
     <string name="sum_entry_absences_need_rules">Devamsızlık sayısı puan değildir: sayılması için bir kural ekleyin, ör. [ &gt; 3 ] ⇒ 0.</string>
-    <string name="sum_entry_help_title">Değerlendirme nasıl hesaplanır</string>
+    <string name="sum_entry_help_title">Özet nasıl hesaplanır</string>
     <string name="sum_entry_help_text"><![CDATA[<b>Bir sütun</b> tek bir oturumun hücrelerini alır: önce ders türünü, sonra oturumu seçin. Ya da her öğrencinin bir ders türünde veya tümünde kaç oturuma gelmediğini saymak için “Devamsızlıklar” seçeneğini kullanın.<br><br><b>Kurallar</b> hücreyi puana çevirir. Yukarıdan aşağıya denenir ve puanı uyan ilk kural verir. <b>Aksi hâlde</b> her zaman sondadır: boş hücreler ve devamsızlıklar dahil, hiçbir kuralın uymadığı hücrenin puanıdır. Bu hücreleri dışarıda bırakmak için onu ✕ ile kaldırın: o zaman puan vermezler ve ortalamayı düşürmezler.<br><br><b>Boş hücreye veya devamsızlığa</b> yalnızca metin kuralları uyar, ör. [ ≠ + ] veya [ = %1$s ]; sayılı kurallar uymaz.<br><br><b>Nota</b> ≠ içeren metin kuralı da uyar: 85, “+” değildir, bu yüzden [ ≠ + ] ona puan verir. Not kurallarını böyle bir kuraldan önce ekleyin.<br><br><b>Kural yoksa</b> not olduğu gibi sayılır. Kuralsız devamsızlık sayısı gösterilir ama hesaba katılmaz.<br><br><b>Sonuç</b> öğrencinin puanlarının toplamıdır, <b>Ort.</b> ise puanlı hücrelerin ortalamasıdır. “Sonuca katma” sütunu gösterir ama hesaba katmaz.<br><br><b>Örnek: 100 puan</b><br>• 1. ve 2. sınav: [ ≥ 85 ] ⇒ 40, [ ≥ 60 ] ⇒ 25, aksi hâlde ⇒ 0<br>• Ödev: [ = + ] ⇒ 10, aksi hâlde ⇒ 0 (ödev yoksa da 0)<br>• Devamsızlıklar: [ ≤ 3 ] ⇒ 10, aksi hâlde ⇒ 0]]></string>
     <string name="rating_tile_summary">Puanlar ve ortalamalar</string>
     <string name="error_points_invalid">Puan tam sayı olmalıdır</string>
@@ -423,7 +423,7 @@
     <string name="final_column_delete_used">Bu sütundan hesaplananlar: %1$s. Artık onsuz hesaplanacaklar.</string>
     <string name="final_year_semesters">Yıl hangi dönemlerden oluşuyor?</string>
     <string name="final_set_exists">Bu sütunlar tabloda zaten var</string>
-    <string name="final_points_message">%1$d. dönemin notu, değerlendirmede de, ortalama yerine puanların toplamı (Sonuç) olacak. O dönemin değerlendirme sütunları puan vermelidir, ör. 40 puanlık sınavdan önce en fazla 60.</string>
+    <string name="final_points_message">%1$d. dönemin notu, özette de, ortalama yerine puanların toplamı (Sonuç) olacak. O dönemin özet sütunları puan vermelidir, ör. 40 puanlık sınavdan önce en fazla 60.</string>
     <!-- The marks of the picker until the user sets their own: as usual in schools there -->
     <string name="mark_scale_set_default">0,10,20,30,40,45,50,55,60,65,70,75,80,85,90,95,100</string>
     <!-- Of the "encoding" array: what a spreadsheet saves a CSV file in there -->

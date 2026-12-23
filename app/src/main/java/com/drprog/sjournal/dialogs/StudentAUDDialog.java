@@ -29,6 +29,7 @@ import com.drprog.sjournal.db.TableGroups;
 import com.drprog.sjournal.db.TableStudents;
 import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyGroup;
+import com.drprog.sjournal.db.utils.SQLBaseTable;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.RunUtils;
@@ -436,7 +437,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
             }
         });
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        allGroupsList = dbHelper.groups.getAll(TableGroups.KEY_CODE);
+        allGroupsList = dbHelper.groups.getAll(SQLBaseTable.alphabetically(TableGroups.KEY_CODE));
         checkedItems = new boolean[allGroupsList.size()];
 
         List<String> var = dbHelper.groups.getAllInColumn(TableGroups.KEY_CODE);
@@ -519,7 +520,7 @@ public class StudentAUDDialog extends BaseAUDDialog {
         View emptyView = rootView.findViewById(R.id.empty);
         listView.setEmptyView(emptyView);
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        final List<Student> studentList = dbHelper.students.getAll(TableStudents.KEY_NAME_LAST);
+        final List<Student> studentList = dbHelper.students.getAll(SQLBaseTable.alphabetically(TableStudents.KEY_NAME_LAST));
         ArrayAdapter<Student> adapter =
                 new ArrayAdapter<Student>(getActivity(), R.layout.item_list, studentList);
         if (getDialog() != null) {

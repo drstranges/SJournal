@@ -1,5 +1,7 @@
 package com.drprog.sjournal.e2e;
 
+import android.os.SystemClock;
+
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.BySelector;
@@ -63,7 +65,7 @@ public class CalendarSyncTest {
         permissionButton("permission_deny.*button").click();
         teacher.device.waitForIdle();
 
-        assertFalse(syncOn());
+        assertTrue("sync is off", waitUntilSyncIsOff());
         assertEquals("IT-11  |  Math - Math  |  Lab", teacher.topic());
         teacher.relaunch();
         assertFalse("not asked again", teacher.device.wait(
@@ -79,6 +81,13 @@ public class CalendarSyncTest {
 
     private static BySelector permissionDialog() {
         return By.pkg(Pattern.compile(".*permissioncontroller"));
+    }
+
+    /** Android tells the app the answer some time after its dialog has closed. */
+    private boolean waitUntilSyncIsOff() {
+        long end = SystemClock.uptimeMillis() + TIMEOUT;
+        while (syncOn() && SystemClock.uptimeMillis() < end) SystemClock.sleep(50);
+        return !syncOn();
     }
 
     private boolean syncOn() {

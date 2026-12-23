@@ -17,6 +17,7 @@ import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.TableClassTypes;
 import com.drprog.sjournal.db.entity.StudyClassType;
+import com.drprog.sjournal.db.utils.SQLBaseTable;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
 import com.drprog.sjournal.dialogs.utils.ChoicePanels;
@@ -145,7 +146,7 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
      */
     private void showList() {
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        List<StudyClassType> allClassTypes = dbHelper.classTypes.getAll(TableClassTypes.KEY_ABBR);
+        List<StudyClassType> allClassTypes = dbHelper.classTypes.getAll(SQLBaseTable.alphabetically(TableClassTypes.KEY_ABBR));
         List<StudyClassType> current = showAll || (subjectId == null && groupId == null)
                 ? allClassTypes : dbHelper.classTypes.getAllWithCurrentClasses(subjectId, groupId);
         classTypeList = new ArrayList<StudyClassType>(current.isEmpty() ? allClassTypes : current);
