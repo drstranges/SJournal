@@ -14,6 +14,7 @@ import com.drprog.sjournal.db.utils.DataCheck;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Created by Romka on 30.08.2014.
@@ -134,8 +135,14 @@ public class CalendarSyncUtils {
      */
     static boolean containsWord(String text, String word) {
         if (text == null || word == null || word.isEmpty()) return false;
-        String lowerText = text.toLowerCase();
-        String lowerWord = word.toLowerCase();
+        // In Turkish "I" is "ı" in lower case, but a code such as "IT-11" may be typed "it-11"
+        return containsWord(text, word, Locale.getDefault())
+                || containsWord(text, word, Locale.ROOT);
+    }
+
+    private static boolean containsWord(String text, String word, Locale locale) {
+        String lowerText = text.toLowerCase(locale);
+        String lowerWord = word.toLowerCase(locale);
         int from = 0;
         int index;
         while ((index = lowerText.indexOf(lowerWord, from)) >= 0) {

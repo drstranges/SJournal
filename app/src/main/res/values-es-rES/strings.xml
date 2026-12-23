@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spain: sobresaliente, notable, aprobado, suspenso. The other strings are in values-es -->
+    <string name="final_scale_100">90|SB\n70|NT\n50|AP\n|SS</string>
+</resources>

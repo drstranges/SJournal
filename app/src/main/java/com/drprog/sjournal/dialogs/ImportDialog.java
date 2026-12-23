@@ -39,6 +39,7 @@ import com.drprog.sjournal.utils.RunUtils;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -61,7 +62,8 @@ public class ImportDialog extends BaseDialogFragment {
     private Long argGroupId;
     private Long selectedGroupId;
     private Uri fileUri;
-    private int encodingPos;
+    /** In the "encoding" array; -1 until the dialog is first shown. */
+    private int encodingPos = -1;
     /** Only the latest reading of the list is shown. */
     private int readingNumber;
     /** A file is being read: its text will replace the text box's, which is locked meanwhile. */
@@ -146,10 +148,13 @@ public class ImportDialog extends BaseDialogFragment {
         super.onActivityCreated(savedInstanceState);
         setRetainInstance(true);
 
+        String[] encodings = getActivity().getResources().getStringArray(R.array.encoding);
+        if (encodingPos < 0) {
+            encodingPos = Math.max(0, Arrays.asList(encodings)
+                    .indexOf(getString(R.string.import_encoding_default)));
+        }
         ArrayAdapter<String> adapterEncoding =
-                new ArrayAdapter<String>(getActivity(), R.layout.item_spinner_plain,
-                                         getActivity().getResources()
-                                                 .getStringArray(R.array.encoding));
+                new ArrayAdapter<String>(getActivity(), R.layout.item_spinner_plain, encodings);
         adapterEncoding.setDropDownViewResource(R.layout.item_spinner_plain);
         spinnerEncoding.setAdapter(adapterEncoding);
         spinnerEncoding.setSelection(encodingPos);
