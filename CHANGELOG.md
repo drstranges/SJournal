@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-23
+
+Version code 38. Seven more languages, with the marks and absences usual there; lists in the
+order of the phone's alphabet.
+
 ### Added
 - Spanish, Portuguese (Brazilian), Polish, Turkish, Indonesian, Kazakh and Uzbek.
 - In these languages the mark scale, the absence symbol, the class types and the ready scales of
@@ -231,7 +236,8 @@ Version code 32.
 ### Fixed
 - Layout on Android 15+: content is no longer hidden behind the top bar.
 
-[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.13.0...develop
+[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.14.0...develop
+[0.14.0]: https://github.com/drstranges/SJournal/releases/tag/v0.14.0
 [0.13.0]: https://github.com/drstranges/SJournal/releases/tag/v0.13.0
 [0.12.0]: https://github.com/drstranges/SJournal/releases/tag/v0.12.0
 [0.11.0]: https://github.com/drstranges/SJournal/releases/tag/v0.11.0
