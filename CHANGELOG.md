@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- Help opens the new video lessons, a playlist in English, Russian or Ukrainian, instead of the
+  video of 2014.
+
 ## [0.14.0] - 2026-12-23
 
 Version code 38. Seven more languages, with the marks and absences usual there; lists in the

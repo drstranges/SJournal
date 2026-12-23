@@ -17,12 +17,10 @@ import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.RunUtils;
 
 /**
- * "How it works": the steps from an empty app to marks and averages, and the video. The text
+ * "How it works": the steps from an empty app to marks and averages, and the videos. The text
  * shows the toolbar icons themselves (`<img src="...">`): on a phone the toolbar has no labels.
  */
 public class HelpDialog extends DialogFragment {
-    private static final String VIDEO_URL = "https://youtu.be/-w-cBqfNT-I";
-
     public static HelpDialog newInstance() {
         return new HelpDialog();
     }
@@ -34,7 +32,7 @@ public class HelpDialog extends DialogFragment {
                 .setTitle(R.string.help_title)
                 .setMessage(fromHtml(builder.getContext(), getString(R.string.help_text)))
                 .setPositiveButton(R.string.close, null)
-                .setNeutralButton(R.string.help_video, (d, which) -> openVideo())
+                .setNeutralButton(R.string.help_video, (d, which) -> openVideos())
                 .create();
     }
 
@@ -70,9 +68,10 @@ public class HelpDialog extends DialogFragment {
         }
     }
 
-    private void openVideo() {
+    private void openVideos() {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(VIDEO_URL)));
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                                     Uri.parse(getString(R.string.help_video_url))));
         } catch (ActivityNotFoundException e) {
             RunUtils.showToast(getActivity(), R.string.error);
         }
