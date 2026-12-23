@@ -428,4 +428,8 @@
     <string name="final_year_semesters">Год — это какие семестры?</string>
     <string name="final_set_exists">Эти колонки уже есть в таблице</string>
     <string name="final_points_message">Оценкой за %1$d семестр станет сумма баллов (Результат) вместо среднего, в рейтинге тоже. Колонки рейтинга этого семестра должны давать баллы, например до 60 перед экзаменом на 40.</string>
+    <!-- The marks of the picker until the user sets their own: as usual in schools there -->
+    <string name="mark_scale_set_default">1,2,3,4,5,6,7,8,9,10,11,12</string>
+    <!-- Of the "encoding" array: what a spreadsheet saves a CSV file in there -->
+    <string name="import_encoding_default">Windows-1251</string>
 </resources>

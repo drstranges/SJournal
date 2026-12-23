@@ -65,6 +65,14 @@ public abstract class SQLBaseTable<T> {
         return res;
     }
 
+    /**
+     * To order by the alphabet of the phone's language, as "І" after "И" or "Ç" after "C": plain
+     * order is by the characters' codes. What the alphabet takes for equal is then in that one.
+     */
+    public static String alphabetically(String column) {
+        return column + " collate localized, " + column;
+    }
+
     public List<T> getAll(String orderBy) {
         //List<T> itemList = new ArrayList<T>();
         Cursor cur = sqlDatabase.query(

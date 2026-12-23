@@ -165,10 +165,10 @@
     <string name="menu_database">Database</string>
     <string name="menu_database_export">Backup</string>
     <string name="menu_database_restore">Restore</string>
-    <string name="db_save_ok">Saved!</string>
+    <string name="db_save_ok">Backup saved</string>
     <string name="error_ext_storage_not_writable">Error!\nExternal Storage not found!</string>
-    <string name="dialog_database_restore_title">Caution!</string>
-    <string name="dialog_database_restore_message">You are going to restore DB from file. Your current data will be lost and replaced by selected DB file! Continue?</string>
+    <string name="dialog_database_restore_title">Restore from a backup?</string>
+    <string name="dialog_database_restore_message">All journals now in the app will be replaced by the ones from the backup file. This cannot be undone.</string>
     <string name="dialog_database_backup_list_empty">Backup files not found…</string>
     <string name="menu_import">Import…</string>
     <string name="do_import">Import</string>
@@ -314,7 +314,7 @@
 
     <string name="toast_blank_not_selected">Select blank firstly.</string>
     <string name="toast_blank_export_success">Saved!</string>
-    <string name="toast_db_restored_successfully">Database restored successfully!</string>
+    <string name="toast_db_restored_successfully">Backup restored</string>
     <string name="toast_db_restore_error">Error! Can\'t restore database from selected file!</string>
     <string name="close">Close</string>
 
@@ -425,4 +425,8 @@
     <string name="final_year_semesters">The year is which semesters?</string>
     <string name="final_set_exists">These columns are already in the table</string>
     <string name="final_points_message">The grade of semester %1$d will be the sum of its points (Results) instead of the average, in the Rating too. The columns of its Rating should give points, e.g. up to 60 before an exam of 40.</string>
+    <!-- The marks of the picker until the user sets their own: as usual in schools there -->
+    <string name="mark_scale_set_default">1,2,3,4,5,6,7,8,9,10,11,12</string>
+    <!-- Of the "encoding" array: what a spreadsheet saves a CSV file in there -->
+    <string name="import_encoding_default">Windows-1251</string>
 </resources>

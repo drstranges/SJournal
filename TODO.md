@@ -1,8 +1,8 @@
 # SJournal TODO
 
 Open items by priority, then the items that are done. Item numbers stay the same when an item
-moves. Sources: the code review of 2026-12-04 (1.x–4.x), user requests (5.x), and
-Google Play reviews up to 2026-12-06 (7.x). Code paths are relative to
+moves. Sources: the code review of 2026-12-04 (1.x–4.x), user requests (5.x),
+Google Play reviews up to 2026-12-06 (7.x), and new languages (8.x). Code paths are relative to
 `app/src/main/java/com/drprog/sjournal/`.
 
 Priorities:
@@ -18,6 +18,13 @@ None open.
 
 - [ ] 7.8 Tutorial video: `youtu.be/-w-cBqfNT-I`, linked in Play replies, still plays
       (checked 2026-12-15); record a new one for the current interface.
+
+- [ ] 8.2 Decimal marks, e.g. 7.5 (Brazil, Mexico, Spain), 4.5 (Poland) or 6.3 (Chile, Colombia).
+      A mark is a whole number (`Marks.Mark` is an integer, the picker and the scale setting take
+      digits only), and so are the points of a rule, the sums and the final grade. Needs a DB
+      version. A mark typed as a symbol ("7.5") shows but isn't counted.
+- [ ] 8.3 Students with one name, common in Indonesia: the first name is required in the student
+      dialog, and the list import skips a line without one.
 
 ## P3
 
@@ -219,3 +226,9 @@ Probably done already; check and close.
       adds today's class with the absentees.
 - [x] 7.22 A student without a middle name is added; an empty middle name is stored as none
       (`StudentsUseCaseTest.middleName_mayBeLeftOut_butNotStartWithASpace`).
+
+### 8. Languages
+
+- [x] 8.1 Spanish, Portuguese, Polish, Turkish, Indonesian, Kazakh and Uzbek, with the mark scale,
+      absence symbol, class types and final grade scales of the country
+      (`preferences/RegionalDefaults.java` keeps the old ones for those who had the app before).

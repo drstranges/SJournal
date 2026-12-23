@@ -5,6 +5,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-23
+
+Version code 38. Seven more languages, with the marks and absences usual there; lists in the
+order of the phone's alphabet.
+
+### Added
+- Spanish, Portuguese (Brazilian), Polish, Turkish, Indonesian, Kazakh and Uzbek.
+- In these languages the mark scale, the absence symbol, the class types and the ready scales of
+  final grades start as is usual in the country, e.g. marks 1 to 6 and "nb" in Polish. Spanish
+  has scales of its own for Chile, Colombia, Peru and Venezuela, Portuguese for Portugal. Someone
+  who already uses the app keeps the scale and the symbol they had.
+- The list import reads Windows-1250, Windows-1252 and Windows-1254 files, and starts with the
+  encoding usual for the language.
+
+### Fixed
+- Students, groups, subjects and class types are listed by the alphabet of the phone's language:
+  "Іваненко" was before "Андрієнко", "Çelik" after "Yılmaz". Students with the same last name are
+  listed by the first name.
+- Calendar sync on a phone in Turkish: "it-11" in an event is found for the group "IT-11".
+- The date of a class with a four-digit year, as in Polish, Turkish or Brazilian Portuguese, no
+  longer wraps in the column header: the year has two digits.
+
+### Changed
+- Plain English for the backup and restore messages.
+
 ## [0.13.0] - 2026-12-23
 
 Version code 37. Final grades of a semester and a table of them for every semester; hiding
@@ -211,7 +236,8 @@ Version code 32.
 ### Fixed
 - Layout on Android 15+: content is no longer hidden behind the top bar.
 
-[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.13.0...develop
+[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.14.0...develop
+[0.14.0]: https://github.com/drstranges/SJournal/releases/tag/v0.14.0
 [0.13.0]: https://github.com/drstranges/SJournal/releases/tag/v0.13.0
 [0.12.0]: https://github.com/drstranges/SJournal/releases/tag/v0.12.0
 [0.11.0]: https://github.com/drstranges/SJournal/releases/tag/v0.11.0

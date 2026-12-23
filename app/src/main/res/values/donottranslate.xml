@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <string name="mark_scale_set_default" translatable="false">1,2,3,4,5,6,7,8,9,10,11,12</string>
     <string name="symbol_set_default" translatable="false">+,-,*,?,!,%,#,@</string>
     <string name="three_dots" translatable="false">…</string>
     
@@ -22,6 +21,9 @@
 
     <string-array name="encoding" >
         <item>Windows-1251</item>
+        <item>Windows-1250</item>
+        <item>Windows-1252</item>
+        <item>Windows-1254</item>
         <item tools:ignore="TypographyDashes">ISO-8859-1</item>
         <item>US-ASCII</item>
         <item>UTF-8</item>

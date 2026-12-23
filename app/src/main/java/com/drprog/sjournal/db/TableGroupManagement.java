@@ -4,6 +4,8 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import com.drprog.sjournal.db.utils.SQLBaseTable;
+
 /**
  * Created by Romka on 09.07.2014.
  */
@@ -103,7 +105,8 @@ public class TableGroupManagement {
                 + " as table2 on table1." + TableStudents.KEY_ID + " = table2." +
                 TableGroupManagement.KEY_STUDENT_ID
                 + " where table2." + TableGroupManagement.KEY_GROUP_ID + " = ?" + condition
-                + " order by table1." + TableStudents.KEY_NAME_LAST;
+                + " order by " + SQLBaseTable.alphabetically("table1." + TableStudents.KEY_NAME_LAST)
+                + ", " + SQLBaseTable.alphabetically("table1." + TableStudents.KEY_NAME_FIRST);
         return db.rawQuery(sqlQ, new String[]{String.valueOf(groupId)});
     }
 

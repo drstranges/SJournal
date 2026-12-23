@@ -18,6 +18,7 @@ import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.TableGroups;
 import com.drprog.sjournal.db.entity.Student;
 import com.drprog.sjournal.db.entity.StudyGroup;
+import com.drprog.sjournal.db.utils.SQLBaseTable;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.Constants;
@@ -124,7 +125,7 @@ public class GroupAUDDialog extends BaseAUDDialog {
         viewGroupNew.setHint(R.string.dialog_group_update_hint);
         //Query DB
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        final List<StudyGroup> groupList = dbHelper.groups.getAll(TableGroups.KEY_CODE);
+        final List<StudyGroup> groupList = dbHelper.groups.getAll(SQLBaseTable.alphabetically(TableGroups.KEY_CODE));
         final List<String> codeList = dbHelper.groups.getAllInColumn(TableGroups.KEY_CODE);
         if (groupList.isEmpty()) {
             showNotify(null, R.string.list_empty);
@@ -204,7 +205,7 @@ public class GroupAUDDialog extends BaseAUDDialog {
         checkBox.setText(R.string.dialog_group_delete_with_students);
         //Query DB
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        final List<StudyGroup> groupList = dbHelper.groups.getAll(TableGroups.KEY_CODE);
+        final List<StudyGroup> groupList = dbHelper.groups.getAll(SQLBaseTable.alphabetically(TableGroups.KEY_CODE));
         if (groupList.isEmpty()) {
             showNotify(null, R.string.list_empty);
         }

@@ -17,6 +17,7 @@ import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.TableClassTypes;
 import com.drprog.sjournal.db.TableClasses;
 import com.drprog.sjournal.db.entity.StudyClassType;
+import com.drprog.sjournal.db.utils.SQLBaseTable;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.utils.Constants;
@@ -135,7 +136,7 @@ public class ClassTypeAUDDialog extends BaseAUDDialog {
         //Query DB
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         final List<StudyClassType> studyClassTypeList =
-                dbHelper.classTypes.getAll(TableClassTypes.KEY_ABBR);
+                dbHelper.classTypes.getAll(SQLBaseTable.alphabetically(TableClassTypes.KEY_ABBR));
         final List<String> abbrList =
                 dbHelper.classTypes.getAllInColumn(TableClassTypes.KEY_ABBR);
         final List<String> titleList =
@@ -222,7 +223,7 @@ public class ClassTypeAUDDialog extends BaseAUDDialog {
         //Query DB
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
         final List<StudyClassType> studyClassTypesList =
-                dbHelper.classTypes.getAll(TableClassTypes.KEY_ABBR);
+                dbHelper.classTypes.getAll(SQLBaseTable.alphabetically(TableClassTypes.KEY_ABBR));
         if (studyClassTypesList.isEmpty()) {
             showNotify(null, R.string.list_empty);
         }

@@ -13,7 +13,9 @@ import com.drprog.sjournal.db.entity.StudyMark;
 import com.drprog.sjournal.db.prefs.Dimensions;
 import com.drprog.sjournal.preferences.PrefsManager;
 
+import java.text.DateFormat;
 import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
@@ -48,13 +50,21 @@ class ClassColumns implements BlankColumns {
         return new StudyMark(studentId, classId, StudyMark.TYPE_NO_MARK);
     }
 
+    /**
+     * The date as the phone writes it, with two digits of the year: "01.09.2026", as in Polish or
+     * Turkish, doesn't fit a column.
+     */
     static String formatDate(Context context, String dateToFormat) {
         String finalDateTime = "";
         if (dateToFormat != null) {
             try {
                 Date date = TableClasses.dateFormat.parse(dateToFormat);
-                finalDateTime =
-                        android.text.format.DateFormat.getDateFormat(context).format(date);
+                DateFormat format = android.text.format.DateFormat.getDateFormat(context);
+                if (format instanceof SimpleDateFormat) {
+                    SimpleDateFormat simple = (SimpleDateFormat) format;
+                    simple.applyPattern(simple.toPattern().replaceAll("y+", "yy"));
+                }
+                finalDateTime = format.format(date);
             } catch (ParseException e) {
                 e.printStackTrace();
             }

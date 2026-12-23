@@ -9,6 +9,8 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.WindowInsets;
 
+import com.drprog.sjournal.preferences.RegionalDefaults;
+
 public class App extends Application {
 
     public static App sInstance;
@@ -17,6 +19,7 @@ public class App extends Application {
     public void onCreate() {
         sInstance = this;
         super.onCreate();
+        RegionalDefaults.keepForExistingUser(this);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             registerActivityLifecycleCallbacks(new EdgeToEdgeInsetsCallbacks());
         }

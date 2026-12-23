@@ -116,7 +116,7 @@ public class TableGroups extends SQLBaseTable<StudyGroup> {
                 + " from " + TABLE_NAME + " as table1 inner join " + TableClasses.TABLE_NAME
                 + " as table2 on table1." + KEY_ID + " = table2." + TableClasses.KEY_GROUP_ID
                 + " and table2." + TableClasses.KEY_SEMESTER + " = table1." + KEY_SEMESTER
-                + where + " order by table1." + KEY_CODE;
+                + where + " order by " + alphabetically("table1." + KEY_CODE);
         Cursor cur = sqlDatabase.rawQuery(sqlQ, args.toArray(new String[args.size()]));
         return super.getList(cur);
     }

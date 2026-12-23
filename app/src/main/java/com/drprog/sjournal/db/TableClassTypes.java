@@ -81,7 +81,7 @@ public class TableClassTypes extends SQLBaseTable<StudyClassType> {
                 + " inner join " + TableGroups.TABLE_NAME + " as g on g." + TableGroups.KEY_ID
                 + " = table2." + TableClasses.KEY_GROUP_ID
                 + " and table2." + TableClasses.KEY_SEMESTER + " = g." + TableGroups.KEY_SEMESTER
-                + where + " order by table1." + KEY_ABBR;
+                + where + " order by " + alphabetically("table1." + KEY_ABBR);
         Cursor cur = sqlDatabase.rawQuery(sqlQ, args.toArray(new String[args.size()]));
         return super.getList(cur);
     }
@@ -90,7 +90,7 @@ public class TableClassTypes extends SQLBaseTable<StudyClassType> {
         String sqlQ;
         String[] selectionArgs;
         if (groupId == null && subjectId == null) {
-            return getAll(KEY_ABBR);
+            return getAll(alphabetically(KEY_ABBR));
         } else {
             sqlQ = "select distinct table1.*"
                     + " from " + TABLE_NAME + " as table1 inner join " + TableClasses.TABLE_NAME
@@ -103,7 +103,7 @@ public class TableClassTypes extends SQLBaseTable<StudyClassType> {
                     ((subjectId != null && groupId != null) ? "and " : "")
                     +
                     (subjectId != null ? "table2." + TableClasses.KEY_SUBJECT_ID + " = ? " : "")
-                    + "order by table1." + KEY_ABBR;
+                    + "order by " + alphabetically("table1." + KEY_ABBR);
             if (groupId != null && subjectId != null) {
                 selectionArgs = new String[]{String.valueOf(groupId), String.valueOf(subjectId)};
             } else {

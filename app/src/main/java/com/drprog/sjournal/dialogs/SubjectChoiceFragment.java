@@ -17,6 +17,7 @@ import com.drprog.sjournal.blank.BlankFragment;
 import com.drprog.sjournal.db.SQLiteJournalHelper;
 import com.drprog.sjournal.db.TableSubjects;
 import com.drprog.sjournal.db.entity.StudySubject;
+import com.drprog.sjournal.db.utils.SQLBaseTable;
 import com.drprog.sjournal.dialogs.utils.BaseAUDDialog;
 import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
 import com.drprog.sjournal.dialogs.utils.ChoicePanels;
@@ -131,7 +132,7 @@ public class SubjectChoiceFragment extends DialogFragment implements DialogClick
      */
     private void showList() {
         SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(getActivity());
-        List<StudySubject> allSubjects = dbHelper.subjects.getAll(TableSubjects.KEY_ABBR);
+        List<StudySubject> allSubjects = dbHelper.subjects.getAll(SQLBaseTable.alphabetically(TableSubjects.KEY_ABBR));
         List<StudySubject> current = showAll || (groupId == null && classTypeId == null)
                 ? allSubjects : dbHelper.subjects.getAllWithCurrentClasses(groupId, classTypeId);
         List<StudySubject> subjectList =

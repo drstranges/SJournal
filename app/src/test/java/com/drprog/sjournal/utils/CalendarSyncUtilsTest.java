@@ -16,6 +16,7 @@ import org.robolectric.annotation.Config;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -47,6 +48,18 @@ public class CalendarSyncUtilsTest {
         assertFalse(CalendarSyncUtils.containsWord("Лк ВМ КН-21а", "КН-21"));
         assertFalse(CalendarSyncUtils.containsWord("Лабораторна", "Лаб"));
         assertFalse(CalendarSyncUtils.containsWord("Програмування", "Прог"));
+    }
+
+    @Test
+    public void containsWord_ignoresCase_onATurkishPhone() {
+        Locale before = Locale.getDefault();
+        Locale.setDefault(new Locale("tr", "TR"));
+        try {
+            assertTrue(CalendarSyncUtils.containsWord("it-11 Mat", "IT-11"));
+            assertTrue(CalendarSyncUtils.containsWord("istatistik", "İSTATİSTİK"));
+        } finally {
+            Locale.setDefault(before);
+        }
     }
 
     @Test
