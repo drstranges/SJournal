@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   video of 2014.
 
 ### Fixed
+- The groups of a student: ticking a group could add the student to another one (since 0.14.0)
+  when the alphabet's order differs from that of the characters' codes, e.g. "b-1" and "C-1".
 - Crash on OK in the dialog that adds a group, a subject or a class type when the choice panel
   had closed behind it, e.g. by Back pressed right after Add.
 - Crash on Delete or Update in a second menu of a student or a class that was already deleted: a

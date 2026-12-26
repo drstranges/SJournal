@@ -719,6 +719,36 @@ public class StudentsUseCaseTest {
         assertEquals(1, app.db().groups.getGroupsByStudentId(brown).size());
     }
 
+    /** By the alphabet "b-1" is before "C-1", by the characters' codes after it. */
+    @Test
+    public void groupTicked_isTheOneNamed_whateverTheCaseOfItsLetters() {
+        long brown = journal.student(0);
+        for (String code : new String[]{"b-1", "C-1", "A-1"}) {
+            app.db().groups.insert(new StudyGroup(null, code));
+        }
+        app.launch();
+
+        app.tap(app.studentCell(brown));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(BlankFragment.KEY_DIALOG_AUD);
+        app.tap(form.view(R.id.buttonGroupsChoice));
+        android.widget.ListView list = app.alert().getListView();
+        List<String> shown = new java.util.ArrayList<String>();
+        for (int i = 0; i < list.getCount(); i++) {
+            shown.add(String.valueOf(list.getItemAtPosition(i)));
+        }
+        assertEquals(List.of("A-1", "b-1", "C-1", "IT-11"), shown);
+        assertTrue("their group is ticked", list.isItemChecked(shown.indexOf("IT-11")));
+        app.checkItems(shown.indexOf("C-1"), shown.indexOf("IT-11")); // into C-1, out of IT-11
+        app.confirm();
+        assertEquals("[C-1]", form.text(R.id.editGroups));
+        form.ok();
+
+        List<StudyGroup> groups = app.db().groups.getGroupsByStudentId(brown);
+        assertEquals(1, groups.size());
+        assertEquals("C-1", groups.get(0).getCode());
+    }
+
     @Test
     public void newStudentWithoutAGroup_isNotAdded() {
         app.launch();

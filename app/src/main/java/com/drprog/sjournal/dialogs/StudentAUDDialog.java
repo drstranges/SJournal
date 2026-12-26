@@ -444,9 +444,11 @@ public class StudentAUDDialog extends BaseAUDDialog {
         allGroupsList = dbHelper.groups.getAll(SQLBaseTable.alphabetically(TableGroups.KEY_CODE));
         checkedItems = new boolean[allGroupsList.size()];
 
-        List<String> var = dbHelper.groups.getAllInColumn(TableGroups.KEY_CODE);
-        final CharSequence[] groupCodeSequence =
-                var.toArray(new CharSequence[var.size()]);
+        // Of the same list, as a ticked label stands for the group in its place
+        final CharSequence[] groupCodeSequence = new CharSequence[allGroupsList.size()];
+        for (int i = 0; i < groupCodeSequence.length; i++) {
+            groupCodeSequence[i] = allGroupsList.get(i).getCode();
+        }
         final AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         builder.setTitle(R.string.dialog_student_select_groups_title).setCancelable(false)
                 .setMultiChoiceItems(groupCodeSequence, checkedItems,
