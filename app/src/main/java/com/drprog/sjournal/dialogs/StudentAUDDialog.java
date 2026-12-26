@@ -96,6 +96,10 @@ public class StudentAUDDialog extends BaseAUDDialog {
         if (getArguments().containsKey(ARG_GROUP_ID)) {
             argGroupId = getArguments().getLong(ARG_GROUP_ID);
         }
+        if (argStudentId != null && SQLiteJournalHelper.getWritableInstance(getActivity())
+                .students.get(argStudentId) == null) {
+            closeAsGone();
+        }
     }
 
     @Override

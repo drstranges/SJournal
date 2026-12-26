@@ -20,7 +20,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -566,6 +568,48 @@ public class StudentsUseCaseTest {
         // The journal is empty again: the card offers to add students
         assertEquals(app.string(R.string.blank_no_students_title, "IT-11"),
                      app.text(R.id.blankPlaceholderTitle));
+    }
+
+    @Test
+    public void doubleTapOnAStudentOrAClass_opensOneMenu() {
+        long lab = journal.addClass("L1", "2026-09-01");
+        app.launch();
+
+        for (android.view.View cell : new android.view.View[]{
+                app.studentCell(journal.student(0)), app.classCell(lab)}) {
+            cell.performClick();
+            android.app.AlertDialog menu = app.alert();
+            cell.performClick();
+            assertSame(menu, app.alert());
+            menu.dismiss();
+            app.settle();
+            cell.performClick();
+            assertNotSame("opens again once closed", menu, app.alert());
+            app.alert().dismiss();
+            app.settle();
+        }
+    }
+
+    @Test
+    public void studentOrClassGone_whileTheirMenuIsOpen_theDialogsDoNotOpen() {
+        long brown = journal.student(0);
+        long lab = journal.addClass("L1", "2026-09-01");
+        app.launch();
+        android.widget.TextView student = app.studentCell(brown);
+        android.widget.TextView column = app.classCell(lab);
+        app.db().students.delete(brown);
+        app.db().classes.delete(lab);
+
+        for (int item : new int[]{UPDATE, DELETE}) {
+            app.tap(student);
+            app.menuItem(item);
+            assertFalse(app.isShown(BlankFragment.KEY_DIALOG_AUD));
+        }
+        for (int item : new int[]{1, 2}) { // update, delete
+            app.tap(column);
+            app.menuItem(item);
+            assertFalse(app.isShown(BlankFragment.KEY_DIALOG_CLASS_AUD));
+        }
     }
 
     @Test

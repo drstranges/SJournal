@@ -19,6 +19,7 @@ public abstract class BaseAUDDialog extends BaseDialogFragment {
     public static final int DIALOG_UPDATE = 2;
     public static final int DIALOG_DELETE = 3;
     protected static final String DIALOG_TYPE = "dialogType";
+    private boolean isGone;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -26,9 +27,20 @@ public abstract class BaseAUDDialog extends BaseDialogFragment {
         dialogType = getArguments().getInt(DIALOG_TYPE);
     }
 
+    /**
+     * Closes the dialog before it is shown: what it is for is no longer in the DB. Call it from
+     * onCreate().
+     */
+    protected void closeAsGone() {
+        isGone = true;
+        setShowsDialog(false);
+        dismissAllowingStateLoss();
+    }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
+        if (isGone) return null; // closing, see closeAsGone()
         View v = dlgAUD(dialogType, inflater, container, savedInstanceState);
         switch (dialogType) {
             case DIALOG_ADD:

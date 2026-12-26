@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - Crash on OK in the dialog that adds a group, a subject or a class type when the choice panel
   had closed behind it, e.g. by Back pressed right after Add.
+- Crash on Delete or Update in a second menu of a student or a class that was already deleted: a
+  quick double tap in the journal no longer opens two menus.
 
 ## [0.14.0] - 2026-12-23
 
