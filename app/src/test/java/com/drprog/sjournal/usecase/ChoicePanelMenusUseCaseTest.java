@@ -2,6 +2,7 @@ package com.drprog.sjournal.usecase;
 
 import com.drprog.sjournal.R;
 import com.drprog.sjournal.blank.BlankFragment;
+import com.drprog.sjournal.db.TableGroups;
 import com.drprog.sjournal.dialogs.utils.BaseChoiceAdapter;
 
 import org.junit.After;
@@ -121,5 +122,32 @@ public class ChoicePanelMenusUseCaseTest {
         app.confirm();
 
         assertNull(app.db().classTypes.get(journal.classTypeId));
+    }
+
+    /** Back, or the panel's button, gets in after Add but before its dialog is on the screen. */
+    @Test
+    public void panelClosedBehindTheAddDialog_theNewItemIsSaved() {
+        app.tap(R.id.btn_group_choice);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_GROUP, BaseChoiceAdapter.TYPE_ADD);
+        app.activity.onBackPressed();
+        app.settle();
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_CHOICE_GROUP));
+        app.form("dialog").type(R.id.edit, "IT-99").ok();
+        assertFalse(app.isShown("dialog"));
+        assertTrue(app.db().groups.getAllInColumn(TableGroups.KEY_CODE).contains("IT-99"));
+
+        app.tap(R.id.btn_subject_choice);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_SUBJECT, BaseChoiceAdapter.TYPE_ADD);
+        app.tap(R.id.btn_subject_choice);
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_CHOICE_SUBJECT));
+        app.form("dialog").type(R.id.edit1, "Ph").type(R.id.edit2, "Physics").ok();
+        assertFalse(app.isShown("dialog"));
+
+        app.tap(R.id.btn_class_type_choice);
+        app.chooseTile(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE, BaseChoiceAdapter.TYPE_ADD);
+        app.tap(R.id.btn_class_type_choice);
+        assertFalse(app.isShown(BlankFragment.KEY_DIALOG_CHOICE_CLASS_TYPE));
+        app.form("dialog").type(R.id.edit1, "Sem").type(R.id.edit2, "Seminar").ok();
+        assertFalse(app.isShown("dialog"));
     }
 }

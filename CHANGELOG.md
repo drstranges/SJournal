@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Help opens the new video lessons, a playlist in English, Russian or Ukrainian, instead of the
   video of 2014.
 
+### Fixed
+- Crash on OK in the dialog that adds a group, a subject or a class type when the choice panel
+  had closed behind it, e.g. by Back pressed right after Add.
+
 ## [0.14.0] - 2026-12-23
 
 Version code 38. Seven more languages, with the marks and absences usual there; lists in the
