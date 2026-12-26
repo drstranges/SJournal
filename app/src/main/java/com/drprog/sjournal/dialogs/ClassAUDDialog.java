@@ -109,6 +109,10 @@ public class ClassAUDDialog extends BaseAUDDialog implements DatePickerDialog.On
         if (savedInstanceState != null) {
             restoreInstanceState(savedInstanceState);
         }
+        if (argClassId != null && SQLiteJournalHelper.getWritableInstance(getActivity())
+                .classes.get(argClassId) == null) {
+            closeAsGone();
+        }
     }
 
     @Override

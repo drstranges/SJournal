@@ -58,6 +58,8 @@ import static com.drprog.sjournal.blank.BlankFragment.KEY_FRAGMENT_BLANK_STYLE;
  */
 class BlankDialogs {
     private final BlankFragment fragment;
+    /** The latest menu of a student, a class or a rating column, or null. */
+    private AlertDialog cellMenu;
 
     BlankDialogs(BlankFragment fragment) {
         this.fragment = fragment;
@@ -276,6 +278,7 @@ class BlankDialogs {
     //============================= Context menus ==================================================
 
     void showStudentContextMenu(final long studentId) {
+        if (isCellMenuShown()) return;
         final Long groupId = selection().groupId;
         final SQLiteJournalHelper dbHelper = SQLiteJournalHelper.getWritableInstance(activity());
         StudyGroup group = groupId != null ? dbHelper.groups.get(groupId) : null;
@@ -316,7 +319,16 @@ class BlankDialogs {
                 actions.get(which).run();
             }
         });
-        adb.show();
+        cellMenu = adb.show();
+    }
+
+    /**
+     * Whether a cell's menu is on the screen. The second tap of a double tap can come before the
+     * menu takes the touches: it opened another one, still there once the student was deleted
+     * from the first.
+     */
+    private boolean isCellMenuShown() {
+        return cellMenu != null && cellMenu.isShowing();
     }
 
     /**
@@ -533,11 +545,12 @@ class BlankDialogs {
             BaseAUDDialog.DIALOG_UPDATE, BaseAUDDialog.DIALOG_DELETE};
 
     private void showAUDContextMenu(DialogInterface.OnClickListener listener) {
+        if (isCellMenuShown()) return;
         final String[] itemList = {activity().getResources().getString(R.string.menu_add),
                 activity().getResources().getString(R.string.menu_update),
                 activity().getResources().getString(R.string.menu_delete)};
         AlertDialog.Builder adb = new AlertDialog.Builder(activity());
         adb.setItems(itemList, listener);
-        adb.show();
+        cellMenu = adb.show();
     }
 }

@@ -88,6 +88,40 @@ public class AppMenuUseCaseTest {
     }
 
     @Test
+    public void helpVideos_openTheEnglishPlaylist() {
+        assertVideosOpen("PLOssVxi87G4E");
+    }
+
+    @Test
+    @Config(qualifiers = "pl")
+    public void helpVideos_inALanguageWithoutItsOwn_openTheEnglishPlaylist() {
+        assertVideosOpen("PLOssVxi87G4E");
+    }
+
+    @Test
+    @Config(qualifiers = "ru")
+    public void helpVideos_inRussian_openTheRussianPlaylist() {
+        assertVideosOpen("PLCeLcD8jW5-g");
+    }
+
+    @Test
+    @Config(qualifiers = "uk")
+    public void helpVideos_inUkrainian_openTheUkrainianPlaylist() {
+        assertVideosOpen("PLTfaXn1Gao0U");
+    }
+
+    private void assertVideosOpen(String playlist) {
+        app.menu(R.id.menu_help);
+        AlertDialog dialog = (AlertDialog) ((HelpDialog) app.fragment("dialog")).getDialog();
+
+        app.tap(dialog.getButton(DialogInterface.BUTTON_NEUTRAL));
+
+        Intent video = app.startedActivity();
+        assertEquals(Intent.ACTION_VIEW, video.getAction());
+        assertEquals("https://www.youtube.com/playlist?list=" + playlist, video.getDataString());
+    }
+
+    @Test
     public void about_linksToTheStoreTheProjectAndTheDeveloper() {
         app.menu(R.id.menu_about);
         assertTrue(app.fragment("dialog") instanceof AboutDialog);

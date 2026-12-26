@@ -176,7 +176,9 @@ public class ClassTypeChoiceFragment extends DialogFragment implements DialogCli
             Bundle bundle) {
         Long added = ChoicePanels.addedId(requestCode, resultCode, bundle,
                                           Constants.KEY_CLASS_TYPE_ID);
-        if (added == null || gridView == null) return;
+        // The panel can be closed before the add dialog is on the screen, e.g. by Back: nothing
+        // to show then (this was a crash)
+        if (added == null || gridView == null || !isAdded()) return;
         showList();
         if (!ChoicePanels.contains(gridView, added)) {
             showAll = true;

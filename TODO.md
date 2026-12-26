@@ -16,9 +16,6 @@ None open.
 
 ## P2
 
-- [ ] 7.8 Tutorial video: `youtu.be/-w-cBqfNT-I`, linked in Play replies, still plays
-      (checked 2026-12-15); record a new one for the current interface.
-
 - [ ] 8.2 Decimal marks, e.g. 7.5 (Brazil, Mexico, Spain), 4.5 (Poland) or 6.3 (Chile, Colombia).
       A mark is a whole number (`Marks.Mark` is an integer, the picker and the scale setting take
       digits only), and so are the points of a rule, the sums and the final grade. Needs a DB
@@ -200,7 +197,7 @@ Probably done already; check and close.
 - [x] 7.1 In-app help. About half of the 2025–26 reviews say the app can't be figured out. The Help
       menu item showed one annotated 2014 screenshot (long clicks, old toolbar); it now shows
       "How it works" in six steps, from opening a journal to averages and backups, with a link
-      to the video (`dialogs/HelpDialog.java`).
+      to the videos (`dialogs/HelpDialog.java`).
 - [x] 7.2 List of journals. Users got stuck at "Choose a journal" and didn't know how. A row of
       tabs under the choice bar lists the journals with classes this semester, one per group and
       subject (the class type of its latest class opens), to switch with one tap; it can be
@@ -219,6 +216,9 @@ Probably done already; check and close.
       or ⋮) shows every semester and the columns added with "+": by hand, a sum, an average or a
       grade by a scale; ready sets for a year grade, an exam and a credit
       (`blank/FinalGrades.java`, `blank/FinalTableColumns.java`, `blank/FinalDialogs.java`).
+- [x] 7.8 Video lessons for the current interface: an intro and six topics in English, Russian and
+      Ukrainian, a YouTube playlist for each language. Help opens the one of the app's language
+      (`help_video_url`), and the 2014 video, linked in Play replies, links to the Russian one.
 - [x] 7.19 The average shows one decimal (`%.1f`, `blank/SummaryColumns.java`).
 - [x] 7.20 Choice lists show the groups, subjects and class types with classes this semester
       first, then the rest (`ChoicePanelsTest`).

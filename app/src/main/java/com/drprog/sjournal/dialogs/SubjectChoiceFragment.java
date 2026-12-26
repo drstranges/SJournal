@@ -153,7 +153,9 @@ public class SubjectChoiceFragment extends DialogFragment implements DialogClick
             Bundle bundle) {
         Long added = ChoicePanels.addedId(requestCode, resultCode, bundle,
                                           Constants.KEY_SUBJECT_ID);
-        if (added == null || gridView == null) return;
+        // The panel can be closed before the add dialog is on the screen, e.g. by Back: nothing
+        // to show then (this was a crash)
+        if (added == null || gridView == null || !isAdded()) return;
         showList();
         if (!ChoicePanels.contains(gridView, added)) {
             showAll = true;
