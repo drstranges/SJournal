@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-26
+
+Version code 39. A student is added to the group ticked, not to another one; two crashes fixed.
+
 ### Changed
 - Help opens the new video lessons, a playlist in English, Russian or Ukrainian, instead of the
   video of 2014.
@@ -248,7 +252,8 @@ Version code 32.
 ### Fixed
 - Layout on Android 15+: content is no longer hidden behind the top bar.
 
-[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.14.0...develop
+[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.14.1...develop
+[0.14.1]: https://github.com/drstranges/SJournal/releases/tag/v0.14.1
 [0.14.0]: https://github.com/drstranges/SJournal/releases/tag/v0.14.0
 [0.13.0]: https://github.com/drstranges/SJournal/releases/tag/v0.13.0
 [0.12.0]: https://github.com/drstranges/SJournal/releases/tag/v0.12.0
