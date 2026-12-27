@@ -4,12 +4,17 @@ import android.app.Activity;
 import android.app.Fragment;
 import android.content.Context;
 import android.graphics.Rect;
+import android.os.Build;
+import android.os.SystemClock;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.inspector.WindowInspector;
 import android.widget.NumberPicker;
 import android.widget.TextView;
 
+import androidx.annotation.RequiresApi;
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.espresso.Espresso;
@@ -115,7 +120,50 @@ final class Teacher extends ExternalResource {
         }
         device.waitForIdle();
         Espresso.onIdle();
+        waitForTopWindow();
         return this;
+    }
+
+    /**
+     * Waits until the dialog, or the activity if there is none, has the focus and has kept it,
+     * in one place, for a moment. A dialog shown again after a turn gets the focus a little
+     * after it is there: until then Espresso picks the activity's window, and waits in vain for
+     * that one to get the focus. A tap right after the dialog got it could still close it.
+     */
+    private void waitForTopWindow() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        long end = SystemClock.uptimeMillis() + 10_000;
+        Rect place = null;
+        long since = 0;
+        while (place == null || SystemClock.uptimeMillis() - since < 300) {
+            if (SystemClock.uptimeMillis() > end) {
+                throw new AssertionError("the window on top has no focus, or moves: " + place);
+            }
+            Rect now = onActivity(Teacher::focusedTopWindow);
+            if (now == null || !now.equals(place)) {
+                place = now;
+                since = SystemClock.uptimeMillis();
+            }
+            SystemClock.sleep(20);
+        }
+    }
+
+    /** Where the window on top is on the screen, or null if it has no focus. */
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private static Rect focusedTopWindow(Activity activity) {
+        View main = activity.getWindow().getDecorView();
+        View top = main;
+        for (View window : WindowInspector.getGlobalWindowViews()) {
+            int flags = ((WindowManager.LayoutParams) window.getLayoutParams()).flags;
+            if (window == main || (flags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) != 0) {
+                continue;
+            }
+            if (top == main || window.hasWindowFocus()) top = window;
+        }
+        if (!top.hasWindowFocus()) return null;
+        int[] at = new int[2];
+        top.getLocationOnScreen(at);
+        return new Rect(at[0], at[1], at[0] + top.getWidth(), at[1] + top.getHeight());
     }
 
     /** Runs on the main thread with the activity shown now. */

@@ -101,9 +101,9 @@ public class JournalCsvTest {
         assertEquals("No.;Student ID;Last Name;First Name;Middle Name;L1;"
                              + ClassColumns.formatDate(context, "2026-09-08") + ";Results;Avg;Final",
                      lines.get(1));
-        // A symbol with no rule gives 0 points, as on screen
-        assertEquals("1;;Granger;Hermione;;0;4;4;2.0;2", lines.get(2));
-        assertEquals("2;A-1024;Potter;Harry;James;5;0;5;2.5;3", lines.get(3));
+        // A symbol with no rule and an absence have no points, as on screen
+        assertEquals("1;;Granger;Hermione;;;4;4;4.0;4", lines.get(2));
+        assertEquals("2;A-1024;Potter;Harry;James;5;;5;5.0;5", lines.get(3));
     }
 
     @Test

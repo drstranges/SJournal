@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-28
+
+Version code 40. Empty cells and absences no longer lower the average in new Rating columns.
+
+### Changed
+- A new column of the Rating has no "[ otherwise ] ⇒ 0": an empty cell, an absence or a note such
+  as "5-" is not counted, where it was a 0 that lowered the average and the final grade, so that
+  fives with one empty cell gave a 4. Add it with + where such a cell should be 0. The columns
+  already made keep theirs; ✕ takes it off.
+
 ## [0.14.1] - 2026-12-26
 
 Version code 39. A student is added to the group ticked, not to another one; two crashes fixed.
@@ -252,7 +262,8 @@ Version code 32.
 ### Fixed
 - Layout on Android 15+: content is no longer hidden behind the top bar.
 
-[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.14.1...develop
+[Unreleased]: https://github.com/drstranges/SJournal/compare/v0.14.2...develop
+[0.14.2]: https://github.com/drstranges/SJournal/releases/tag/v0.14.2
 [0.14.1]: https://github.com/drstranges/SJournal/releases/tag/v0.14.1
 [0.14.0]: https://github.com/drstranges/SJournal/releases/tag/v0.14.0
 [0.13.0]: https://github.com/drstranges/SJournal/releases/tag/v0.13.0

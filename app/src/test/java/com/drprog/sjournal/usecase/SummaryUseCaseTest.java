@@ -82,9 +82,9 @@ public class SummaryUseCaseTest {
         assertEquals("5", app.mark(ann, l1));
         assertEquals("3", app.mark(ann, l2));
         assertEquals("4", app.mark(bob, l1));
-        assertEquals("an absence: otherwise 0", "0", app.mark(bob, l2));
+        assertEquals("an absence is not a 0", "", app.mark(bob, l2));
         assertEquals(List.of("8", "4.0"), app.summaryResults(ann));
-        assertEquals(List.of("4", "2.0"), app.summaryResults(bob));
+        assertEquals(List.of("4", "4.0"), app.summaryResults(bob));
     }
 
     @Test
@@ -124,7 +124,7 @@ public class SummaryUseCaseTest {
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
         tapPlus(form);
-        app.menuItem(0); // a new rule: there are none yet
+        app.menuItem(1); // a new rule, after "otherwise": there are none yet
         Button sign = (Button) app.alert().findViewById(R.id.buttonRuleOp1);
         assertEquals(">", sign.getText().toString());
         sign.performClick();
@@ -138,7 +138,7 @@ public class SummaryUseCaseTest {
         String header = app.classCell(entry).getText().toString();
         assertTrue(header, header.contains(app.string(R.string.absent_num)));
         assertEquals("-5", app.mark(bob, entry));
-        assertEquals("no rule matched: otherwise", "0", app.mark(ann, entry));
+        assertEquals("no rule matched", "", app.mark(ann, entry));
         assertEquals(List.of("-5", "-5.0"), app.summaryResults(bob));
         assertEquals("the rule is kept for the next entries", 1,
                      app.db().rules.getAll(null).size());
@@ -255,10 +255,10 @@ public class SummaryUseCaseTest {
         form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
         tapPlus(form);
         android.widget.ListAdapter offered = app.alert().getListView().getAdapter();
-        assertEquals("the rule and a new one", 2, offered.getCount());
-        app.menuItem(0);
+        assertEquals("otherwise, the rule and a new one", 3, offered.getCount());
+        app.menuItem(1);
         tapPlus(form);
-        assertEquals("only a new one", 1, app.alert().getListView().getAdapter().getCount());
+        assertEquals("only otherwise and a new one", 2, app.alert().getListView().getAdapter().getCount());
         app.alert().dismiss();
         form.ok();
 
@@ -273,12 +273,12 @@ public class SummaryUseCaseTest {
         form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1"));
         addRule(form, "5", 10);
         android.widget.ListView rules = (android.widget.ListView) form.view(R.id.listView);
-        assertEquals("the rule, otherwise and the +", 3, rules.getAdapter().getCount());
+        assertEquals("the rule and the +", 2, rules.getAdapter().getCount());
 
         View rule = rules.getAdapter().getView(0, null, rules);
         rule.findViewById(android.R.id.button1).performClick();
         app.settle();
-        assertEquals("otherwise and the +", 2, rules.getAdapter().getCount());
+        assertEquals("only the +", 1, rules.getAdapter().getCount());
         form.ok();
 
         assertTrue(app.db().rules.getRules(entries().get(0).getId()).isEmpty());
@@ -297,7 +297,7 @@ public class SummaryUseCaseTest {
 
         app.rotate();
         form = app.form(SumEntryAUDDialog.TAG);
-        assertEquals("the rule, otherwise and the +", 3,
+        assertEquals("the rule and the +", 2,
                      ((android.widget.ListView) form.view(R.id.listView)).getAdapter().getCount());
         form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("L1")).ok();
 
@@ -446,6 +446,7 @@ public class SummaryUseCaseTest {
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
         form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
         addRule(form, "+", 2);
+        addOtherwise(form);
         form.ok();
         long entry = entries().get(0).getId();
         assertEquals("otherwise 0", "0", app.mark(bob, entry));
@@ -472,7 +473,8 @@ public class SummaryUseCaseTest {
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
         form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
-        assertEquals("a new column has it", List.of(otherwise(0)), shownRules(form));
+        addOtherwise(form);
+        assertEquals(List.of(otherwise(0)), shownRules(form));
         addRule(form, "+", 2);
         addRule(form, "-", 1);
         assertEquals(List.of("[ = + ] ⇒ 2", "[ = - ] ⇒ 1", otherwise(0)), shownRules(form));
@@ -489,10 +491,29 @@ public class SummaryUseCaseTest {
     }
 
     @Test
+    public void columnMadeBefore_keepsItsOtherwise_whenChanged() {
+        openSummary();
+        addEntry(labType(), classNamed("L2"));
+        long entry = entries().get(0).getId();
+        giveOtherwise(entry, 0); // as every new column had it up to v0.14.1
+
+        app.tap(app.classCell(entry));
+        app.menuItem(UPDATE);
+        JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        assertEquals(List.of(otherwise(0)), shownRules(form));
+        form.ok();
+
+        assertEquals("the absence is still 0", "0", app.mark(bob, entry));
+        assertEquals(List.of("0", "0.0"), app.summaryResults(bob));
+    }
+
+    @Test
     public void otherwise_takenOff_canBePutBack() {
         openSummary();
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        assertTrue("a new column has none", shownRules(form).isEmpty());
+        addOtherwise(form);
         removeRule(form, otherwise(0));
         assertTrue(shownRules(form).isEmpty());
 
@@ -513,6 +534,7 @@ public class SummaryUseCaseTest {
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
         form.select(R.id.spinner2, labType()).select(R.id.spinner3, classNamed("Q1"));
         addRule(form, "+", 10);
+        addOtherwise(form);
         form.ok();
         long entry = entries().get(0).getId();
         assertEquals("no essay: otherwise 0", "0", app.mark(bob, entry));
@@ -580,6 +602,7 @@ public class SummaryUseCaseTest {
         ruleArgument().setText("0");
         rulePoints().setText("1");
         app.confirm();
+        addOtherwise(form);
         form.ok();
         long entry = entries().get(0).getId();
         assertEquals("1", app.mark(ann, entry));
@@ -656,6 +679,7 @@ public class SummaryUseCaseTest {
         openSummary();
         addEntry(labType(), classNamed("L1"));
         long entry = entries().get(0).getId();
+        giveOtherwise(entry, 0);
         app.tap(app.classCell(entry));
         app.menuItem(UPDATE);
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
@@ -694,6 +718,7 @@ public class SummaryUseCaseTest {
         openSummary();
         addEntry(labType(), classNamed("L1"));
         long entry = entries().get(0).getId();
+        giveOtherwise(entry, 0);
 
         app.db().classes.delete(lab1);
         app.menu(R.id.menu_blank_type_select);
@@ -708,6 +733,7 @@ public class SummaryUseCaseTest {
         openSummary();
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        addOtherwise(form);
         android.widget.ListView rules = (android.widget.ListView) form.view(R.id.listView);
         android.view.ViewGroup row = (android.view.ViewGroup) rules.getAdapter().getView(0, null, rules);
 
@@ -721,6 +747,7 @@ public class SummaryUseCaseTest {
         openSummary();
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
+        addOtherwise(form);
 
         tapRule(form, otherwise(0));
         app.enterAndConfirm("-");
@@ -794,7 +821,6 @@ public class SummaryUseCaseTest {
         openSummary();
         app.tap(app.cell(CeilType.ADD_COL_CEIL_SUM));
         JournalApp.Form form = app.form(SumEntryAUDDialog.TAG);
-        removeRule(form, otherwise(0));
         tapPlus(form);
         android.widget.ListView picker = app.alert().getListView();
 
@@ -843,6 +869,19 @@ public class SummaryUseCaseTest {
         ruleArgument().setText(symbol);
         rulePoints().setText(String.valueOf(points));
         app.confirm();
+    }
+
+    /** "Otherwise ⇒ 0", picked from the + of the rules: it is offered first. */
+    private void addOtherwise(JournalApp.Form form) {
+        tapPlus(form);
+        app.menuItem(0);
+    }
+
+    /** Sets "otherwise" of a saved column. */
+    private void giveOtherwise(long entryId, int points) {
+        SummaryEntry entry = app.db().summaryEntries.get(entryId);
+        entry.setOtherwise(points);
+        app.db().summaryEntries.update(entryId, entry);
     }
 
     /** Opens the dialog of a new rule from the + of the rules, and picks the sign. */

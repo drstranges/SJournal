@@ -114,11 +114,16 @@ final class Given {
             return this;
         }
 
-        /** A column of the rating, of the marks of this class, in the group's semester. */
+        /**
+         * A column of the rating, of the marks of this class, in the group's semester, with
+         * "otherwise ⇒ 0": an empty cell or an absence is 0.
+         */
         Journal ratingColumn(long classId) {
             int semester = db().groups.get(groupId).getSemester();
-            db().summaryEntries.insert(
-                    new SummaryEntry(semester, groupId, subjectId, classTypeId, classId));
+            SummaryEntry entry =
+                    new SummaryEntry(semester, groupId, subjectId, classTypeId, classId);
+            entry.setOtherwise(0);
+            db().summaryEntries.insert(entry);
             return this;
         }
 

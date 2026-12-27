@@ -22,7 +22,8 @@ public class SummaryEntry extends BaseJournalEntity {
     private Integer rowColor;
     private Integer textColor;
     private boolean isCounted = true;
-    private Integer otherwise = 0;
+    /** Null in a new column: an empty cell or an absence is no 0, unless the teacher says so. */
+    private Integer otherwise;
 
     public SummaryEntry() {
     }

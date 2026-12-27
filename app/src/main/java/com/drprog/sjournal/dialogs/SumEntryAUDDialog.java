@@ -77,8 +77,11 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
     private List<Rule> ruleList;
     private CheckBox checkBoxUseForResult;
     private TextView countedHint;
-    /** The points of a mark or a symbol that no rule matched, shown as the last rule; or null. */
-    private Integer otherwise = 0;
+    /**
+     * The points of a cell that no rule matched, shown as the last rule; or null, as in a new
+     * column: such a cell is not counted.
+     */
+    private Integer otherwise;
     /** "Do not count in results" as the user left it, while it's locked for absences. */
     private boolean userLeftOut;
     /** "Do not count in results" is ticked and locked: a column of absences without rules. */
@@ -627,7 +630,7 @@ public class SumEntryAUDDialog extends BaseAUDDialog {
         final List<Object> itemList = new ArrayList<Object>(
                 dbHelper.rules.getShown(TableRules.KEY_OPERATOR_ID + ", " + TableRules.KEY_ARGUMENT));
         itemList.removeAll(ruleList);
-        // Taken off, "otherwise" can be put back
+        // Not in a new column, or taken off: it can be added
         if (otherwise == null) itemList.add(0, new Otherwise(0));
 
 

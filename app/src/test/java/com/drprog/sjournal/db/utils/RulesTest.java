@@ -103,8 +103,8 @@ public class RulesTest {
         assertEquals("the number rule first", Integer.valueOf(2), pointsOfMark(5, good, notAbsent));
         assertEquals(Integer.valueOf(1), pointsOfMark(3, good, notAbsent));
         assertEquals("the text rule alone", Integer.valueOf(1), pointsOfMark(5, notAbsent));
-        assertEquals("= with a text never matches a mark: otherwise", Integer.valueOf(0),
-                     pointsOfMark(5, plus));
+        assertNull("= with a text never matches a mark, and there is no otherwise",
+                   pointsOfMark(5, plus));
     }
 
     private static Integer pointsOfMark(int mark, Rule... rules) {

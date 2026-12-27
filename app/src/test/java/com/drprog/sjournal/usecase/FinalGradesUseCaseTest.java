@@ -68,8 +68,8 @@ public class FinalGradesUseCaseTest {
         journal.mark(ann, lab2, 4);
         journal.absent(bob, lab2);
         // The rating of semester 1: Adams 9 points, avg 4.5; Brown 4 points, avg 2.0
-        entry(lab1);
-        entry(lab2);
+        entry(lab1, 0);
+        entry(lab2, 0);
     }
 
     @After
@@ -77,10 +77,41 @@ public class FinalGradesUseCaseTest {
         app.close();
     }
 
-    private void entry(long classId) {
-        app.db().summaryEntries.insert(new SummaryEntry(
+    /** A column of the rating; otherwise: the points of an absence or an empty cell, or null. */
+    private void entry(long classId, Integer otherwise) {
+        SummaryEntry entry = new SummaryEntry(
                 app.db().groups.get(journal.groupId).getSemester(), journal.groupId,
-                journal.subjectId, journal.classTypeId, classId));
+                journal.subjectId, journal.classTypeId, classId);
+        entry.setOtherwise(otherwise);
+        app.db().summaryEntries.insert(entry);
+    }
+
+    /** A review of v0.14.1: "all fives, and the grade came out as 4". */
+    @Test
+    public void allFives_giveAFive_withAnEmptyCellAnAbsenceOrANoteAmongThem() {
+        for (SummaryEntry entry : app.db().summaryEntries.getAll(null)) {
+            app.db().summaryEntries.delete(entry.getId());
+        }
+        for (int i = 1; i <= 4; i++) {
+            long quiz = journal.addClass("Q" + i, "2026-10-0" + i);
+            journal.mark(ann, quiz, 5);
+            journal.mark(bob, quiz, 5);
+            entry(quiz, null);
+        }
+        long missed = journal.addClass("Q5", "2026-10-05"); // empty for ann
+        journal.absent(bob, missed);
+        entry(missed, null);
+        long note = journal.addClass("Q6", "2026-10-06");
+        journal.symbol(ann, note, "5-");
+        entry(note, null);
+
+        openRating();
+
+        String semester = FinalColumn.semesterKey(1);
+        assertEquals("5", text(ann, semester));
+        assertEquals("5", text(bob, semester));
+        assertEquals(List.of("20", "5.0"), app.summaryResults(ann));
+        assertEquals(List.of("20", "5.0"), app.summaryResults(bob));
     }
 
     private void openRating() {
