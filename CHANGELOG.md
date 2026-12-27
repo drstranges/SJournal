@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- A new column of the Rating has no "[ otherwise ] ⇒ 0": an empty cell, an absence or a note such
+  as "5-" is not counted, where it was a 0 that lowered the average and the final grade, so that
+  fives with one empty cell gave a 4. Add it with + where such a cell should be 0. The columns
+  already made keep theirs; ✕ takes it off.
+
 ## [0.14.1] - 2026-12-26
 
 Version code 39. A student is added to the group ticked, not to another one; two crashes fixed.

@@ -26,7 +26,10 @@ public class TableSummaryEntries extends SQLBaseTable<SummaryEntry> {
     public static final String KEY_CLASS_TYPE_ID = "ClassTypeId";
     public static final String KEY_CLASS_ID = "ClassId";
     public static final String KEY_IS_COUNTED = "IsCounted";
-    /** The points when no rule matched a mark or a symbol (since DB version 4); null: none. */
+    /**
+     * The points of a cell that no rule matched (since DB version 4); null: none, as in a new
+     * column. The default of 0 here is not used: a column is always saved with its own.
+     */
     public static final String KEY_OTHERWISE = "Otherwise";
 
 

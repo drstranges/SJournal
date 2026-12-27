@@ -356,6 +356,7 @@ public class SampleDbGenerator {
             List<Rule> rules, Integer rowColor, boolean counted) {
         entry.setRowColor(rowColor);
         entry.setCounted(counted);
+        entry.setOtherwise(0);
         long entryId = dbHelper.summaryEntries.insert(entry);
         if (rules == null) return;
         for (Rule rule : rules) {

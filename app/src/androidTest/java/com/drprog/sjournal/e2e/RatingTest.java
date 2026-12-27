@@ -57,7 +57,7 @@ public class RatingTest {
         assertEquals("5", teacher.mark("Adams", "L1"));
         assertEquals("3", teacher.mark("Adams", "L2"));
         assertEquals("4", teacher.mark("Brown", "L1"));
-        assertEquals("an absence: otherwise 0", "0", teacher.mark("Brown", "L2"));
+        assertEquals("an absence is not a 0", "", teacher.mark("Brown", "L2"));
 
         // The rating survives turning the device
         teacher.rotate();
@@ -74,7 +74,7 @@ public class RatingTest {
         assertEquals("IT-11  |  Math - Math  |  Lab", teacher.topic());
         teacher.menu(R.id.menu_blank_type_select);
         assertEquals(2, teacher.classHeaders().size());
-        assertEquals("0", teacher.mark("Brown", "L2"));
+        assertEquals("", teacher.mark("Brown", "L2"));
     }
 
     @Test

@@ -216,11 +216,11 @@ Probably done already; check and close.
       Rating tile after the class types, and the button then reads "Rating"; ⋮ → Rating too.
 - [x] 7.4 Empty cells and absences ("Н") lowered the average, e.g. 5 and Н gave 2.5 (reported
       since 2015). A rating cell now has points or none, and the average counts only cells with
-      points. Rules end with "otherwise ⇒ 0" for any cell no rule matched, empty cells and
-      absences too (only text rules match those, e.g. "= Н"); it can be changed, or taken off
-      to leave such cells out. A column of absences without rules isn't counted. The column
-      dialog has a "?" with an example (`db/entity/SummaryEntry.java`,
-      `dialogs/SumEntryAUDDialog.java`).
+      points. "Otherwise ⇒ 0", the last rule, is for any cell no rule matched, empty cells and
+      absences too (only text rules match those, e.g. "= Н"); a new column doesn't have it, so
+      such cells are left out, until it is added with + (up to 0.14.1 every new column had
+      it). A column of absences without rules isn't counted. The column dialog has a "?" with
+      an example (`db/entity/SummaryEntry.java`, `dialogs/SumEntryAUDDialog.java`).
 - [x] 7.5 Final grades. The Rating has a Final column, the grade of the semester: calculated
       from Avg (rounded) or Results until set by hand. The Final grades table (class type panel
       or ⋮) shows every semester and the columns added with "+": by hand, a sum, an average or a
